@@ -1,11 +1,16 @@
 // Story #26: the shared Button renders correctly and its CSS keeps tap targets
 // big enough on a phone (WCAG 2.2 SC 2.5.8: 24×24 px minimum, 44 for main actions).
 import { readFileSync } from 'node:fs'
+import { dirname, join } from 'node:path'
+import { fileURLToPath } from 'node:url'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, it } from 'vitest'
 import Button from '../src/components/Button'
 
-const css = readFileSync(new URL('../src/components/Button.css', import.meta.url), 'utf8').replace(
+// Build the path from this file's location. Under jsdom, Vite rewrites
+// `new URL('…', import.meta.url)` to an http:// URL, which readFileSync rejects.
+const testsDir = dirname(fileURLToPath(import.meta.url))
+const css = readFileSync(join(testsDir, '../src/components/Button.css'), 'utf8').replace(
   /\/\*[\s\S]*?\*\//g,
   '',
 )
