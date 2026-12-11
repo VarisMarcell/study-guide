@@ -1,5 +1,5 @@
 import { useEffect, useId, useRef, useState, type ChangeEvent } from 'react'
-import { Link, useSearchParams } from 'react-router'
+import { Link, useLocation, useSearchParams } from 'react-router'
 import Button from '../components/Button'
 import { chapterLabel } from '../components/chapterLabel'
 import EmptyState from '../components/EmptyState'
@@ -25,9 +25,12 @@ function practiceTitle(chapter: Chapter | undefined) {
  * Pick a chapter (or all chapters) and step through its problems one at a
  * time with ProblemCard. The chapter lives in the URL so links from the
  * chapter page and refreshes work; an unknown id falls back to all chapters.
+ * A problem id after `#` (`/practice?chapter=ch05#ch05-pp-02`, from search,
+ * #234) opens at that problem; the Layout then focuses its question.
  */
 export default function PracticePage() {
   const [searchParams, setSearchParams] = useSearchParams()
+  const linkedId = decodeURIComponent(useLocation().hash.slice(1))
   const chapter = getChapter(searchParams.get('chapter') ?? undefined)
   const selectId = useId()
   usePageTitle(practiceTitle(chapter))
@@ -56,7 +59,7 @@ export default function PracticePage() {
       </div>
 
       {/* A new key per chapter starts the list again at problem 1. */}
-      <ProblemStepper key={chapter?.id ?? ALL} chapter={chapter} />
+      <ProblemStepper key={chapter?.id ?? ALL} chapter={chapter} startAt={linkedId} />
 
       <ResetProgress />
     </div>
@@ -70,13 +73,19 @@ type Focus = 'question' | 'summary' | null
  * On the last problem, Finish shows a score summary (story #179) from which
  * you can go back to any problem, retry only the missed ones, or start over.
  */
-function ProblemStepper({ chapter }: { chapter: Chapter | undefined }) {
+function ProblemStepper({ chapter, startAt }: { chapter: Chapter | undefined; startAt?: string }) {
   const allProblems = getProblems(chapter?.id)
   const { recordProblem } = useStudyProgress()
   // The problems in this round: the whole set, or only the ones missed last time.
   const [round, setRound] = useState(allProblems)
   const [retrying, setRetrying] = useState(false)
-  const [index, setIndex] = useState(0)
+  // Open at the linked problem, or problem 1 if the link names none in this set.
+  const [index, setIndex] = useState(() =>
+    Math.max(
+      0,
+      allProblems.findIndex((p) => p.id === startAt),
+    ),
+  )
   const [finished, setFinished] = useState(false)
   // The first answer to each problem in this round decides the score, so
   // "Try again" until it's right still counts as missed.
@@ -207,7 +216,8 @@ function ProblemStepper({ chapter }: { chapter: Chapter | undefined }) {
         Problem {index + 1} of {round.length}
       </p>
 
-      <div ref={cardRef}>
+      {/* The id lets a link (#ch05-pp-02) find this problem. */}
+      <div ref={cardRef} id={problem.id}>
         <ProblemCard
           key={problem.id}
           problem={problem}

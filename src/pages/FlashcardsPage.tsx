@@ -24,10 +24,14 @@ const ONLY_LEARNING = 'learning'
  * `useStudyProgress()`) and a toggle to study only the cards not marked
  * "Got it", kept in the URL as `&only=learning`.
  *
+ * A card id after `#` (`#/flashcards?chapter=ch05#ch05-fc-07`, from search,
+ * #234) opens the deck at that card; the Layout then focuses it.
+ *
  * Story #185: `&print=1` shows every card with its answer, laid out to print.
  */
 export default function FlashcardsPage() {
   const [params, setParams] = useSearchParams()
+  const linkedId = decodeURIComponent(useLocation().hash.slice(1))
   const requested = params.get('chapter') ?? undefined
   const chapterId = isChapterId(requested) ? requested : undefined
   const onlyLearning = params.get('only') === ONLY_LEARNING
@@ -158,6 +162,7 @@ export default function FlashcardsPage() {
           cards={cards}
           onlyLearning={onlyLearning}
           onShowAll={showAll}
+          startAt={linkedId}
         />
       )}
     </>
@@ -178,10 +183,13 @@ function StudyDeck({
   cards,
   onlyLearning,
   onShowAll,
+  startAt,
 }: {
   cards: readonly DeckCard[]
   onlyLearning: boolean
   onShowAll: () => void
+  /** A card id to open at; card 1 if it isn't in this deck. */
+  startAt?: string
 }) {
   const { progress, markCard } = useStudyProgress()
   const [deck] = useState(() => (onlyLearning ? stillLearning(cards, progress) : cards))
@@ -198,6 +206,10 @@ function StudyDeck({
   return (
     <FlashCardDeck
       cards={deck}
+      startIndex={Math.max(
+        0,
+        deck.findIndex((card) => card.id === startAt),
+      )}
       describeCard={describeCard}
       statusOf={(id) => progress.flashcards[id]?.status}
       onMark={markCard}
