@@ -3,8 +3,20 @@ import { createContentApi, getChapter, getChapters, isChapterId } from '../src/c
 import type { Chapter, Explanation, FlashCard, PracticeProblem } from '../src/content/types'
 
 function chapter(id: 'ch01' | 'ch02', number: number): Chapter {
-  const flashcard: FlashCard = { id: `${id}-fc-01`, chapter: id, section: 's', front: 'F', back: 'B' }
-  const explanation: Explanation = { id: `${id}-ex-01`, chapter: id, section: 's', title: 'T', body: 'B' }
+  const flashcard: FlashCard = {
+    id: `${id}-fc-01`,
+    chapter: id,
+    section: 's',
+    front: 'F',
+    back: 'B',
+  }
+  const explanation: Explanation = {
+    id: `${id}-ex-01`,
+    chapter: id,
+    section: 's',
+    title: 'T',
+    body: 'B',
+  }
   const problem: PracticeProblem = {
     id: `${id}-pp-01`,
     chapter: id,

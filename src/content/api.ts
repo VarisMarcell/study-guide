@@ -30,7 +30,10 @@ export function isChapterId(value: string | undefined): value is ChapterId {
 export function createContentApi(chapters: readonly Chapter[]) {
   const byId = new Map(chapters.map((c) => [c.id, c]))
 
-  function pick<T>(key: 'explanations' | 'animations' | 'problems' | 'flashcards', chapterId?: ChapterId) {
+  function pick<T>(
+    key: 'explanations' | 'animations' | 'problems' | 'flashcards',
+    chapterId?: ChapterId,
+  ) {
     const source = chapterId ? [byId.get(chapterId)].filter((c) => c !== undefined) : chapters
     return source.flatMap((c) => c[key] as T[])
   }
