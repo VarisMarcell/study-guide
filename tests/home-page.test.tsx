@@ -2,6 +2,7 @@ import { renderToString } from 'react-dom/server'
 import { MemoryRouter, useRoutes } from 'react-router'
 import { describe, expect, it } from 'vitest'
 import { getChapters } from '../src/content/api'
+import { TARGETS } from '../src/content/validate'
 import { routes } from '../src/routes'
 
 function App() {
@@ -50,15 +51,17 @@ describe('HomePage', () => {
   })
 
   it('shows counts against the targets so gaps are visible', () => {
-    const counts = [...main.matchAll(/<dt>(\w[\w ]*)<\/dt><dd>([^<]+(?:<!-- -->[^<]+)*)<\/dd>/g)]
-    expect(counts.length).toBe(4 * 12)
-    // Every count with a target is shown as "count/target", whatever has been
-    // written so far. (This used to look for a chapter with 0 flash cards.)
-    const targets: Record<string, number> = { Animations: 2, Problems: 15, 'Flash cards': 20 }
-    for (const [, label, value] of counts) {
-      const shown = value.replaceAll('<!-- -->', '')
-      if (label in targets) expect(shown, label).toMatch(new RegExp(`^\\d+/${targets[label]}$`))
-      else expect(shown, label).toMatch(/^\d+$/)
-    }
+    // Read the rendered counts in order and compare them with what the content
+    // API says, so the test holds however much content each chapter has.
+    const counts = [
+      ...main.matchAll(/<dt>(\w[\w ]*)<\/dt><dd>([^<]+(?:<!-- -->[^<]+)*)<\/dd>/g),
+    ].map((m) => [m[1], m[2].replaceAll('<!-- -->', '')])
+    const expected = getChapters().flatMap((c) => [
+      ['Explanations', `${c.explanations.length}`],
+      ['Animations', `${c.animations.length}/${TARGETS.animations}`],
+      ['Problems', `${c.problems.length}/${TARGETS.problems}`],
+      ['Flash cards', `${c.flashcards.length}/${TARGETS.flashcards}`],
+    ])
+    expect(counts).toEqual(expected)
   })
 })
