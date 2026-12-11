@@ -1,0 +1,183 @@
+/* Chapter 2, animation 1 (story #84). Play/pause comes from AnimationFrame.css.
+   One 12 s cycle. Every keyframe starts on the finished chart, so the paused first
+   frame is the static fallback for reduced motion. */
+
+.ch02-compact__limit {
+  stroke: var(--color-text, currentColor);
+  stroke-width: 2;
+  stroke-dasharray: 6 5;
+}
+
+.ch02-compact__axis {
+  stroke: var(--color-border, currentColor);
+  stroke-width: 2;
+}
+
+.ch02-compact__line {
+  fill: none;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+  stroke-dasharray: 1;
+  animation: ch02-compact-draw 12s linear infinite;
+}
+
+.ch02-compact__line--sees {
+  stroke: var(--color-accent, currentColor);
+  stroke-width: 4;
+}
+
+.ch02-compact__line--disk {
+  stroke: var(--color-text-muted, currentColor);
+  stroke-width: 2.5;
+}
+
+.ch02-compact__label {
+  font-size: 14px;
+  fill: var(--color-text, currentColor);
+}
+
+.ch02-compact__label--end {
+  text-anchor: end;
+  fill: var(--color-text-muted, currentColor);
+}
+
+.ch02-compact__label--sees {
+  text-anchor: end;
+  font-weight: 700;
+  fill: var(--color-accent, currentColor);
+}
+
+.ch02-compact__label--cut {
+  font-size: 13px;
+  fill: var(--color-text-muted, currentColor);
+}
+
+.ch02-compact__cut-1 {
+  animation: ch02-compact-cut-1 12s linear infinite;
+}
+
+.ch02-compact__cut-2 {
+  animation: ch02-compact-cut-2 12s linear infinite;
+}
+
+.ch02-compact__caption {
+  font-size: 16px;
+  font-weight: 700;
+  text-anchor: middle;
+  fill: var(--color-text, currentColor);
+  opacity: 0;
+}
+
+.ch02-compact__caption--1 {
+  animation: ch02-compact-caption-1 12s ease-in-out infinite;
+}
+
+.ch02-compact__caption--2 {
+  animation: ch02-compact-caption-2 12s ease-in-out infinite;
+}
+
+.ch02-compact__caption--3 {
+  animation: ch02-compact-caption-3 12s ease-in-out infinite;
+}
+
+/* Finished chart, quick reset, then both lines draw from left to right together. */
+@keyframes ch02-compact-draw {
+  0%,
+  10% {
+    stroke-dashoffset: 0;
+    opacity: 1;
+  }
+  12% {
+    stroke-dashoffset: 0;
+    opacity: 0;
+  }
+  13% {
+    stroke-dashoffset: 1;
+    opacity: 0;
+  }
+  15% {
+    stroke-dashoffset: 1;
+    opacity: 1;
+  }
+  70%,
+  100% {
+    stroke-dashoffset: 0;
+    opacity: 1;
+  }
+}
+
+@keyframes ch02-compact-caption-1 {
+  0%,
+  14% {
+    opacity: 0;
+  }
+  17%,
+  30% {
+    opacity: 1;
+  }
+  33%,
+  100% {
+    opacity: 0;
+  }
+}
+
+@keyframes ch02-compact-caption-2 {
+  0%,
+  33% {
+    opacity: 0;
+  }
+  35%,
+  64% {
+    opacity: 1;
+  }
+  67%,
+  100% {
+    opacity: 0;
+  }
+}
+
+@keyframes ch02-compact-caption-3 {
+  0%,
+  10% {
+    opacity: 1;
+  }
+  12%,
+  67% {
+    opacity: 0;
+  }
+  70%,
+  100% {
+    opacity: 1;
+  }
+}
+
+/* Each "compaction" label appears as its drop is drawn (about 32% and 52%). */
+@keyframes ch02-compact-cut-1 {
+  0%,
+  10% {
+    opacity: 1;
+  }
+  12%,
+  31% {
+    opacity: 0;
+  }
+  33%,
+  100% {
+    opacity: 1;
+  }
+}
+
+@keyframes ch02-compact-cut-2 {
+  0%,
+  10% {
+    opacity: 1;
+  }
+  12%,
+  51% {
+    opacity: 0;
+  }
+  53%,
+  100% {
+    opacity: 1;
+  }
+}
