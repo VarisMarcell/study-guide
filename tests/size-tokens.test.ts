@@ -23,6 +23,9 @@ const TOKENIZED = [
   'pages/PracticePage.css',
   'pages/FlashcardsPage.css',
   'progress/ResetProgress.css',
+  'components/HeaderSearch.css',
+  'pages/SearchPage.css',
+  'theme/ThemeSwitch.css',
 ]
 
 /** The card rules that share one look. */
@@ -85,7 +88,9 @@ describe.each(TOKENIZED)('%s', (path) => {
 
   it('takes border-radius from the radius tokens', () => {
     const literal = [...css.matchAll(/border-radius\s*:\s*([^;]+);/g)].filter(
-      ([, value]) => !/^var\(--(radius|card-radius)/.test(value.trim()) && value.trim() !== '0',
+      // 0 and tiny corners (1–2px, e.g. on a search highlight) don't need a token.
+      ([, value]) =>
+        !/^var\(--(radius|card-radius)/.test(value.trim()) && !/^(0|[12]px)$/.test(value.trim()),
     )
     expect(literal.map(([decl]) => decl)).toEqual([])
   })

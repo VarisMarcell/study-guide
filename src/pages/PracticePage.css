@@ -45,13 +45,13 @@
 }
 
 .practice__results {
-  margin: 1rem 0;
-  padding-left: 1.5rem;
+  margin: var(--space-4) 0;
+  padding-left: var(--space-6);
   overflow-wrap: anywhere;
 }
 
 .practice__result {
-  margin-bottom: 0.75rem;
+  margin-bottom: var(--space-3);
 }
 
 .practice__result-status {
