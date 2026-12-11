@@ -1,3 +1,5 @@
+import { useState } from 'react'
+import { flushSync } from 'react-dom'
 import { Link } from 'react-router'
 import type { Chapter } from '../content/types'
 import AnimationSlot from './AnimationSlot'
@@ -17,6 +19,17 @@ import './ChapterView.css'
  * Feature teams plug in by adding content files; they don't edit this page.
  */
 export default function ChapterView({ chapter }: { chapter: Chapter }) {
+  // Extra space below the page so "On this page" can bring the last sections
+  // to the top (#207). Added only when a jump needs it, and tied to the
+  // chapter it was added for, so moving to another chapter starts with none.
+  const [room, setRoom] = useState({ chapterId: chapter.id, pixels: 0 })
+  const roomPixels = room.chapterId === chapter.id ? room.pixels : 0
+
+  function addRoom(pixels: number) {
+    // Synchronous, so the scroll right after this sees the taller page.
+    flushSync(() => setRoom({ chapterId: chapter.id, pixels: roomPixels + pixels }))
+  }
+
   const isEmpty =
     chapter.explanations.length === 0 &&
     chapter.animations.length === 0 &&
@@ -42,7 +55,7 @@ export default function ChapterView({ chapter }: { chapter: Chapter }) {
         </ul>
       </nav>
 
-      <ChapterToc chapter={chapter} />
+      <ChapterToc chapter={chapter} onNeedRoom={addRoom} />
 
       {isEmpty && (
         <p className="chapter-coming-soon">
@@ -77,6 +90,10 @@ export default function ChapterView({ chapter }: { chapter: Chapter }) {
       })}
 
       <ChapterPager chapterId={chapter.id} />
+
+      {roomPixels > 0 && (
+        <div aria-hidden="true" className="chapter-scroll-room" style={{ height: roomPixels }} />
+      )}
     </article>
   )
 }
