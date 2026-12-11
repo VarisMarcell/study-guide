@@ -3,8 +3,8 @@
 .chapter-study ul {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.5rem 1.5rem;
-  margin: 0 0 1.5rem;
+  gap: var(--space-2) var(--space-6);
+  margin: 0 0 var(--space-6);
   padding: 0;
   list-style: none;
 }
@@ -16,13 +16,13 @@
 }
 
 .chapter-section {
-  margin-top: 2rem;
-  padding-top: 1rem;
+  margin-top: var(--space-7);
+  padding-top: var(--space-4);
   border-top: 1px solid var(--color-border);
 }
 
 .chapter-explanation + .chapter-explanation {
-  margin-top: 1.5rem;
+  margin-top: var(--space-6);
 }
 
 .chapter-explanation code {
@@ -32,10 +32,11 @@
 /* Stand-in while an animation loads (#186). Same box as .animation-frame
    (AnimationFrame.css), so swapping one for the other doesn't move the page. */
 .animation-placeholder {
-  margin: 1.5rem 0;
-  padding: 1rem;
+  margin: var(--space-6) 0;
+  /* The shared card look (#183), matching the AnimationFrame it stands in for. */
+  padding: var(--card-padding);
   border: 1px solid var(--color-border);
-  border-radius: 0.5rem;
+  border-radius: var(--card-radius);
   background: var(--color-surface);
   color: var(--color-text);
   max-width: 40rem;
@@ -52,40 +53,40 @@
 
 .animation-placeholder__stage p {
   margin: 0;
-  padding: 0 1rem;
+  padding: 0 var(--space-4);
 }
 
-/* As tall as the Play/Pause button (44px) with its 0.75rem gap. */
+/* As tall as the Play/Pause button (44px), with the same gap above it. */
 .animation-placeholder__controls {
   height: 44px;
-  margin-top: 0.75rem;
+  margin-top: var(--space-3);
 }
 
 .animation-placeholder__caption {
-  margin-top: 0.75rem;
+  margin-top: var(--space-3);
 }
 
 .animation-placeholder__caption p {
-  margin: 0.25rem 0 0;
+  margin: var(--space-1) 0 0;
 }
 
 /* "On this page" (#182) */
 .chapter-toc {
-  margin: 0 0 1.5rem;
-  padding: 0.75rem 1rem;
+  margin: 0 0 var(--space-6);
+  padding: var(--space-3) var(--space-4);
   background: var(--color-surface);
-  border-radius: 0.5rem;
+  border-radius: var(--radius-md);
 }
 
 .chapter-toc-title {
-  margin: 0 0 0.25rem;
+  margin: 0 0 var(--space-1);
   font-weight: 700;
 }
 
 .chapter-toc ul {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(min(100%, 14rem), 1fr));
-  gap: 0 1.5rem;
+  gap: 0 var(--space-6);
   margin: 0;
   padding: 0;
   list-style: none;
@@ -100,20 +101,20 @@
 /* Section headings get focus from "On this page"; the focus ring comes from
    the shared focus style (#24). Keep them clear of the top edge. */
 .chapter-section h2 {
-  scroll-margin-top: 1rem;
+  scroll-margin-top: var(--space-4);
 }
 
 /* Previous / next chapter (#182) */
 .chapter-pager {
-  margin-top: 2.5rem;
-  padding-top: 1rem;
+  margin-top: var(--space-8);
+  padding-top: var(--space-4);
   border-top: 1px solid var(--color-border);
 }
 
 .chapter-pager ul {
   display: flex;
   flex-wrap: wrap;
-  gap: 1rem;
+  gap: var(--space-4);
   margin: 0;
   padding: 0;
   list-style: none;
@@ -132,7 +133,7 @@
   flex-direction: column;
   justify-content: center;
   min-height: 44px;
-  padding: 0.5rem 0;
+  padding: var(--space-2) 0;
 }
 
 .chapter-pager-next a {
@@ -140,7 +141,7 @@
 }
 
 .chapter-pager-direction {
-  font-size: 0.875rem;
+  font-size: var(--font-size-xs);
   color: var(--color-text-muted);
 }
 

@@ -1,5 +1,6 @@
 /*
- * Shared color tokens for the study guide (story #23, epic #8).
+ * Shared design tokens for the study guide: colors (story #23, epic #8) and
+ * spacing, corner radius and font sizes (story #183). See docs/STYLE.md.
  *
  * Every color in the app comes from here. Do not hard-code colors in
  * components. If you need a new color, add a token to BOTH themes below and
@@ -45,6 +46,52 @@
   --color-correct-bg: #ecfdf3;
   --color-incorrect: #b91c1c;
   --color-incorrect-bg: #fef2f2;
+
+  /*
+   * Sizes (story #183). Not colors, so they're the same in both themes. Use
+   * these instead of picking your own numbers, so every page lines up.
+   *
+   * Spacing, for margin, padding and gap. Each step is a little bigger than
+   * the last; pick the closest one rather than adding a new value.
+   *   --space-1  0.25rem  icon gaps, tight label spacing
+   *   --space-2  0.5rem   gaps between related controls
+   *   --space-3  0.75rem  space inside list items and small boxes
+   *   --space-4  1rem     card padding, space between paragraphs
+   *   --space-5  1.25rem  between a filter row and what it filters
+   *   --space-6  1.5rem   between groups on a page
+   *   --space-7  2rem     between page sections
+   *   --space-8  2.5rem   before a page's closing section
+   */
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.25rem;
+  --space-6: 1.5rem;
+  --space-7: 2rem;
+  --space-8: 2.5rem;
+
+  /* Corner radius: sm for controls (buttons, inputs, choices), md for cards
+     and panels, pill for tags and chips. */
+  --radius-sm: 0.375rem;
+  --radius-md: 0.5rem;
+  --radius-pill: 999px;
+
+  /* Font sizes, in rem so text zoom works. Body text is --font-size-base;
+     headings use the scale in base.css. */
+  --font-size-xs: 0.875rem;
+  --font-size-sm: 0.9375rem;
+  --font-size-base: 1rem;
+  --font-size-lg: 1.125rem;
+  --font-size-xl: 1.25rem;
+  --font-size-2xl: 1.5rem;
+
+  /*
+   * The card look: home chapters, practice problems, flash cards, animations
+   * and other boxed panels all use these, so they match.
+   */
+  --card-padding: var(--space-4);
+  --card-radius: var(--radius-md);
 }
 
 /* Chosen light: native controls (select, scrollbars) are light too. */

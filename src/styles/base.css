@@ -37,17 +37,17 @@ h1 {
 }
 
 h2 {
-  font-size: 1.5rem;
+  font-size: var(--font-size-2xl);
 }
 
 h3 {
-  font-size: 1.25rem;
+  font-size: var(--font-size-xl);
 }
 
 p,
 ul,
 ol {
-  margin: 0 0 1rem;
+  margin: 0 0 var(--space-4);
 }
 
 a {

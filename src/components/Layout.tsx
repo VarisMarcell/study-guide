@@ -14,23 +14,26 @@ import SiteNav from './SiteNav'
  *   content (starting with one <h1>), never their own <main>.
  * - The skip link is the first Tab stop.
  * - On route change, focus moves to the new page's <h1> so screen readers
- *   announce it.
+ *   announce it. If the link names a section (`#/chapter/ch05#ch05-outbox`,
+ *   as search results do), focus and scroll go to that heading instead (#212).
  * - Navigation (chapters, phone menu) lives in SiteNav (#46).
  * - The footer holds the theme switch (#184).
  */
 export default function Layout() {
   const mainRef = useRef<HTMLElement>(null)
-  const { pathname } = useLocation()
+  const { pathname, hash } = useLocation()
   const isFirstRender = useRef(true)
 
   useEffect(() => {
-    // Leave focus alone on the first load; only move it on navigation.
+    // Leave focus alone on the first load, unless the link names a section
+    // (a search result opened in a new tab); otherwise only move it on navigation.
     if (isFirstRender.current) {
       isFirstRender.current = false
+      focusSection(mainRef.current, hash)
       return
     }
-    focusMainHeading(mainRef.current)
-  }, [pathname])
+    if (!focusSection(mainRef.current, hash)) focusMainHeading(mainRef.current)
+  }, [pathname, hash])
 
   // A plain href="#main" would replace the hash route (we use hash routing,
   // see ADR-001), so the skip link moves focus itself.
@@ -65,6 +68,22 @@ export default function Layout() {
       </div>
     </AnnouncerProvider>
   )
+}
+
+/**
+ * Scrolls to and focuses the element the URL's hash names, if it's in <main>.
+ * Returns false when there's no such element, so the caller can fall back.
+ */
+function focusSection(main: HTMLElement | null, hash: string): boolean {
+  if (!main || hash.length < 2) return false
+  const target = document.getElementById(decodeURIComponent(hash.slice(1)))
+  if (!target || !main.contains(target)) return false
+  target.setAttribute('tabindex', '-1')
+  // Instant, never smooth, like "On this page" (#182): respects reduced motion.
+  // (The `?.` is for test environments without scrolling.)
+  target.scrollIntoView?.({ block: 'start', behavior: 'instant' })
+  target.focus({ preventScroll: true })
+  return true
 }
 
 function focusMainHeading(main: HTMLElement | null) {
