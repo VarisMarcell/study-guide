@@ -65,10 +65,47 @@ each green on their own and broke `main` together.
 
 ### Where agents got the book wrong
 
-**Add yours (content owners: explanations, practice problems, flash cards, animations).**
-None of these content PRs had merged when this draft was written, so there's nothing in
-the history to point to yet. Add real cases where an agent invented a fact, number or
-quote, or mixed up two chapters, and how you caught it. Link the PR or commit.
+Less often than we feared in what merged, and more in the outline than in the facts. For
+this section we checked every number in the merged explanations, practice problems, flash
+cards and animation descriptions against the text of its chapter PDF in `docs/book/`. 43
+numbers didn't appear word for word, and every one of them was arithmetic on the book's
+figures (0.67 × 1.3 ≈ 0.87), a made-up worked example (a student ID, a log position), or
+came from an endnote or figure. None contradicted the book. These are the cases we could
+find and link:
+
+- **Our chapter outline came from the lab brief, not the book.** The stub files
+  ([#112](https://github.com/VarisMarcell/study-guide/pull/112)) took each chapter's
+  sections from the topic list in `Lab5.pdf`, because the book wasn't in the repo yet:
+  `docs/book/` merged about twenty minutes later
+  ([#146](https://github.com/VarisMarcell/study-guide/pull/146)). The outline missed whole
+  headed parts of the book, such as Chapter 2's "Auditing the Window" and "Spending Tokens
+  Well", Chapter 4's permission rules and evals, and the incident each of Chapters 5 and
+  9–11 opens with. The explanations author's second pass, which re-read each PDF claim by
+  claim, caught it, and
+  [#201](https://github.com/VarisMarcell/study-guide/pull/201) added the 19 missing
+  sections without renaming any existing ones.
+- **A section named after a term the book never uses.** Chapter 5's
+  `optimistic-concurrency` section comes from the brief; the word "optimistic" doesn't
+  appear in `ch05.pdf`. #201 flagged it for reviewers and filled the section with what the
+  book does cover there: conditional updates, leases and fencing tokens.
+- **Feedback that claimed something the book doesn't say.** The Chapter 6 practice
+  problems author reports that the feedback on one wrong choice in `ch06-pp-08` "made a
+  claim the book doesn't support" and was replaced before the PR opened
+  ([#206](https://github.com/VarisMarcell/study-guide/pull/206)). The branch was one
+  commit, so the original wording isn't in the history. We can only confirm that the
+  version that merged matches the book (pp. 123–124, Figure 6.12: a stopped computer keeps
+  its name and disk, so the drill passes). This one is as reported, not independently
+  checked.
+- **Near miss: the PDF's own text was wrong.** Extracting text from the PDF splits table
+  cells, so Table 1.1 gives Sonnet 5's $10.00 output price as `$1` and `0.00`. The
+  Chapter 1 problems author noticed the table was scrambled and used only prices stated in
+  the running text ([#138](https://github.com/VarisMarcell/study-guide/pull/138)). The
+  Chapter 1 animations did use Table 1.1, and their $2 input and $10 output for Sonnet 5
+  are right ([#147](https://github.com/VarisMarcell/study-guide/pull/147)).
+
+The pattern: the agents rarely invented facts once they had the chapter in front of them.
+The mistakes came from what they were given instead of the book, a brief's topic list or
+a garbled extraction, and a second pass against the PDF is what caught them.
 
 ### Add yours
 
