@@ -1,0 +1,43 @@
+name: Story
+description: One small piece of work, closed by one pull request.
+title: 'Story: '
+labels: ['story']
+body:
+  - type: input
+    id: epic
+    attributes:
+      label: Epic
+      description: The epic this story belongs to. Also add the story as a sub-issue of that epic.
+      placeholder: '#1'
+    validations:
+      required: true
+  - type: textarea
+    id: story
+    attributes:
+      label: Story
+      description: Who wants what, and why.
+      placeholder: As a student studying on my phone, I want flash cards for Chapter 5 so that I can review idempotency between classes.
+    validations:
+      required: true
+  - type: textarea
+    id: acceptance-criteria
+    attributes:
+      label: Acceptance criteria
+      description: Checkable conditions a reviewer can verify. Check content against the book.
+      value: |
+        - [ ] 
+        - [ ] 
+        - [ ] 
+    validations:
+      required: true
+  - type: textarea
+    id: depends-on
+    attributes:
+      label: Depends on
+      description: Issues that must land first, if any.
+      placeholder: '#13, #16'
+    validations:
+      required: false
+  - type: markdown
+    attributes:
+      value: Assign the story to whoever will open the pull request, and put `Closes #<this issue>` in that pull request's description so merging it closes the story.
