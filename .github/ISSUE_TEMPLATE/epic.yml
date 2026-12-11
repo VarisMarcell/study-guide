@@ -1,0 +1,35 @@
+name: Epic
+description: A big chunk of the study guide that breaks down into stories.
+title: "Epic: "
+labels: ["epic"]
+body:
+  - type: textarea
+    id: goal
+    attributes:
+      label: Goal
+      description: What this epic delivers and why it matters. Name the lab section if there is one.
+      placeholder: Get the repo, pipeline and agent ground rules in place so everyone can build safely. (Lab §A)
+    validations:
+      required: true
+  - type: textarea
+    id: scope
+    attributes:
+      label: Scope
+      description: What's in this epic, and anything that is explicitly out of it.
+      placeholder: |
+        - Protect `main`
+        - CI on every pull request
+    validations:
+      required: true
+  - type: textarea
+    id: done-when
+    attributes:
+      label: Done when
+      description: Checkable outcomes. The epic closes when every box is ticked.
+      value: |
+        - [ ] 
+    validations:
+      required: true
+  - type: markdown
+    attributes:
+      value: After creating the epic, add its stories as **sub-issues** so they show up under it on the board.
