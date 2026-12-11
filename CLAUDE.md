@@ -34,7 +34,7 @@ src/
   main.tsx, App.tsx        app entry
   router.tsx, routes.tsx   the one route config; add new routes here
   pages/                   one component per route
-  components/              shared UI
+  components/              shared UI; use Button.tsx for every button
   animations/chNN/         animation components, lazily loaded
   content/                 all study content (see below)
 tests/                     Vitest tests
