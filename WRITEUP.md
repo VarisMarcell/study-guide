@@ -35,18 +35,57 @@ each green on their own and broke `main` together.
   #128"), but #128 merged first. The `Build and test` runs on `main` for #128 and
   [#127](https://github.com/VarisMarcell/study-guide/pull/127) both failed with
   `The URL must be of scheme file`. #127's `focus.test.tsx` used the same pattern, so it
-  broke the same way. At the time of writing, `main` was still red. No single agent could
-  see this, because each one only looked at its own branch.
+  broke the same way, and so did `reflow.test.tsx` from
+  [#132](https://github.com/VarisMarcell/study-guide/pull/132), which merged after #140
+  was opened. `main` stayed red for about seven minutes and five merges ([#128's
+  run](https://github.com/VarisMarcell/study-guide/actions/runs/48685571970) through
+  [#139's](https://github.com/VarisMarcell/study-guide/actions/runs/48686202798)) until
+  #140, extended to cover all three files, turned it green
+  ([run](https://github.com/VarisMarcell/study-guide/actions/runs/48686468856)). Then the
+  same fix landed twice: [#152](https://github.com/VarisMarcell/study-guide/pull/152),
+  opened by another agent for `reflow.test.tsx` alone, merged six minutes later and
+  rewrote a file #140 had already fixed. No single agent could see any of this, because
+  each one only looked at its own branch.
 - **Stacked PRs went stale.** [#78](https://github.com/VarisMarcell/study-guide/pull/78)
   (router) and [#94](https://github.com/VarisMarcell/study-guide/pull/94) (lint) were
   stacked on the Vite setup branch. That branch then gained the Vitest script, so both got
   merge conflicts. GitHub skips CI on a PR that can't merge, so for a while those PRs had
   no check at all, and nothing told us. Epic #1 posted the same rebase checklist on both:
   keep the test script, regenerate the lockfile instead of hand-merging it, and run
-  `npm ci && npm test && npm run build`.
+  `npm ci && npm test && npm run build`. Both merged green after the rebase. Later stacks
+  went more smoothly because their bases merged first: the content format chain
+  [#104](https://github.com/VarisMarcell/study-guide/pull/104) →
+  [#112](https://github.com/VarisMarcell/study-guide/pull/112) →
+  [#120](https://github.com/VarisMarcell/study-guide/pull/120) →
+  [#122](https://github.com/VarisMarcell/study-guide/pull/122) merged in order within
+  three minutes.
 - **Our own rules caught us.** [#97](https://github.com/VarisMarcell/study-guide/pull/97)
   closed itself when its branch was renamed to fit the `story/<issue#>-slug` rule in
   `CLAUDE.md`, and it had to be reopened as #103.
+- **A cancelled run hid a break, and an unrelated PR took the blame.** At its peak the
+  class merged several PRs a minute, faster than CI could keep up with. GitHub keeps only
+  one waiting run per branch, so each new merge replaced the one before it: 28 of the 95
+  runs on `main` were cancelled, and those merge commits were never tested on their own.
+  One of them was [#164](https://github.com/VarisMarcell/study-guide/pull/164), the last
+  flash-card PR. It made every chapter 20/20, which broke a home page test that expected
+  some chapter to still show 0/20. Its run was
+  [cancelled](https://github.com/VarisMarcell/study-guide/actions/runs/48688544984), so
+  the failure first appeared a minute later on
+  [#167](https://github.com/VarisMarcell/study-guide/pull/167)'s run
+  ([failure](https://github.com/VarisMarcell/study-guide/actions/runs/48688572120)), a
+  screen-reader announcer that had nothing to do with flash cards. Reviewers of the next
+  content PRs, such as [#171](https://github.com/VarisMarcell/study-guide/pull/171) and
+  [#172](https://github.com/VarisMarcell/study-guide/pull/172), had to explain in their
+  approvals that the red check wasn't theirs.
+- **Three agents went to fix the same test.**
+  [#174](https://github.com/VarisMarcell/study-guide/pull/174) fixed it in passing, inside
+  an animation PR, and merged first (01:19).
+  [#175](https://github.com/VarisMarcell/study-guide/issues/175) became
+  [#188](https://github.com/VarisMarcell/study-guide/pull/188), which replaced the same
+  test five minutes later. A third story,
+  [#190](https://github.com/VarisMarcell/study-guide/issues/190), was opened for the same
+  break and closed as a duplicate. Each agent saw `main` red and fixed it from its own
+  branch, and none of them could see that the others were doing the same.
 
 ### Agents picked dependency versions that didn't fit together
 
@@ -57,8 +96,10 @@ each green on their own and broke `main` together.
 - [#128](https://github.com/VarisMarcell/study-guide/pull/128) added `jsdom` 31. The
   review found that it breaks every component test on Node below 22.22.2. CI was green
   only because it runs Node 24. The reviewer suggested jsdom 29 or a declared `engines`
-  field, but #128 merged with jsdom 31.0.1 and no `engines` field. The question is still
-  open.
+  field, but #128 merged with jsdom 31.0.1 and no `engines` field, and it was never
+  settled. At the end of the day `package.json` still pins jsdom 31.0.1 with no `engines`
+  field and no `.nvmrc`, so the component tests only run on Node 22.22.2 or newer, and
+  nothing tells a teammate on an older Node why they fail.
 - The same review noticed that npm on Windows dropped 30 `libc` lines from the lockfile.
   That causes harmless churn that keeps coming back between Windows and Mac/Linux
   installs.
