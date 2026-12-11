@@ -2,6 +2,7 @@ import { useEffect, useRef, type MouseEvent } from 'react'
 import { Link, Outlet, useLocation } from 'react-router'
 import { siteTitle } from '../site'
 import { AnnouncerProvider } from './Announcer'
+import HeaderSearch from './HeaderSearch'
 import './Layout.css'
 import SiteNav from './SiteNav'
 
@@ -48,6 +49,7 @@ export default function Layout() {
             {siteTitle()}
           </Link>
           <SiteNav />
+          <HeaderSearch />
         </header>
 
         <main id="main" ref={mainRef} tabIndex={-1} className="layout-main">
