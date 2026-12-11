@@ -61,7 +61,8 @@ docs/adr/                  architecture decision records
 
 ## Content
 
-Stored as described in `docs/adr/002-content-format.md`:
+Stored as described in `docs/adr/002-content-format.md`. **Before adding content, read
+`docs/CONTENT.md`**: an example of each type, which file to edit, and how to check it.
 
 - One TypeScript file per chapter per type, in `src/content/chapters/<intro|ch01..ch11>/`
   (`meta.ts`, `explanations.ts`, `animations.ts`, `problems.ts`, `flashcards.ts`).
