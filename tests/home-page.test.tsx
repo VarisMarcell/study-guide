@@ -52,7 +52,13 @@ describe('HomePage', () => {
   it('shows counts against the targets so gaps are visible', () => {
     const counts = [...main.matchAll(/<dt>(\w[\w ]*)<\/dt><dd>([^<]+(?:<!-- -->[^<]+)*)<\/dd>/g)]
     expect(counts.length).toBe(4 * 12)
-    expect(main).toMatch(/<dt>Problems<\/dt><dd>0(<!-- -->)?\/(<!-- -->)?15<\/dd>/)
-    expect(main).toMatch(/<dt>Flash cards<\/dt><dd>0(<!-- -->)?\/(<!-- -->)?20<\/dd>/)
+    // Every count with a target is shown as "count/target", whatever has been
+    // written so far. (This used to look for a chapter with 0 flash cards.)
+    const targets: Record<string, number> = { Animations: 2, Problems: 15, 'Flash cards': 20 }
+    for (const [, label, value] of counts) {
+      const shown = value.replaceAll('<!-- -->', '')
+      if (label in targets) expect(shown, label).toMatch(new RegExp(`^\\d+/${targets[label]}$`))
+      else expect(shown, label).toMatch(/^\d+$/)
+    }
   })
 })
