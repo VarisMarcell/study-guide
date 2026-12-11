@@ -1,0 +1,258 @@
+/* Chapter 11, animation 1 (story #93). Play/pause comes from AnimationFrame.css.
+   One 14 s cycle. Every keyframe starts on the finished picture, so the paused first
+   frame is the static fallback for reduced motion. Timing classes (at-, gone-) are named
+   after the % of the cycle where they change. */
+
+.ch11-tar__head {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  fill: var(--color-accent, currentColor);
+}
+
+.ch11-tar__head--bad {
+  fill: var(--color-incorrect, currentColor);
+}
+
+.ch11-tar__panel {
+  fill: var(--color-surface, transparent);
+  stroke: var(--color-text, currentColor);
+  stroke-width: 1.5;
+}
+
+.ch11-tar__rule {
+  stroke: var(--color-border, currentColor);
+  stroke-width: 1;
+}
+
+.ch11-tar__mono {
+  font-family: ui-monospace, monospace;
+  font-size: 11px;
+  fill: var(--color-text, currentColor);
+}
+
+.ch11-tar__mono--gone {
+  fill: var(--color-text-muted, currentColor);
+}
+
+.ch11-tar__mono--bad {
+  font-weight: 700;
+  fill: var(--color-incorrect, currentColor);
+}
+
+.ch11-tar__strike {
+  stroke: var(--color-text-muted, currentColor);
+  stroke-width: 1.5;
+}
+
+.ch11-tar__hl {
+  fill: var(--color-incorrect-bg, transparent);
+}
+
+.ch11-tar__note {
+  font-size: 10.5px;
+  font-style: italic;
+  fill: var(--color-text-muted, currentColor);
+}
+
+.ch11-tar__note--bad {
+  fill: var(--color-incorrect, currentColor);
+}
+
+.ch11-tar__small {
+  font-size: 10.5px;
+  fill: var(--color-text-muted, currentColor);
+}
+
+.ch11-tar__end {
+  text-anchor: end;
+}
+
+.ch11-tar__mid {
+  text-anchor: middle;
+}
+
+.ch11-tar__step {
+  fill: var(--color-surface, transparent);
+  stroke: var(--color-text, currentColor);
+  stroke-width: 1.5;
+}
+
+.ch11-tar__step--end {
+  fill: var(--color-incorrect-bg, transparent);
+  stroke: var(--color-incorrect, currentColor);
+  stroke-width: 2;
+}
+
+.ch11-tar__label {
+  font-size: 11.5px;
+  font-weight: 700;
+  text-anchor: middle;
+  fill: var(--color-text, currentColor);
+}
+
+.ch11-tar__arrow {
+  fill: var(--color-text-muted, currentColor);
+}
+
+.ch11-tar__caption {
+  font-size: 13px;
+  font-weight: 700;
+  text-anchor: middle;
+  fill: var(--color-text, currentColor);
+}
+
+/* The missing file 22 %, the tarball's file 32 %, the chain 46-70 %. */
+.ch11-tar__at-22 {
+  animation: ch11-tar-at-22 14s linear infinite;
+}
+@keyframes ch11-tar-at-22 {
+  0%,
+  9% {
+    opacity: 1;
+  }
+  11%,
+  22% {
+    opacity: 0;
+  }
+  24%,
+  100% {
+    opacity: 1;
+  }
+}
+.ch11-tar__at-32 {
+  animation: ch11-tar-at-32 14s linear infinite;
+}
+@keyframes ch11-tar-at-32 {
+  0%,
+  9% {
+    opacity: 1;
+  }
+  11%,
+  32% {
+    opacity: 0;
+  }
+  34%,
+  100% {
+    opacity: 1;
+  }
+}
+.ch11-tar__at-46 {
+  animation: ch11-tar-at-46 14s linear infinite;
+}
+@keyframes ch11-tar-at-46 {
+  0%,
+  9% {
+    opacity: 1;
+  }
+  11%,
+  46% {
+    opacity: 0;
+  }
+  48%,
+  100% {
+    opacity: 1;
+  }
+}
+.ch11-tar__at-54 {
+  animation: ch11-tar-at-54 14s linear infinite;
+}
+@keyframes ch11-tar-at-54 {
+  0%,
+  9% {
+    opacity: 1;
+  }
+  11%,
+  54% {
+    opacity: 0;
+  }
+  56%,
+  100% {
+    opacity: 1;
+  }
+}
+.ch11-tar__at-62 {
+  animation: ch11-tar-at-62 14s linear infinite;
+}
+@keyframes ch11-tar-at-62 {
+  0%,
+  9% {
+    opacity: 1;
+  }
+  11%,
+  62% {
+    opacity: 0;
+  }
+  64%,
+  100% {
+    opacity: 1;
+  }
+}
+.ch11-tar__at-70 {
+  animation: ch11-tar-at-70 14s linear infinite;
+}
+@keyframes ch11-tar-at-70 {
+  0%,
+  9% {
+    opacity: 1;
+  }
+  11%,
+  70% {
+    opacity: 0;
+  }
+  72%,
+  100% {
+    opacity: 1;
+  }
+}
+.ch11-tar__caption--1 {
+  animation: ch11-tar-cap-1 14s linear infinite;
+}
+.ch11-tar__caption--2 {
+  animation: ch11-tar-cap-2 14s linear infinite;
+}
+.ch11-tar__caption--3 {
+  animation: ch11-tar-cap-3 14s linear infinite;
+}
+@keyframes ch11-tar-cap-1 {
+  0%,
+  9% {
+    opacity: 0;
+  }
+  11%,
+  28% {
+    opacity: 1;
+  }
+  30%,
+  100% {
+    opacity: 0;
+  }
+}
+@keyframes ch11-tar-cap-2 {
+  0%,
+  29% {
+    opacity: 0;
+  }
+  31%,
+  44% {
+    opacity: 1;
+  }
+  46%,
+  100% {
+    opacity: 0;
+  }
+}
+@keyframes ch11-tar-cap-3 {
+  0%,
+  9% {
+    opacity: 1;
+  }
+  11%,
+  45% {
+    opacity: 0;
+  }
+  47%,
+  100% {
+    opacity: 1;
+  }
+}
