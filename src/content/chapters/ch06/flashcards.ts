@@ -1,4 +1,172 @@
 import type { FlashCard } from '../../types'
 
 // Three of Five: flashcards (epic #6). Format: docs/adr/002-content-format.md
-export const flashcards: FlashCard[] = []
+// Story #37. Every card was checked against the book; bookRef is the
+// printed page where its answer can be found.
+export const flashcards: FlashCard[] = [
+  {
+    id: 'ch06-fc-01',
+    chapter: 'ch06',
+    section: 'quorums',
+    bookRef: 'p. 111',
+    front: 'What is a quorum, and how many failures can a five-member Raft cluster survive?',
+    back: 'How many members have to agree before a change is accepted or a new leader wins. With five members that is three, so the cluster keeps working with up to two down.',
+  },
+  {
+    id: 'ch06-fc-02',
+    chapter: 'ch06',
+    section: 'quorums',
+    bookRef: 'p. 111',
+    front: 'Why do clusters usually have an odd number of members?',
+    back: 'A fourth member added to three still requires three to agree, so it tolerates no more failures than three members do. The extra member buys nothing.',
+  },
+  {
+    id: 'ch06-fc-03',
+    chapter: 'ch06',
+    section: 'quorums',
+    bookRef: 'p. 115',
+    front: 'Correlated failure',
+    back: "A single cause, such as a shared building, power supply, network, or program, knocking out several computers at once. Extra copies help only if they don't share the thing that fails.",
+  },
+  {
+    id: 'ch06-fc-04',
+    chapter: 'ch06',
+    section: 'quorums',
+    bookRef: 'p. 115',
+    front:
+      'How should five Raft members be spread so the cluster survives losing an availability zone?',
+    back: 'Two in each of two zones and one in a third, so losing any zone still leaves three. The cost is that no zone has a majority, so each change waits on a reply from another zone.',
+  },
+  {
+    id: 'ch06-fc-05',
+    chapter: 'ch06',
+    section: 'cap-pacelc',
+    bookRef: 'p. 116',
+    front: 'In the CAP theorem, what do consistency and availability mean?',
+    back: 'Consistency: every read reflects the latest completed change, as though only one current copy existed. Availability: every request reaching a working computer gets a non-error reply, which is stricter than just being up.',
+  },
+  {
+    id: 'ch06-fc-06',
+    chapter: 'ch06',
+    section: 'cap-pacelc',
+    bookRef: 'p. 116',
+    front:
+      "What choice does CAP say a system faces during a partition, and why can't it drop partition tolerance?",
+    back: 'A computer cut off from the rest must either answer from its own possibly stale copy, losing consistency, or refuse until it can check, losing availability. No network can be guaranteed never to split.',
+  },
+  {
+    id: 'ch06-fc-07',
+    chapter: 'ch06',
+    section: 'cap-pacelc',
+    bookRef: 'p. 117',
+    front: 'Why did Eric Brewer call the pick two of three summary of CAP misleading?',
+    back: "Partitions are rare, and while the network is whole a system need not sacrifice consistency or availability. Even during a split, a Raft cluster's majority side keeps serving and only the minority refuses.",
+  },
+  {
+    id: 'ch06-fc-08',
+    chapter: 'ch06',
+    section: 'cap-pacelc',
+    bookRef: 'p. 117',
+    front:
+      "When three of Coinbase's five matching-engine computers vanished, which CAP property did the other two keep?",
+    back: 'Consistency. Unable to tell failed computers from cut-off ones, the two stayed running but accepted no orders, because if the other three were alive, both groups might fill the same order.',
+  },
+  {
+    id: 'ch06-fc-09',
+    chapter: 'ch06',
+    section: 'leader-election',
+    bookRef: 'p. 117',
+    front: 'In Raft, what are heartbeats and the election timeout?',
+    back: "The leader regularly sends short heartbeat messages to show it is alive. Each follower resets a countdown on every heartbeat, and if it expires, the follower casts a vote for itself and requests the other members' votes.",
+  },
+  {
+    id: 'ch06-fc-10',
+    chapter: 'ch06',
+    section: 'leader-election',
+    bookRef: 'p. 118',
+    front: 'How many votes does a Raft follower need to become leader of a five-member cluster?',
+    back: 'A majority of all members, counting its own vote, which is three. Each member casts at most one vote per election.',
+  },
+  {
+    id: 'ch06-fc-11',
+    chapter: 'ch06',
+    section: 'leader-election',
+    bookRef: 'p. 118',
+    front: "Why does Raft randomize each follower's election timeout?",
+    back: 'If followers all timed out together, several could ask for votes at once and tie. Random waits, in etcd between the setting and double it, usually let one follower go first and win.',
+  },
+  {
+    id: 'ch06-fc-12',
+    chapter: 'ch06',
+    section: 'leader-election',
+    bookRef: 'p. 119',
+    front: 'How can judging a leader only by its heartbeats lead followers to the wrong decision?',
+    back: 'A healthy leader whose network drops for longer than the maximum timeout gets replaced, while a leader whose disk takes a minute per change keeps sending heartbeats and is never replaced.',
+  },
+  {
+    id: 'ch06-fc-13',
+    chapter: 'ch06',
+    section: 'leader-election',
+    bookRef: 'p. 119',
+    front: 'What is a Raft term, and how does it help a leader that has been replaced?',
+    back: "A number for each leader's period in charge that goes up by one with every election. Messages carry the sender's term, so a leader that sees a higher one learns it has been superseded and steps down.",
+  },
+  {
+    id: 'ch06-fc-14',
+    chapter: 'ch06',
+    section: 'cap-pacelc',
+    bookRef: 'p. 120',
+    front: 'PACELC',
+    back: "Daniel Abadi's extension of CAP. During a partition, a system trades availability against consistency; otherwise, with the network whole, it trades latency against consistency.",
+  },
+  {
+    id: 'ch06-fc-15',
+    chapter: 'ch06',
+    section: 'replication-lag',
+    bookRef: 'p. 122',
+    front: 'Why can a read replica return out-of-date data, and what consistency does it provide?',
+    back: "It receives the primary's changes only after they happen, so it can trail behind. It is eventually consistent: once changes stop, every copy catches up, with no promise about how quickly.",
+  },
+  {
+    id: 'ch06-fc-16',
+    chapter: 'ch06',
+    section: 'replication-lag',
+    bookRef: 'p. 122',
+    front: 'Read-your-writes',
+    back: 'A guarantee that someone who makes a change will see it on every later read. A student lacks it if a lagging replica still lists a class they just dropped.',
+  },
+  {
+    id: 'ch06-fc-17',
+    chapter: 'ch06',
+    section: 'replication-lag',
+    bookRef: 'p. 123',
+    front: 'Monotonic reads',
+    back: "A guarantee that after a user sees some value, no later read shows them an older one. Like read-your-writes, it protects only that one user's view, not other users'.",
+  },
+  {
+    id: 'ch06-fc-18',
+    chapter: 'ch06',
+    section: 'quorums',
+    bookRef: 'p. 124',
+    front:
+      'In a drill to rebuild a lost quorum, why must members be deleted rather than just stopped?',
+    back: "A stopped machine keeps its name and disk, so lookups by name still work and the drill passes. Only deletion exposes flaws like Coinbase's startup code, which expected all five original computers to be found.",
+  },
+  {
+    id: 'ch06-fc-19',
+    chapter: 'ch06',
+    section: 'replication-lag',
+    bookRef: 'p. 125',
+    front:
+      "What is the weakness of sending a user's reads to the primary for a few seconds after they write?",
+    back: 'It only works if the window outlasts the worst replica lag. Lag grows under heavy writes, so a window that is fine on a quiet day can be too short on a busy one like registration day.',
+  },
+  {
+    id: 'ch06-fc-20',
+    chapter: 'ch06',
+    section: 'replication-lag',
+    bookRef: 'p. 125',
+    front: "How can an app give read-your-writes using the primary's log instead of a time window?",
+    back: "Note the log number of the user's change and read from a replica only once it has applied that change or a later one. Otherwise wait or read from somewhere else.",
+  },
+]
