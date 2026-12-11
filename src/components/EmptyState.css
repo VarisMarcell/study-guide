@@ -1,0 +1,16 @@
+/* Shared empty / "Coming soon" message (#186). Colors use the shared tokens (#23). */
+
+.empty-state {
+  color: var(--color-text-muted);
+  overflow-wrap: anywhere;
+}
+
+.empty-state p {
+  margin: 0.5rem 0;
+}
+
+/* Links in running text: keep them easy to tap (at least 24px tall). */
+.empty-state a {
+  display: inline-block;
+  min-height: 24px;
+}

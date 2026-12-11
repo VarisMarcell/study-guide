@@ -15,11 +15,6 @@
   min-height: 44px;
 }
 
-.chapter-coming-soon,
-.chapter-section-empty {
-  color: var(--color-text-muted);
-}
-
 .chapter-section {
   margin-top: 2rem;
   padding-top: 1rem;
@@ -34,14 +29,43 @@
   overflow-wrap: anywhere;
 }
 
+/* Stand-in while an animation loads (#186). Same box as .animation-frame
+   (AnimationFrame.css), so swapping one for the other doesn't move the page. */
 .animation-placeholder {
   margin: 1.5rem 0;
   padding: 1rem;
-  background: var(--color-surface);
+  border: 1px solid var(--color-border);
   border-radius: 0.5rem;
+  background: var(--color-surface);
+  color: var(--color-text);
+  max-width: 40rem;
 }
 
-.animation-placeholder p {
+.animation-placeholder__stage {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  color: var(--color-text-muted);
+  text-align: center;
+}
+
+.animation-placeholder__stage p {
+  margin: 0;
+  padding: 0 1rem;
+}
+
+/* As tall as the Play/Pause button (44px) with its 0.75rem gap. */
+.animation-placeholder__controls {
+  height: 44px;
+  margin-top: 0.75rem;
+}
+
+.animation-placeholder__caption {
+  margin-top: 0.75rem;
+}
+
+.animation-placeholder__caption p {
   margin: 0.25rem 0 0;
 }
 
