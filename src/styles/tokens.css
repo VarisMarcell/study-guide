@@ -89,7 +89,9 @@
   --card-radius: var(--radius-md);
 }
 
-@media (prefers-color-scheme: dark) {
+/* Screen only: printed pages always use the light theme, so text is dark on
+   white paper even when the device is in dark mode (story #185). */
+@media screen and (prefers-color-scheme: dark) {
   :root {
     --color-bg: #0f141c;
     --color-surface: #1a2130;

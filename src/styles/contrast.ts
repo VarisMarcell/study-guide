@@ -85,7 +85,8 @@ function readVars(block: string): Theme {
  */
 export function parseThemes(css: string): { light: Theme; dark: Theme; darkOverrides: Theme } {
   const noComments = css.replace(/\/\*[\s\S]*?\*\//g, '')
-  const darkStart = noComments.search(/@media\s*\(\s*prefers-color-scheme:\s*dark\s*\)/)
+  // Matches `@media (prefers-color-scheme: dark)` and `@media screen and (…dark)`.
+  const darkStart = noComments.search(/@media[^{]*\(\s*prefers-color-scheme:\s*dark\s*\)/)
   const lightPart = darkStart === -1 ? noComments : noComments.slice(0, darkStart)
   const darkPart = darkStart === -1 ? '' : noComments.slice(darkStart)
   const light = readVars(lightPart)

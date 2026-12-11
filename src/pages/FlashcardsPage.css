@@ -24,3 +24,10 @@
   color: var(--color-text);
   font: inherit;
 }
+
+/* "Print all cards" link (story #185). */
+.fc-page-print a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+}

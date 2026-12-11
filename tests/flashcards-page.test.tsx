@@ -117,6 +117,7 @@ describe('FlashcardsPage', () => {
   it('can be used with only a keyboard', async () => {
     const { user } = renderPage('/flashcards?chapter=ch05')
     chapterSelect().focus()
+    await user.tab() // "Print all 2 cards" (#185)
     await user.tab()
     expect(screen.getByRole('button', { name: 'Previous' })).toHaveFocus()
     await user.tab()

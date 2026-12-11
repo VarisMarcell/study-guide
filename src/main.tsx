@@ -6,6 +6,10 @@ import './styles/base.css'
 import './styles/focus.css'
 import { router } from './router'
 import './styles/reflow.css'
+import './styles/print.css'
+import { printAnimationsFromFirstFrame } from './animations/printFirstFrame'
+
+printAnimationsFromFirstFrame(window)
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
