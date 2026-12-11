@@ -39,6 +39,7 @@ src/
   content/                 all study content (see below)
 tests/                     Vitest tests
 docs/adr/                  architecture decision records
+docs/book/                 the book, one PDF per chapter (check content here)
 .github/                   CI workflow and issue templates
 ```
 
@@ -52,8 +53,9 @@ Stored as described in `docs/adr/002-content-format.md`:
   `meta.ts`) and `bookRef` where you checked it.
 - Every practice-problem choice needs `feedback`. Exactly one choice is correct.
 - Features read content only through `src/content/api.ts`, never from chapter files.
-- **Check content against the book.** Don't invent facts, numbers or quotes. If you can't
-  verify something, leave it out and say so in the PR.
+- **Check content against the book.** The chapter PDFs are in `docs/book/` (`intro.pdf`,
+  `ch01.pdf` … `ch11.pdf`). Don't invent facts, numbers or quotes. If you can't verify
+  something, leave it out and say so in the PR.
 
 ## Ground rules
 
