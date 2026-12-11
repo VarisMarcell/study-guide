@@ -83,20 +83,20 @@ describe('FlashcardsPage', () => {
     expect(document.title).toBe('5. Exactly Once flash cards – CPTR-495 Study Guide')
   })
 
-  it('opens at the card named in the URL, as search results link (#212)', () => {
-    renderPage('/flashcards?chapter=ch05&card=ch05-fc-02')
+  it('opens at the card named in the URL, as search results link (#234)', () => {
+    renderPage('/flashcards?chapter=ch05&item=ch05-fc-02')
     expect(screen.getByText('Card 2 of 2')).toBeInTheDocument()
     expect(screen.getByText('ch05 front 2')).toBeInTheDocument()
   })
 
   it('finds the card when studying all chapters', () => {
-    renderPage('/flashcards?card=ch07-fc-01')
+    renderPage('/flashcards?item=ch07-fc-01')
     expect(screen.getByText('Card 3 of 3')).toBeInTheDocument()
     expect(screen.getByText('ch07 front 1')).toBeInTheDocument()
   })
 
   it('starts at card 1 for a card that isn’t in the deck', () => {
-    renderPage('/flashcards?chapter=ch05&card=ch99-fc-01')
+    renderPage('/flashcards?chapter=ch05&item=ch99-fc-01')
     expect(screen.getByText('Card 1 of 2')).toBeInTheDocument()
   })
 

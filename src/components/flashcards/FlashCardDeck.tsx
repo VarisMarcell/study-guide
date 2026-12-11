@@ -1,4 +1,4 @@
-import { useReducer, useRef } from 'react'
+import { useReducer, useRef, useState } from 'react'
 import type { CardStatus } from '../../progress/store'
 import Button from '../Button'
 import { useAnnounce } from '../useAnnounce'
@@ -32,7 +32,11 @@ export interface FlashCardDeckProps {
    * Without it, the deck has no marking buttons.
    */
   onMark?: (id: string, status: CardStatus) => void
-  /** Open at this card (0-based) instead of the first, e.g. from a search result (#212). */
+  /**
+   * Open at this card (0-based), question up, instead of the first, e.g. from a
+   * search result (#234). The card is then marked so the Layout focuses it on
+   * arrival. Out of range starts at the first card, unmarked.
+   */
   startIndex?: number
 }
 
@@ -73,10 +77,13 @@ export default function FlashCardDeck({
   onMark,
   startIndex = 0,
 }: FlashCardDeckProps) {
-  const [state, dispatch] = useReducer(deckReducer, startIndex, (i) => ({
+  const opened = startIndex >= 0 && startIndex < cards.length
+  const [state, dispatch] = useReducer(deckReducer, opened ? startIndex : 0, (i) => ({
     ...initialDeckState,
-    index: Math.max(i, 0),
+    index: i,
   }))
+  // Only the first card shown, before any flip or move, is the one that was asked for.
+  const [arrived] = useState(opened)
   const setAnnouncement = useAnnounce()
   const deckRef = useRef<HTMLDivElement>(null)
 
@@ -147,6 +154,7 @@ export default function FlashCardDeck({
         className={`fc-card ${state.flipped ? 'fc-card--back' : 'fc-card--front'}`}
         role="group"
         aria-label={`Flash card ${index + 1} of ${cards.length}`}
+        data-arrival-focus={arrived && index === startIndex && !state.flipped ? '' : undefined}
       >
         <p className="fc-tag">{describeCard(card)}</p>
         {status && (

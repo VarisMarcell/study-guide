@@ -16,6 +16,8 @@ import SiteNav from './SiteNav'
  * - On route change, focus moves to the new page's <h1> so screen readers
  *   announce it. If the link names a section (`#/chapter/ch05#ch05-outbox`,
  *   as search results do), focus and scroll go to that heading instead (#212).
+ *   A page can also mark one element `data-arrival-focus`, such as the problem
+ *   or card a search result opened (#234), and focus goes there instead.
  * - Navigation (chapters, phone menu) lives in SiteNav (#46).
  * - The footer holds the theme switch (#184).
  */
@@ -29,10 +31,12 @@ export default function Layout() {
     // (a search result opened in a new tab); otherwise only move it on navigation.
     if (isFirstRender.current) {
       isFirstRender.current = false
-      focusSection(mainRef.current, hash)
+      if (!focusSection(mainRef.current, hash)) focusArrival(mainRef.current)
       return
     }
-    if (!focusSection(mainRef.current, hash)) focusMainHeading(mainRef.current)
+    if (!focusSection(mainRef.current, hash) && !focusArrival(mainRef.current)) {
+      focusMainHeading(mainRef.current)
+    }
   }, [pathname, hash])
 
   // A plain href="#main" would replace the hash route (we use hash routing,
@@ -82,6 +86,19 @@ function focusSection(main: HTMLElement | null, hash: string): boolean {
   // Instant, never smooth, like "On this page" (#182): respects reduced motion.
   // (The `?.` is for test environments without scrolling.)
   target.scrollIntoView?.({ block: 'start', behavior: 'instant' })
+  target.focus({ preventScroll: true })
+  return true
+}
+
+/**
+ * Focuses the element the page marked with `data-arrival-focus` (#234), if any.
+ * Returns false when nothing is marked, so the caller can fall back.
+ */
+function focusArrival(main: HTMLElement | null): boolean {
+  const target = main?.querySelector<HTMLElement>('[data-arrival-focus]')
+  if (!target) return false
+  target.setAttribute('tabindex', '-1')
+  target.scrollIntoView?.({ block: 'center', behavior: 'instant' })
   target.focus({ preventScroll: true })
   return true
 }

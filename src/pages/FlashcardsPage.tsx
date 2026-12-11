@@ -156,7 +156,7 @@ export default function FlashcardsPage() {
           key={`${chapterId ?? 'all'}-${onlyLearning ? ONLY_LEARNING : 'all'}`}
           cards={cards}
           onlyLearning={onlyLearning}
-          startId={params.get('card') ?? undefined}
+          startId={params.get('item') ?? undefined}
           onShowAll={showAll}
         />
       )}

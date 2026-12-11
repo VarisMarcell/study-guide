@@ -20,7 +20,7 @@ function practiceTitle(chapter: Chapter | undefined) {
 
 /**
  * `/practice`, optionally `/practice?chapter=ch05` (story #106), and
- * `&problem=<id>` to start at one problem, as search results do (#212).
+ * `&item=<id>` to open one problem, as search results do (#234).
  *
  * Pick a chapter (or all chapters) and step through its problems one at a
  * time with ProblemCard. The chapter lives in the URL so links from the
@@ -59,7 +59,7 @@ export default function PracticePage() {
       <ProblemStepper
         key={chapter?.id ?? ALL}
         chapter={chapter}
-        startId={searchParams.get('problem') ?? undefined}
+        startId={searchParams.get('item') ?? undefined}
       />
 
       <ResetProgress />
@@ -102,6 +102,17 @@ function ProblemStepper({
   const summaryId = useId()
   // Where focus goes after the next render; never on first render.
   const focusNext = useRef<Focus>(null)
+
+  // Opened at a given problem (a search result, #234): mark its question so
+  // the Layout focuses it on arrival instead of the <h1>, and a screen reader
+  // reads the problem that was asked for. This effect runs before the
+  // Layout's, because children's effects run first.
+  const openedAt = useRef(allProblems.some((p) => p.id === startId))
+  useEffect(() => {
+    if (!openedAt.current) return
+    openedAt.current = false
+    cardRef.current?.querySelector('legend')?.setAttribute('data-arrival-focus', '')
+  }, [])
 
   // Previous/Next swap the card under the button, and the button may become
   // disabled, which would drop focus to <body>. Move focus to the new
