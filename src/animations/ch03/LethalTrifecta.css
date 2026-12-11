@@ -1,0 +1,321 @@
+/* Chapter 3, animation 2 (story #85). Play/pause comes from AnimationFrame.css.
+   One 14 s cycle. Every keyframe starts on the finished picture, so the paused first
+   frame is the static fallback for reduced motion. The planted instruction is a circle
+   and the data a square, so the two are told apart by shape, not only color. */
+
+.ch03-tri__node,
+.ch03-tri__agent {
+  fill: var(--color-surface, transparent);
+  stroke: var(--color-border, currentColor);
+  stroke-width: 2;
+}
+
+.ch03-tri__agent {
+  stroke: var(--color-text, currentColor);
+}
+
+.ch03-tri__label,
+.ch03-tri__icon,
+.ch03-tri__caption {
+  font-size: 13px;
+  font-weight: 700;
+  text-anchor: middle;
+  fill: var(--color-text, currentColor);
+}
+
+.ch03-tri__label--start {
+  text-anchor: start;
+}
+
+.ch03-tri__label--end,
+.ch03-tri__leak {
+  text-anchor: end;
+}
+
+.ch03-tri__icon {
+  font-size: 12px;
+  fill: var(--color-text-muted, currentColor);
+}
+
+.ch03-tri__link {
+  stroke: var(--color-text-muted, currentColor);
+  stroke-width: 4;
+  stroke-linecap: round;
+  stroke-dasharray: 1;
+}
+
+.ch03-tri__warning,
+.ch03-tri__leak {
+  font-size: 13px;
+  font-weight: 700;
+  fill: var(--color-incorrect, currentColor);
+}
+
+.ch03-tri__warning {
+  text-anchor: middle;
+}
+
+.ch03-tri__planted {
+  fill: var(--color-incorrect, currentColor);
+  opacity: 0;
+}
+
+.ch03-tri__data {
+  fill: var(--color-accent, currentColor);
+  opacity: 0;
+}
+
+.ch03-tri__cap--data {
+  animation: ch03-tri-at-12 14s linear infinite;
+}
+.ch03-tri__cap--data .ch03-tri__link {
+  animation: ch03-tri-draw-12 14s linear infinite;
+}
+.ch03-tri__cap--content {
+  animation: ch03-tri-at-25 14s linear infinite;
+}
+.ch03-tri__cap--content .ch03-tri__link {
+  animation: ch03-tri-draw-25 14s linear infinite;
+}
+.ch03-tri__cap--out {
+  animation: ch03-tri-at-38 14s linear infinite;
+}
+.ch03-tri__cap--out .ch03-tri__link {
+  animation: ch03-tri-draw-38 14s linear infinite;
+}
+.ch03-tri__warning {
+  animation: ch03-tri-at-47 14s linear infinite;
+}
+.ch03-tri__leak {
+  animation: ch03-tri-at-80 14s linear infinite;
+}
+.ch03-tri__planted {
+  animation: ch03-tri-planted 14s linear infinite;
+}
+.ch03-tri__data {
+  animation: ch03-tri-data 14s linear infinite;
+}
+.ch03-tri__caption--1 {
+  animation: ch03-tri-cap-1 14s linear infinite;
+}
+.ch03-tri__caption--2 {
+  animation: ch03-tri-cap-2 14s linear infinite;
+}
+.ch03-tri__caption--3 {
+  animation: ch03-tri-cap-3 14s linear infinite;
+}
+.ch03-tri__caption--4 {
+  animation: ch03-tri-cap-4 14s linear infinite;
+}
+@keyframes ch03-tri-at-12 {
+  0%,
+  9% {
+    opacity: 1;
+  }
+  11%,
+  12% {
+    opacity: 0;
+  }
+  14%,
+  100% {
+    opacity: 1;
+  }
+}
+@keyframes ch03-tri-at-25 {
+  0%,
+  9% {
+    opacity: 1;
+  }
+  11%,
+  25% {
+    opacity: 0;
+  }
+  27%,
+  100% {
+    opacity: 1;
+  }
+}
+@keyframes ch03-tri-at-38 {
+  0%,
+  9% {
+    opacity: 1;
+  }
+  11%,
+  38% {
+    opacity: 0;
+  }
+  40%,
+  100% {
+    opacity: 1;
+  }
+}
+@keyframes ch03-tri-at-47 {
+  0%,
+  9% {
+    opacity: 1;
+  }
+  11%,
+  47% {
+    opacity: 0;
+  }
+  49%,
+  100% {
+    opacity: 1;
+  }
+}
+@keyframes ch03-tri-at-80 {
+  0%,
+  9% {
+    opacity: 1;
+  }
+  11%,
+  80% {
+    opacity: 0;
+  }
+  82%,
+  100% {
+    opacity: 1;
+  }
+}
+@keyframes ch03-tri-draw-12 {
+  0%,
+  9% {
+    stroke-dashoffset: 0;
+  }
+  11%,
+  12% {
+    stroke-dashoffset: 1;
+  }
+  18%,
+  100% {
+    stroke-dashoffset: 0;
+  }
+}
+@keyframes ch03-tri-draw-25 {
+  0%,
+  9% {
+    stroke-dashoffset: 0;
+  }
+  11%,
+  25% {
+    stroke-dashoffset: 1;
+  }
+  31%,
+  100% {
+    stroke-dashoffset: 0;
+  }
+}
+@keyframes ch03-tri-draw-38 {
+  0%,
+  9% {
+    stroke-dashoffset: 0;
+  }
+  11%,
+  38% {
+    stroke-dashoffset: 1;
+  }
+  44%,
+  100% {
+    stroke-dashoffset: 0;
+  }
+}
+@keyframes ch03-tri-planted {
+  0%,
+  55% {
+    opacity: 0;
+    transform: translate(70px, 220px);
+  }
+  56% {
+    opacity: 1;
+    transform: translate(70px, 220px);
+  }
+  64% {
+    opacity: 1;
+    transform: translate(200px, 160px);
+  }
+  66%,
+  100% {
+    opacity: 0;
+    transform: translate(200px, 160px);
+  }
+}
+@keyframes ch03-tri-data {
+  0%,
+  65% {
+    opacity: 0;
+    transform: translate(200px, 50px);
+  }
+  66% {
+    opacity: 1;
+    transform: translate(200px, 50px);
+  }
+  72% {
+    opacity: 1;
+    transform: translate(200px, 160px);
+  }
+  80% {
+    opacity: 1;
+    transform: translate(330px, 220px);
+  }
+  82%,
+  100% {
+    opacity: 0;
+    transform: translate(330px, 220px);
+  }
+}
+@keyframes ch03-tri-cap-1 {
+  0%,
+  9% {
+    opacity: 0;
+  }
+  11%,
+  44% {
+    opacity: 1;
+  }
+  46%,
+  100% {
+    opacity: 0;
+  }
+}
+@keyframes ch03-tri-cap-2 {
+  0%,
+  46% {
+    opacity: 0;
+  }
+  48%,
+  56% {
+    opacity: 1;
+  }
+  58%,
+  100% {
+    opacity: 0;
+  }
+}
+@keyframes ch03-tri-cap-3 {
+  0%,
+  57% {
+    opacity: 0;
+  }
+  59%,
+  84% {
+    opacity: 1;
+  }
+  86%,
+  100% {
+    opacity: 0;
+  }
+}
+@keyframes ch03-tri-cap-4 {
+  0%,
+  9% {
+    opacity: 1;
+  }
+  11%,
+  85% {
+    opacity: 0;
+  }
+  87%,
+  100% {
+    opacity: 1;
+  }
+}

@@ -8,9 +8,12 @@ export const meta: ChapterMeta = {
   title: 'Idea to Plan',
   sections: [
     { id: 'artifact-chain', title: 'The artifact chain' },
+    { id: 'spec-driven-development', title: 'Spec-driven development' },
     { id: 'adrs', title: 'ADRs' },
     { id: 'mcp', title: 'MCP' },
     { id: 'lethal-trifecta', title: 'The lethal trifecta' },
+    { id: 'capability-surfaces', title: 'Capability surfaces' },
     { id: 'agent-friendly-source-control', title: 'Agent-friendly source control' },
+    { id: 'committed-plan', title: 'The committed plan' },
   ],
 }
