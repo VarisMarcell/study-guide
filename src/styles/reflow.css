@@ -4,7 +4,8 @@
  * Every page must work at 320 CSS px wide with no sideways scrolling
  * (WCAG 2.2 SC 1.4.10) and at 200% text zoom (SC 1.4.4). Rules for components:
  * - No fixed `width` or `min-width` over 320px. Use `max-width` instead.
- * - Never use `100vw` for widths: it includes the scrollbar and overflows.
+ * - Never set a width to the full `100vw`: it includes the scrollbar and
+ *   overflows. `min(20rem, calc(100vw - 2rem))` is fine.
  * - Set font sizes in rem or em, not px, so text zoom works (SVG animations
  *   under src/animations/ may use px: they scale with the drawing).
  * - Wide tables go inside <ScrollArea> (src/components/ScrollArea.tsx), which

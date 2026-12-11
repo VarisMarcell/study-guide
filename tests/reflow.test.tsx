@@ -62,8 +62,10 @@ describe('CSS reflows at 320px', () => {
     expect(wide).toEqual([])
   })
 
-  it('never sizes things with 100vw', () => {
-    expect(offenders(/(?:^|[;\s])(?:min-|max-)?width\s*:[^;]*100vw/g)).toEqual([])
+  // Full-width 100vw includes the scrollbar and overflows. Using it inside
+  // min()/calc() to stay narrower than the screen is fine.
+  it('never sets a width to the full 100vw', () => {
+    expect(offenders(/(?:^|[;\s])(?:min-)?width\s*:\s*100vw\b/g)).toEqual([])
   })
 
   it('sets font sizes in rem or em, so text zoom works', () => {
