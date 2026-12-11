@@ -80,11 +80,23 @@
 }
 
 /* ---- Phones: a panel that drops down under the Menu button ---- */
+
+/* Keep the nav on the right even when the header wraps it onto its own line
+   (at 320px). The panel below is anchored to the nav's right edge, so without
+   this it would open off the left side of the screen (#143). */
+@media (max-width: 47.99rem) {
+  .site-nav {
+    margin-left: auto;
+  }
+}
+
 .site-nav-list[data-open='true'] {
   position: absolute;
   top: calc(100% + 0.25rem);
   right: 0;
   z-index: 20;
+  /* border-box so padding and border count toward the width (#143). */
+  box-sizing: border-box;
   width: min(20rem, calc(100vw - 2rem));
   max-height: calc(100vh - 6rem);
   overflow-y: auto;
