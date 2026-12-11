@@ -1,0 +1,178 @@
+/* Introduction, animation 1 (story #80). Play/pause comes from AnimationFrame.css.
+   Every keyframe starts on the finished chart, so the paused first frame is the
+   static fallback for reduced motion. */
+
+.intro-gap__line {
+  fill: none;
+  stroke-width: 4;
+  stroke-linecap: round;
+  stroke-dasharray: 1;
+  animation: intro-gap-draw 12s ease-in-out infinite;
+}
+
+.intro-gap__line--build {
+  stroke: var(--color-accent, currentColor);
+}
+
+.intro-gap__line--care {
+  stroke: var(--color-text, currentColor);
+}
+
+.intro-gap__fill {
+  fill: var(--color-accent, currentColor);
+  opacity: 0.15;
+  animation: intro-gap-fill 12s ease-in-out infinite;
+}
+
+.intro-gap__label {
+  font-size: 15px;
+  fill: var(--color-text, currentColor);
+}
+
+.intro-gap__label--build {
+  fill: var(--color-accent, currentColor);
+  font-weight: 700;
+  text-anchor: end;
+}
+
+.intro-gap__label--care {
+  font-weight: 700;
+  text-anchor: end;
+}
+
+.intro-gap__label--book {
+  font-weight: 700;
+  text-anchor: middle;
+  animation: intro-gap-book 12s ease-in-out infinite;
+}
+
+.intro-gap__axis {
+  stroke: var(--color-border, currentColor);
+  stroke-width: 2;
+}
+
+.intro-gap__axis-label {
+  font-size: 15px;
+  fill: var(--color-text-muted, currentColor);
+}
+
+.intro-gap__caption {
+  font-size: 16px;
+  font-weight: 700;
+  text-anchor: middle;
+  fill: var(--color-text, currentColor);
+  opacity: 0;
+}
+
+.intro-gap__caption--1 {
+  animation: intro-gap-caption-1 12s ease-in-out infinite;
+}
+
+.intro-gap__caption--2 {
+  animation: intro-gap-caption-2 12s ease-in-out infinite;
+}
+
+.intro-gap__caption--3 {
+  animation: intro-gap-caption-3 12s ease-in-out infinite;
+}
+
+/* Finished chart, quick reset, then both lines draw from left to right. */
+@keyframes intro-gap-draw {
+  0%,
+  12% {
+    stroke-dashoffset: 0;
+    opacity: 1;
+  }
+  14% {
+    stroke-dashoffset: 0;
+    opacity: 0;
+  }
+  15% {
+    stroke-dashoffset: 1;
+    opacity: 0;
+  }
+  17% {
+    stroke-dashoffset: 1;
+    opacity: 1;
+  }
+  65%,
+  100% {
+    stroke-dashoffset: 0;
+    opacity: 1;
+  }
+}
+
+@keyframes intro-gap-fill {
+  0%,
+  12% {
+    opacity: 0.15;
+  }
+  14%,
+  65% {
+    opacity: 0;
+  }
+  78%,
+  100% {
+    opacity: 0.15;
+  }
+}
+
+@keyframes intro-gap-book {
+  0%,
+  12% {
+    opacity: 1;
+  }
+  14%,
+  70% {
+    opacity: 0;
+  }
+  80%,
+  100% {
+    opacity: 1;
+  }
+}
+
+@keyframes intro-gap-caption-1 {
+  0%,
+  16% {
+    opacity: 0;
+  }
+  19%,
+  40% {
+    opacity: 1;
+  }
+  43%,
+  100% {
+    opacity: 0;
+  }
+}
+
+@keyframes intro-gap-caption-2 {
+  0%,
+  43% {
+    opacity: 0;
+  }
+  46%,
+  64% {
+    opacity: 1;
+  }
+  67%,
+  100% {
+    opacity: 0;
+  }
+}
+
+@keyframes intro-gap-caption-3 {
+  0%,
+  12% {
+    opacity: 1;
+  }
+  14%,
+  67% {
+    opacity: 0;
+  }
+  70%,
+  100% {
+    opacity: 1;
+  }
+}
