@@ -38,11 +38,14 @@ function chapter(id: ChapterId, number: number, title: string, topic: string): C
 
 vi.mock('../src/content/api', async () => {
   const actual = await vi.importActual<typeof import('../src/content/api')>('../src/content/api')
-  return actual.createContentApi([
-    chapter('intro', 0, 'Fixture Intro', 'velocity'),
-    chapter('ch01', 1, 'Fixture One', 'idempotency'),
-    chapter('ch02', 2, 'Fixture Two', 'replication'),
-  ])
+  return {
+    ...actual,
+    ...actual.createContentApi([
+      chapter('intro', 0, 'Fixture Intro', 'velocity'),
+      chapter('ch01', 1, 'Fixture One', 'idempotency'),
+      chapter('ch02', 2, 'Fixture Two', 'replication'),
+    ]),
+  }
 })
 
 function Location() {
@@ -175,5 +178,87 @@ describe('snippet', () => {
 
   it('starts at the beginning when no term is in the text', () => {
     expect(snippet(long, ['absent'])).toMatch(/^Lead in words\./)
+  })
+})
+
+// Story #53: filter the results by chapter.
+describe('SearchPage chapter filter', () => {
+  const filter = () => screen.getByRole('group', { name: 'Chapters' })
+  const box = (name: RegExp) => within(filter()).getByRole('checkbox', { name })
+  const resultChapters = () =>
+    within(resultList())
+      .getAllByRole('listitem')
+      .map((li) => li.querySelector('.search-result__meta span:last-child')?.textContent)
+
+  it('lists All chapters and every chapter, in book order, as real checkboxes', async () => {
+    const { container } = renderPage('/search?q=define')
+    const names = within(filter())
+      .getAllByRole('checkbox')
+      .map((c) => c.closest('label')?.textContent)
+    expect(names).toEqual([
+      'All chapters (3)',
+      'Fixture Intro (1)',
+      '1. Fixture One (1)',
+      '2. Fixture Two (1)',
+    ])
+    expect(box(/^All chapters/)).toBeChecked()
+    expect(filter().tagName).toBe('FIELDSET')
+    await expectNoA11yViolations(container)
+  })
+
+  it('picking a chapter removes results from other chapters', async () => {
+    const { user, container } = renderPage('/search?q=define')
+    expect(resultChapters()).toEqual(['Fixture Intro', '1. Fixture One', '2. Fixture Two'])
+
+    await user.click(box(/^2\. Fixture Two/))
+    expect(resultChapters()).toEqual(['2. Fixture Two'])
+    expect(box(/^All chapters/)).not.toBeChecked()
+    expect(location()).toHaveTextContent('/search?q=define&ch=ch02')
+    expect(screen.getByText('1 result for “define” in Chapter 2')).toBeInTheDocument()
+    await expectNoA11yViolations(container)
+  })
+
+  it('lets you pick more than one chapter, and All chapters clears them', async () => {
+    const { user } = renderPage('/search?q=define')
+    await user.click(box(/^2\. Fixture Two/))
+    await user.click(box(/^Fixture Intro/))
+    expect(resultChapters()).toEqual(['Fixture Intro', '2. Fixture Two'])
+    expect(location()).toHaveTextContent('/search?q=define&ch=intro,ch02')
+    expect(
+      screen.getByText('2 results for “define” in the Introduction and Chapter 2'),
+    ).toBeInTheDocument()
+
+    await user.click(box(/^All chapters/))
+    expect(box(/^All chapters/)).toBeChecked()
+    expect(resultChapters()).toHaveLength(3)
+    expect(location()).toHaveTextContent(/^\/search\?q=define$/)
+  })
+
+  it('restores chapters from the URL and ignores unknown ids', () => {
+    renderPage('/search?q=define&ch=ch02,ch99,ch01')
+    expect(box(/^1\. Fixture One/)).toBeChecked()
+    expect(box(/^2\. Fixture Two/)).toBeChecked()
+    expect(box(/^Fixture Intro/)).not.toBeChecked()
+    expect(resultChapters()).toEqual(['1. Fixture One', '2. Fixture Two'])
+  })
+
+  it('shows all content for the picked chapters when the query is empty', () => {
+    renderPage('/search?ch=ch01')
+    expect(within(resultList()).getAllByRole('listitem')).toHaveLength(3)
+    expect(resultChapters()).toEqual(['1. Fixture One', '1. Fixture One', '1. Fixture One'])
+    expect(screen.getByText('3 items in Chapter 1')).toBeInTheDocument()
+  })
+
+  it('keeps the chapters while you type a new query', async () => {
+    const { user } = renderPage('/search?ch=ch02')
+    await user.type(input(), 'replication')
+    await screen.findByText('3 results for “replication” in Chapter 2')
+    expect(location()).toHaveTextContent('/search?q=replication&ch=ch02')
+  })
+
+  it('counts matches for the current query in each chapter', () => {
+    renderPage('/search?q=idempotency')
+    expect(box(/^1\. Fixture One/).closest('label')).toHaveTextContent('(3)')
+    expect(box(/^2\. Fixture Two/).closest('label')).toHaveTextContent('(0)')
   })
 })

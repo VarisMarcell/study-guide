@@ -1,10 +1,16 @@
 import { useEffect, useId, useMemo, useState, type FormEvent } from 'react'
-import { Link, useSearchParams } from 'react-router'
+import { Link, useNavigate, useSearchParams } from 'react-router'
 import { chapterLabel } from '../components/chapterLabel'
 import { usePageTitle } from '../components/usePageTitle'
-import { getChapter } from '../content/api'
-import type { SearchDocumentType } from '../search/buildIndex'
+import { getChapter, getChapters } from '../content/api'
+import type { ChapterId } from '../content/types'
+import {
+  buildSearchDocuments,
+  type SearchDocument,
+  type SearchDocumentType,
+} from '../search/buildIndex'
 import { search, type SearchResult } from '../search/search'
+import { readSearchParams, searchString, type SearchState } from '../search/searchUrl'
 import { snippet } from '../search/snippet'
 import './SearchPage.css'
 
@@ -17,27 +23,50 @@ const TYPE_LABELS: Record<SearchDocumentType, string> = {
   flashcard: 'Flash card',
 }
 
-/** Writes `value` to the `q` parameter, keeping any others. */
-function withQuery(params: URLSearchParams, value: string) {
-  const next = new URLSearchParams(params)
-  if (value) next.set('q', value)
-  else next.delete('q')
-  return next
+let allDocuments: SearchResult[] | undefined
+
+/**
+ * Everything, for an empty query with chapters picked (#53): "show me all of
+ * Chapter 5". Built once, like the search index.
+ */
+function everything(): SearchResult[] {
+  allDocuments ??= buildSearchDocuments().map((doc: SearchDocument) => ({
+    ...doc,
+    score: 0,
+    terms: [],
+  }))
+  return allDocuments
+}
+
+/** "the Introduction", "Chapter 3", "Chapters 3, 5" or "the Introduction and Chapter 3". */
+function chapterNames(ids: readonly ChapterId[]): string {
+  const numbers = ids.flatMap((id) => {
+    const n = getChapter(id)?.number
+    return n === undefined || n === 0 ? [] : [n]
+  })
+  const parts: string[] = []
+  if (ids.includes('intro')) parts.push('the Introduction')
+  if (numbers.length > 0) {
+    parts.push(`${numbers.length === 1 ? 'Chapter' : 'Chapters'} ${numbers.join(', ')}`)
+  }
+  return parts.join(' and ')
 }
 
 /**
- * `/search?q=...` (story #52): search explanations, problems and flash cards
- * from every chapter.
+ * `/search?q=...&ch=...` (stories #52 and #53): search explanations, problems
+ * and flash cards, and narrow the results to some chapters.
  *
- * The query lives in the URL, so reloading or sharing the link shows the same
- * results, and Back from a result returns here. Typing updates the URL (and
- * the results) about 150 ms after the last keystroke, replacing the history
- * entry so each keystroke isn't its own Back step.
+ * The query and chapters live in the URL, so reloading or sharing the link
+ * shows the same results, and Back from a result returns here. Typing updates
+ * the URL (and the results) about 150 ms after the last keystroke, replacing
+ * the history entry so each keystroke isn't its own Back step.
  */
 export default function SearchPage() {
   usePageTitle('Search')
-  const [params, setParams] = useSearchParams()
-  const query = params.get('q')?.trim() ?? ''
+  const [params] = useSearchParams()
+  const navigate = useNavigate()
+  const { query, chapters } = useMemo(() => readSearchParams(params), [params])
+  const chapterKey = chapters.join(',')
   const inputId = useId()
 
   // What's in the box. It runs ahead of `query` while you type.
@@ -53,21 +82,36 @@ export default function SearchPage() {
   useEffect(() => {
     const value = text.trim()
     if (value === query) return
-    const timer = setTimeout(
-      () => setParams((prev) => withQuery(prev, value), { replace: true }),
-      DEBOUNCE_MS,
-    )
+    const timer = setTimeout(() => {
+      const next = {
+        query: value,
+        chapters: chapterKey ? (chapterKey.split(',') as ChapterId[]) : [],
+      }
+      navigate({ search: searchString(next) }, { replace: true })
+    }, DEBOUNCE_MS)
     return () => clearTimeout(timer)
-  }, [text, query, setParams])
+  }, [text, query, chapterKey, navigate])
+
+  function go(next: SearchState) {
+    navigate({ search: searchString(next) }, { replace: true })
+  }
 
   // Enter searches right away instead of waiting for the debounce.
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
-    setParams((prev) => withQuery(prev, text.trim()), { replace: true })
+    go({ query: text.trim(), chapters })
   }
 
-  // The index is built on the first search and reused after that (#51).
-  const results = useMemo(() => search(query), [query])
+  // Matches in every chapter: they give the per-chapter counts, then the
+  // chapter filter narrows them. The index is built once (#51).
+  const matches = useMemo(() => (query ? search(query) : everything()), [query])
+  const counts = new Map<ChapterId, number>()
+  for (const m of matches) counts.set(m.chapterId, (counts.get(m.chapterId) ?? 0) + 1)
+
+  const selected = new Set(chapters)
+  let results: SearchResult[] = []
+  if (selected.size > 0) results = matches.filter((m) => selected.has(m.chapterId))
+  else if (query) results = matches
 
   return (
     <div className="search-page">
@@ -85,7 +129,14 @@ export default function SearchPage() {
         />
       </form>
 
-      <SearchStatus query={query} count={results.length} />
+      <ChapterFilter
+        selected={selected}
+        counts={counts}
+        total={matches.length}
+        onChange={(next) => go({ query, chapters: next })}
+      />
+
+      <p className="search-status">{statusMessage(query, chapters, results.length)}</p>
 
       {results.length > 0 && (
         <ol className="search-results" aria-label="Results">
@@ -98,12 +149,60 @@ export default function SearchPage() {
   )
 }
 
-function SearchStatus({ query, count }: { query: string; count: number }) {
-  let message: string
-  if (query === '') message = 'Type to search the study guide.'
-  else if (count === 0) message = `No results for “${query}”.`
-  else message = `${count} ${count === 1 ? 'result' : 'results'} for “${query}”`
-  return <p className="search-status">{message}</p>
+function statusMessage(query: string, chapters: readonly ChapterId[], count: number) {
+  const where = chapters.length > 0 ? ` in ${chapterNames(chapters)}` : ''
+  if (query === '' && chapters.length === 0) return 'Type to search the study guide.'
+  if (query === '') return `${count} ${count === 1 ? 'item' : 'items'}${where}`
+  if (count === 0) return `No results for “${query}”${where}.`
+  return `${count} ${count === 1 ? 'result' : 'results'} for “${query}”${where}`
+}
+
+interface ChapterFilterProps {
+  selected: ReadonlySet<ChapterId>
+  /** How many matches each chapter has for the current query. */
+  counts: ReadonlyMap<ChapterId, number>
+  total: number
+  onChange: (chapters: ChapterId[]) => void
+}
+
+/**
+ * Pick one or more chapters (#53). Real checkboxes in a fieldset; "All
+ * chapters" is checked when none are picked, and checking it clears them.
+ */
+function ChapterFilter({ selected, counts, total, onChange }: ChapterFilterProps) {
+  function toggle(id: ChapterId) {
+    const next = new Set(selected)
+    if (next.has(id)) next.delete(id)
+    else next.add(id)
+    onChange(
+      getChapters()
+        .map((c) => c.id)
+        .filter((c) => next.has(c)),
+    )
+  }
+
+  return (
+    <fieldset className="search-filter">
+      <legend>Chapters</legend>
+      <ul className="search-filter__list">
+        <li>
+          <label>
+            <input type="checkbox" checked={selected.size === 0} onChange={() => onChange([])} />
+            All chapters <span className="search-filter__count">({total})</span>
+          </label>
+        </li>
+        {getChapters().map((c) => (
+          <li key={c.id}>
+            <label>
+              <input type="checkbox" checked={selected.has(c.id)} onChange={() => toggle(c.id)} />
+              {chapterLabel(c.number, c.title)}{' '}
+              <span className="search-filter__count">({counts.get(c.id) ?? 0})</span>
+            </label>
+          </li>
+        ))}
+      </ul>
+    </fieldset>
+  )
 }
 
 function ResultItem({ result }: { result: SearchResult }) {
