@@ -1,10 +1,6 @@
 import AnimationFrame from '../AnimationFrame'
+import { theGap } from './text'
 import './TheGap.css'
-
-export const title = 'The gap between how fast we build and how carefully'
-
-export const description =
-  'A chart of the last few years. Two lines start together on the left. The line for what we can build curves steeply upward, because an engineer working with AI agents can now produce in an afternoon what a team used to ship in a sprint. The line for how carefully we know how to build barely rises, because review capacity has not grown. The space between the two lines widens and is labelled "this book": closing that gap is what the book is about.'
 
 /**
  * Introduction, animation 1 (story #80). Based on Figure I.1, book p. ix.
@@ -16,7 +12,7 @@ export const description =
  */
 export default function TheGap() {
   return (
-    <AnimationFrame title={title} description={description}>
+    <AnimationFrame title={theGap.title} description={theGap.description}>
       <svg className="intro-gap" viewBox="0 0 400 245">
         <text x="200" y="22" className="intro-gap__caption intro-gap__caption--1">
           Agents: a sprint&apos;s work in an afternoon
