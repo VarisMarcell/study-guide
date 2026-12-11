@@ -1,0 +1,180 @@
+/* Chapter 11, animation 1 (story #93). Play/pause comes from AnimationFrame.css.
+   One 12 s cycle. Every keyframe starts on the finished picture, so the paused first
+   frame is the static fallback for reduced motion. */
+
+.ch11-hash__head {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  fill: var(--color-text-muted, currentColor);
+}
+
+.ch11-hash__text {
+  font-size: 13px;
+  fill: var(--color-text, currentColor);
+}
+
+.ch11-hash__small {
+  font-size: 11px;
+  fill: var(--color-text-muted, currentColor);
+}
+
+.ch11-hash__good,
+.ch11-hash__bad {
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.ch11-hash__good {
+  fill: var(--color-correct, currentColor);
+}
+
+.ch11-hash__bad {
+  fill: var(--color-incorrect, currentColor);
+}
+
+.ch11-hash__mid {
+  text-anchor: middle;
+}
+
+.ch11-hash__end {
+  text-anchor: end;
+}
+
+.ch11-hash__caption {
+  font-size: 13px;
+  font-weight: 700;
+  text-anchor: middle;
+  fill: var(--color-text, currentColor);
+}
+
+.ch11-hash__lockfile,
+.ch11-hash__box {
+  fill: var(--color-bg, transparent);
+  stroke: var(--color-border, currentColor);
+  stroke-width: 1.5;
+}
+
+.ch11-hash__track {
+  stroke: var(--color-text-muted, currentColor);
+  stroke-width: 2;
+  stroke-dasharray: 4 4;
+}
+
+.ch11-hash__pkg {
+  fill: var(--color-accent, currentColor);
+}
+
+/* Top row: the file travels to the check (11-25 %), matches (27 %), and moves on to
+   be installed (29-38 %, result at 40 %). Bottom row: the file reaches the check
+   (45-58 %), its hash differs (60 %), and it stops there, refused (64 %). */
+.ch11-hash__pkg--1 {
+  animation: ch11-hash-pkg-1 12s linear infinite;
+}
+.ch11-hash__pkg--2 {
+  animation: ch11-hash-pkg-2 12s linear infinite;
+}
+.ch11-hash__match {
+  animation: ch11-hash-at-27 12s linear infinite;
+}
+.ch11-hash__installed {
+  animation: ch11-hash-at-40 12s linear infinite;
+}
+.ch11-hash__differs {
+  animation: ch11-hash-at-60 12s linear infinite;
+}
+.ch11-hash__refused {
+  animation: ch11-hash-at-64 12s linear infinite;
+}
+
+@keyframes ch11-hash-pkg-1 {
+  0%,
+  9% {
+    transform: translate(296px, 126px);
+  }
+  11% {
+    transform: translate(84px, 126px);
+  }
+  25%,
+  27% {
+    transform: translate(150px, 126px);
+  }
+  /* Through the check quickly, so it doesn't sit on "hash matches". */
+  29% {
+    transform: translate(250px, 126px);
+  }
+  38%,
+  100% {
+    transform: translate(296px, 126px);
+  }
+}
+@keyframes ch11-hash-pkg-2 {
+  0%,
+  9% {
+    transform: translate(140px, 196px);
+  }
+  11%,
+  45% {
+    transform: translate(84px, 196px);
+  }
+  58%,
+  100% {
+    transform: translate(140px, 196px);
+  }
+}
+@keyframes ch11-hash-at-27 {
+  0%,
+  9% {
+    opacity: 1;
+  }
+  11%,
+  27% {
+    opacity: 0;
+  }
+  29%,
+  100% {
+    opacity: 1;
+  }
+}
+@keyframes ch11-hash-at-40 {
+  0%,
+  9% {
+    opacity: 1;
+  }
+  11%,
+  40% {
+    opacity: 0;
+  }
+  42%,
+  100% {
+    opacity: 1;
+  }
+}
+@keyframes ch11-hash-at-60 {
+  0%,
+  9% {
+    opacity: 1;
+  }
+  11%,
+  60% {
+    opacity: 0;
+  }
+  62%,
+  100% {
+    opacity: 1;
+  }
+}
+@keyframes ch11-hash-at-64 {
+  0%,
+  9% {
+    opacity: 1;
+  }
+  11%,
+  64% {
+    opacity: 0;
+  }
+  66%,
+  100% {
+    opacity: 1;
+  }
+}

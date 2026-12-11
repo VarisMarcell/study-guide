@@ -39,6 +39,7 @@ const rules = cssFiles.flatMap(([file, css]) =>
 // Hiding their outline is fine; anything else needs a visible focus style.
 const OUTLINE_NONE_ALLOWED = new Set([
   '.layout-main:focus', // <main>, focused by the skip link and on route change
+  "[tabindex='-1']:focus", // print.css only: headings focused from code (#185)
 ])
 
 describe('focus.css', () => {

@@ -1,0 +1,60 @@
+/* Printable flash cards (story #185). Colors and sizes come from tokens.css. */
+
+.print-cards h2 {
+  margin-top: 0;
+}
+
+.print-cards__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-6);
+  margin-bottom: var(--space-6);
+}
+
+.print-cards__actions a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+}
+
+.print-cards__list {
+  display: grid;
+  gap: var(--space-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* The shared card look (#183). */
+.print-card {
+  padding: var(--card-padding);
+  border: 1px solid var(--color-border);
+  border-radius: var(--card-radius);
+  background: var(--color-surface);
+  color: var(--color-text);
+  overflow-wrap: anywhere;
+}
+
+.print-card__tag {
+  margin: 0 0 var(--space-2);
+  font-size: var(--font-size-xs);
+  color: var(--color-text-muted);
+}
+
+.print-card dl {
+  margin: 0;
+}
+
+.print-card dt {
+  font-weight: 700;
+}
+
+.print-card dd {
+  margin: 0 0 var(--space-2);
+  white-space: pre-line;
+}
+
+.print-card dd:last-child {
+  margin-bottom: 0;
+}
