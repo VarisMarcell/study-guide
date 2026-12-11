@@ -92,7 +92,8 @@ export function parseThemes(css: string): {
   forcedDark: Theme
 } {
   const noComments = css.replace(/\/\*[\s\S]*?\*\//g, '')
-  const darkStart = noComments.search(/@media\s*\(\s*prefers-color-scheme:\s*dark\s*\)/)
+  // `@media (prefers-color-scheme: dark)` or `@media screen and (… dark)` (#185).
+  const darkStart = noComments.search(/@media[^{]*\(\s*prefers-color-scheme:\s*dark\s*\)/)
   const forcedStart = noComments.search(/:root\[data-theme=['"]dark['"]\]\s*\{/)
   const ends = [darkStart, forcedStart].filter((i) => i !== -1)
   const lightPart = ends.length ? noComments.slice(0, Math.min(...ends)) : noComments

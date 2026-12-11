@@ -7,12 +7,15 @@ import { lazyAnimation } from './lazyAnimation'
  * the entry's `load()`, so animation code only downloads when its chapter page
  * opens. While it loads, or if it fails to load, the entry's title and text
  * description are shown instead, so the content is never lost.
+ *
+ * The placeholder is laid out like AnimationFrame: a stage of the animation's
+ * aspect ratio, a row as tall as the Play/Pause button, then the caption. So
+ * when the animation appears, nothing below it moves (story #186).
  */
 export default function AnimationSlot({ entry }: { entry: AnimationEntry }) {
-  const fallback = <AnimationPlaceholder entry={entry} />
   return (
-    <LoadErrorBoundary fallback={fallback}>
-      <Suspense fallback={fallback}>
+    <LoadErrorBoundary fallback={<AnimationPlaceholder entry={entry} failed />}>
+      <Suspense fallback={<AnimationPlaceholder entry={entry} />}>
         {/* lazyAnimation caches one component per entry, so this never remounts. */}
         {createElement(lazyAnimation(entry))}
       </Suspense>
@@ -20,10 +23,31 @@ export default function AnimationSlot({ entry }: { entry: AnimationEntry }) {
   )
 }
 
-function AnimationPlaceholder({ entry }: { entry: AnimationEntry }) {
+/** Used when an entry doesn't give its aspect ratio: the common 400 × 300 drawing. */
+export const DEFAULT_ASPECT_RATIO = '4 / 3'
+
+function AnimationPlaceholder({
+  entry,
+  failed = false,
+}: {
+  entry: AnimationEntry
+  failed?: boolean
+}) {
   return (
     <figure className="animation-placeholder">
-      <figcaption>
+      <div
+        className="animation-placeholder__stage"
+        style={{ aspectRatio: entry.aspectRatio ?? DEFAULT_ASPECT_RATIO }}
+      >
+        <p>
+          {failed
+            ? "This animation couldn't load. The description below says what it shows."
+            : 'Loading animation…'}
+        </p>
+      </div>
+      {/* Holds the space of AnimationFrame's Play/Pause button. */}
+      <div className="animation-placeholder__controls" />
+      <figcaption className="animation-placeholder__caption">
         <strong>{entry.title}</strong>
         <p>{entry.description}</p>
       </figcaption>
