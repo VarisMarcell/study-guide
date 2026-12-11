@@ -22,8 +22,9 @@ export interface ProblemCardProps {
  *   with an icon and the words "Correct answer", never by color alone.
  * - The same button changes from "Check answer" to "Try again", so keyboard
  *   focus is never lost when the state changes.
- * - Feedback is announced through a status region in the card.
- *   TODO(#28): switch to the shared useAnnounce() once it exists.
+ * - Feedback is shown in place and announced by the card's own status region.
+ *   That is the exception CLAUDE.md allows for results shown in place, so don't
+ *   also send it through useAnnounce(): it would be read twice (#29).
  *
  * When showing a different problem, render with `key={problem.id}` so the
  * card starts fresh.
