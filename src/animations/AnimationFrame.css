@@ -1,10 +1,11 @@
 /* Shared animation wrapper (story #18). Colors come from src/styles/tokens.css. */
 
 .animation-frame {
-  margin: 1.5rem 0;
-  padding: 1rem;
+  margin: var(--space-6) 0;
+  /* The shared card look (#183). */
+  padding: var(--card-padding);
   border: 1px solid var(--color-border, currentColor);
-  border-radius: 0.5rem;
+  border-radius: var(--card-radius);
   background: var(--color-surface, transparent);
   color: var(--color-text, inherit);
   max-width: 40rem;
@@ -28,18 +29,18 @@
 }
 
 .animation-frame__controls {
-  margin-top: 0.75rem;
+  margin-top: var(--space-3);
 }
 
 .animation-frame__button {
   min-width: 44px;
   min-height: 44px;
-  padding: 0.5rem 1rem;
+  padding: var(--space-2) var(--space-4);
   font: inherit;
   color: var(--color-on-accent, Canvas);
   background: var(--color-accent, CanvasText);
   border: 2px solid transparent;
-  border-radius: 0.375rem;
+  border-radius: var(--radius-sm);
   cursor: pointer;
 }
 
@@ -53,9 +54,9 @@
 }
 
 .animation-frame__caption {
-  margin-top: 0.75rem;
+  margin-top: var(--space-3);
 }
 
 .animation-frame__caption p {
-  margin: 0.25rem 0 0;
+  margin: var(--space-1) 0 0;
 }

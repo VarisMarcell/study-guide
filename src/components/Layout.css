@@ -11,11 +11,11 @@
   position: absolute;
   left: 0.5rem;
   top: -100%;
-  padding: 0.75rem 1rem;
+  padding: var(--space-3) var(--space-4);
   background: var(--color-surface);
   color: var(--color-accent);
   border: 1px solid var(--color-border);
-  border-radius: 0.25rem;
+  border-radius: var(--radius-sm);
   z-index: 10;
 }
 
@@ -30,7 +30,7 @@
   width: 100%;
   max-width: 70rem;
   margin: 0 auto;
-  padding: 1rem;
+  padding: var(--space-4);
 }
 
 .layout-header {
@@ -38,13 +38,13 @@
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 0.5rem 1.5rem;
+  gap: var(--space-2) var(--space-6);
   border-bottom: 1px solid var(--color-border);
 }
 
 .layout-title {
   font-weight: 700;
-  font-size: 1.125rem;
+  font-size: var(--font-size-lg);
   text-decoration: none;
   color: var(--color-text);
 }
@@ -58,7 +58,7 @@
 
 .layout-main {
   flex: 1;
-  padding-block: 1.5rem 2.5rem;
+  padding-block: var(--space-6) var(--space-8);
   /* Long words and URLs wrap instead of causing sideways scrolling. */
   overflow-wrap: anywhere;
 }
@@ -75,7 +75,7 @@
 }
 
 .layout-footer {
-  font-size: 0.875rem;
+  font-size: var(--font-size-xs);
   color: var(--color-text-muted);
   border-top: 1px solid var(--color-border);
 }

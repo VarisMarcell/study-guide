@@ -8,8 +8,8 @@
 .home-chapters {
   display: grid;
   grid-template-columns: 1fr;
-  gap: 1rem;
-  margin: 1.5rem 0 0;
+  gap: var(--space-4);
+  margin: var(--space-6) 0 0;
   padding: 0;
   list-style: none;
 }
@@ -29,16 +29,17 @@
 .home-chapter {
   display: flex;
   flex-direction: column;
-  gap: 0.5rem;
-  padding: 1rem;
+  gap: var(--space-2);
+  /* The shared card look (#183). */
+  padding: var(--card-padding);
   background: var(--color-surface);
   border: 1px solid var(--color-border);
-  border-radius: 0.5rem;
+  border-radius: var(--card-radius);
 }
 
 .home-chapter h2 {
   margin: 0;
-  font-size: 1.125rem;
+  font-size: var(--font-size-lg);
 }
 
 .home-chapter h2 a {
@@ -50,22 +51,22 @@
 .home-topics {
   margin: 0;
   color: var(--color-text-muted);
-  font-size: 0.9375rem;
+  font-size: var(--font-size-sm);
 }
 
 .home-counts {
   display: grid;
   /* Two columns when there's room, one on the narrowest phones. */
   grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr));
-  gap: 0.25rem 1rem;
+  gap: var(--space-1) var(--space-4);
   margin: 0;
-  font-size: 0.9375rem;
+  font-size: var(--font-size-sm);
 }
 
 .home-counts div {
   display: flex;
   justify-content: space-between;
-  gap: 0.5rem;
+  gap: var(--space-2);
 }
 
 .home-counts dt,
@@ -82,7 +83,7 @@
 .home-study {
   display: flex;
   flex-wrap: wrap;
-  gap: 0 1.25rem;
+  gap: 0 var(--space-5);
   margin: auto 0 0;
   padding: 0;
   list-style: none;
