@@ -1,7 +1,7 @@
 name: Epic
 description: A big chunk of the study guide that breaks down into stories.
-title: "Epic: "
-labels: ["epic"]
+title: 'Epic: '
+labels: ['epic']
 body:
   - type: textarea
     id: goal

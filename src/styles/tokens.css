@@ -1,0 +1,66 @@
+/*
+ * Shared color tokens for the study guide (story #23, epic #8).
+ *
+ * Every color in the app comes from here. Do not hard-code colors in
+ * components. If you need a new color, add a token to BOTH themes below and
+ * add its pairings to src/styles/contrast.ts so the contrast test checks it.
+ *
+ * WCAG 2.2 AA targets, checked by tests/contrast.test.ts:
+ *   - text on its background: at least 4.5:1
+ *   - borders, icons, focus rings against what is next to them: at least 3:1
+ *
+ * Never show meaning by color alone. Right/wrong answers also need an icon
+ * or a word ("Correct", "Not quite").
+ */
+
+:root {
+  color-scheme: light dark;
+
+  /* Surfaces */
+  --color-bg: #ffffff;
+  --color-surface: #f4f6f9;
+
+  /* Text */
+  --color-text: #1a1f2b;
+  --color-text-muted: #4b5567;
+
+  /* Links and primary buttons */
+  --color-accent: #1d4ed8;
+  --color-accent-hover: #1e3a8a;
+  --color-on-accent: #ffffff;
+
+  /* Borders of inputs, cards and other controls */
+  --color-border: #6b7385;
+
+  /* Keyboard focus ring */
+  --color-focus: #b3410b;
+
+  /* Answer feedback (always paired with an icon or word) */
+  --color-correct: #166534;
+  --color-correct-bg: #ecfdf3;
+  --color-incorrect: #b91c1c;
+  --color-incorrect-bg: #fef2f2;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --color-bg: #0f141c;
+    --color-surface: #1a2130;
+
+    --color-text: #e6eaf2;
+    --color-text-muted: #a8b2c4;
+
+    --color-accent: #8ab4ff;
+    --color-accent-hover: #b4cdff;
+    --color-on-accent: #0f141c;
+
+    --color-border: #7c879b;
+
+    --color-focus: #fdba74;
+
+    --color-correct: #4ade80;
+    --color-correct-bg: #0d2a1a;
+    --color-incorrect: #fca5a5;
+    --color-incorrect-bg: #2d1214;
+  }
+}

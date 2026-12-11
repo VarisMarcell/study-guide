@@ -29,6 +29,8 @@ describe('routes', () => {
   })
 
   it('keeps the catch-all route last', () => {
-    expect(routes.at(-1)?.path).toBe('*')
+    // Pages are children of the shared Layout route (#45).
+    const pageRoutes = routes.flatMap((route) => route.children ?? [route])
+    expect(pageRoutes.at(-1)?.path).toBe('*')
   })
 })
