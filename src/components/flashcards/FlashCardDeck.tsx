@@ -1,4 +1,5 @@
-import { useReducer } from 'react'
+import { useReducer, useRef } from 'react'
+import type { CardStatus } from '../../progress/store'
 import Button from '../Button'
 import { useAnnounce } from '../useAnnounce'
 import { canGoNext, canGoPrevious, deckReducer, initialDeckState, progressText } from './deck'
@@ -24,6 +25,19 @@ export interface FlashCardDeckProps {
    * e.g. "ch05 · idempotency-keys · §5.3". Pages can pass readable titles instead.
    */
   describeCard?: (card: DeckCard) => string
+  /** How the student marked a card, if at all. Shown on the card in words (#178). */
+  statusOf?: (id: string) => CardStatus | undefined
+  /**
+   * Called when the student marks a card "Got it" or "Still learning" (#178).
+   * Without it, the deck has no marking buttons.
+   */
+  onMark?: (id: string, status: CardStatus) => void
+}
+
+/** The words for each mark, used on the card, the buttons and announcements. */
+const MARK_LABEL: Record<CardStatus, string> = {
+  'got-it': 'Got it',
+  'still-learning': 'Still learning',
 }
 
 function defaultDescribeCard(card: DeckCard): string {
@@ -42,6 +56,10 @@ function defaultDescribeCard(card: DeckCard): string {
  * - Previous and Next use aria-disabled at the ends instead of `disabled`, because
  *   a focused button that becomes disabled drops keyboard focus to <body>.
  * - The turn animation only runs when the user hasn't asked for reduced motion.
+ * - With `onMark` (#178), "Got it" and "Still learning" appear once the answer
+ *   shows. Choosing one saves it and moves to the next card in one step, with one
+ *   announcement. Those buttons disappear with the answer, so focus moves to the
+ *   flip button instead of dropping to <body>.
  *
  * To start over when `cards` changes (e.g. another chapter), give the deck a new
  * `key`, such as the chapter id.
@@ -49,9 +67,12 @@ function defaultDescribeCard(card: DeckCard): string {
 export default function FlashCardDeck({
   cards,
   describeCard = defaultDescribeCard,
+  statusOf,
+  onMark,
 }: FlashCardDeckProps) {
   const [state, dispatch] = useReducer(deckReducer, initialDeckState)
   const setAnnouncement = useAnnounce()
+  const deckRef = useRef<HTMLDivElement>(null)
 
   if (cards.length === 0) {
     return <p className="fc-empty">There are no flash cards here yet.</p>
@@ -70,9 +91,27 @@ export default function FlashCardDeck({
     setAnnouncement(state.flipped ? `Question: ${card.front}` : `Answer: ${card.back}`)
   }
 
-  function goTo(nextIndex: number) {
-    setAnnouncement(`${progressText(nextIndex, cards.length)}. Question: ${cards[nextIndex].front}`)
+  function goTo(nextIndex: number, before = '') {
+    setAnnouncement(
+      `${before}${progressText(nextIndex, cards.length)}. Question: ${cards[nextIndex].front}`,
+    )
   }
+
+  function mark(status: CardStatus) {
+    onMark?.(card.id, status)
+    const marked = `Marked ${MARK_LABEL[status]}. `
+    if (!hasNext) {
+      // Stay on the last card with its answer showing, so focus stays put.
+      setAnnouncement(`${marked}That was the last card.`)
+      return
+    }
+    dispatch({ type: 'next', count: cards.length })
+    goTo(index + 1, marked)
+    // The marking buttons go away with the answer; keep focus in the deck.
+    deckRef.current?.querySelector<HTMLButtonElement>('.fc-flip')?.focus()
+  }
+
+  const status = statusOf?.(card.id)
 
   function previous() {
     if (!hasPrevious) {
@@ -93,7 +132,7 @@ export default function FlashCardDeck({
   }
 
   return (
-    <div className="fc-deck">
+    <div className="fc-deck" ref={deckRef}>
       <p className="fc-progress">{progress}</p>
 
       {/* The key re-mounts the card on every flip or move, which replays the turn animation. */}
@@ -104,6 +143,13 @@ export default function FlashCardDeck({
         aria-label={`Flash card ${index + 1} of ${cards.length}`}
       >
         <p className="fc-tag">{describeCard(card)}</p>
+        {status && (
+          // Words and an icon, not just a color, say how the card is marked.
+          <p className={`fc-status fc-status--${status}`}>
+            <span aria-hidden="true">{status === 'got-it' ? '✓ ' : '↻ '}</span>
+            Marked: {MARK_LABEL[status]}
+          </p>
+        )}
         <p className="fc-side">{state.flipped ? 'Answer' : 'Question'}</p>
         <p className="fc-text">{state.flipped ? card.back : card.front}</p>
       </div>
@@ -112,13 +158,20 @@ export default function FlashCardDeck({
         <Button aria-disabled={!hasPrevious} onClick={previous}>
           Previous
         </Button>
-        <Button variant="primary" onClick={flip}>
+        <Button variant="primary" className="fc-flip" onClick={flip}>
           {state.flipped ? 'Show question' : 'Show answer'}
         </Button>
         <Button aria-disabled={!hasNext} onClick={next}>
           Next
         </Button>
       </div>
+
+      {onMark && state.flipped && (
+        <div className="fc-controls fc-mark-controls" role="group" aria-label="How did you do?">
+          <Button onClick={() => mark('got-it')}>{MARK_LABEL['got-it']}</Button>
+          <Button onClick={() => mark('still-learning')}>{MARK_LABEL['still-learning']}</Button>
+        </div>
+      )}
     </div>
   )
 }

@@ -1,0 +1,82 @@
+/* Header search box (#54). Colors use the shared tokens (#23); focus rings come from focus.css (#24). */
+
+.header-search {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+/* Hidden on screen but still read by screen readers. */
+.header-search__hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  border: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.header-search__icon {
+  flex: none;
+}
+
+.header-search__form {
+  display: flex;
+  align-items: center;
+  gap: 0.375rem;
+  /* Shrinks to fit instead of scrolling sideways. */
+  min-width: 0;
+}
+
+.header-search__form input {
+  box-sizing: border-box;
+  width: 12rem;
+  min-width: 0;
+  max-width: 100%;
+  min-height: 44px;
+  padding: 0.25rem 0.75rem;
+  border: 1px solid var(--color-border);
+  border-radius: 6px;
+  background: var(--color-bg);
+  color: var(--color-text);
+  font: inherit;
+}
+
+/* ---- Phones: a 44×44 button that opens the box on its own row ---- */
+@media (max-width: 47.99rem) {
+  .header-search__toggle {
+    width: 44px;
+    height: 44px;
+    padding: 0;
+  }
+
+  .header-search__form {
+    display: none;
+  }
+
+  .header-search[data-open='true'] {
+    flex-basis: 100%;
+    min-width: 0;
+  }
+
+  .header-search[data-open='true'] .header-search__form {
+    display: flex;
+    flex: 1;
+  }
+
+  /* Grow from 0 so the input's default width never pushes past 320px. */
+  .header-search[data-open='true'] .header-search__form input {
+    flex: 1 1 0;
+    width: 0;
+  }
+}
+
+/* ---- Wider screens: the box is always shown ---- */
+@media (min-width: 48rem) {
+  .header-search__toggle {
+    display: none;
+  }
+}

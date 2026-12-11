@@ -94,6 +94,7 @@ describe('Flash cards page', () => {
     expect(container.querySelectorAll('[aria-live="polite"]')).toHaveLength(1)
 
     screen.getByRole('combobox', { name: 'Chapter' }).focus()
+    await user.tab() // "Only cards I'm still learning" (#178)
     await user.tab()
     await user.tab()
     expect(button('Show answer')).toHaveFocus()
