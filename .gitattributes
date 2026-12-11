@@ -1,0 +1,5 @@
+# Keep LF line endings in the repo and working copy so Prettier's
+# endOfLine: "lf" check passes on Windows too.
+* text=auto eol=lf
+*.pdf binary
+*.png binary

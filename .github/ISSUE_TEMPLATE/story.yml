@@ -1,14 +1,14 @@
 name: Story
 description: One small piece of work, closed by one pull request.
-title: "Story: "
-labels: ["story"]
+title: 'Story: '
+labels: ['story']
 body:
   - type: input
     id: epic
     attributes:
       label: Epic
       description: The epic this story belongs to. Also add the story as a sub-issue of that epic.
-      placeholder: "#1"
+      placeholder: '#1'
     validations:
       required: true
   - type: textarea
@@ -35,7 +35,7 @@ body:
     attributes:
       label: Depends on
       description: Issues that must land first, if any.
-      placeholder: "#13, #16"
+      placeholder: '#13, #16'
     validations:
       required: false
   - type: markdown
