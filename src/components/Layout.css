@@ -46,25 +46,11 @@
   color: inherit;
 }
 
-.layout-nav {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.25rem 1rem;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-/* Tap targets of at least 44px tall (WCAG 2.5.8 asks for 24). */
-.layout-nav a,
+/* Tap target of at least 44px tall (WCAG 2.5.8 asks for 24). */
 .layout-title {
   display: inline-flex;
   align-items: center;
   min-height: 44px;
-}
-
-.layout-nav a[aria-current='page'] {
-  font-weight: 700;
 }
 
 .layout-main {
