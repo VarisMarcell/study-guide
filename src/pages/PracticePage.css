@@ -1,0 +1,40 @@
+/* Practice page (#106). Colors use the shared tokens (#23); focus rings come from focus.css (#24). */
+
+.practice__filter {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 0.75rem;
+  margin: 1rem 0 1.5rem;
+}
+
+.practice__filter label {
+  font-weight: 600;
+}
+
+.practice__filter select {
+  /* Shrinks to fit a 320px phone instead of scrolling sideways. */
+  min-width: 0;
+  max-width: 100%;
+  min-height: 44px;
+  padding: 0.25rem 0.5rem;
+  border: 1px solid var(--color-border);
+  border-radius: 6px;
+  background: var(--color-bg);
+  color: var(--color-text);
+  font: inherit;
+}
+
+.practice__progress {
+  margin: 0 0 0.75rem;
+  color: var(--color-text-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.practice__nav {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-top: 1rem;
+}
