@@ -6,6 +6,8 @@ import ProblemCard from '../components/practice/ProblemCard'
 import { usePageTitle } from '../components/usePageTitle'
 import { getChapter, getChapters, getProblems } from '../content/api'
 import type { Chapter, PracticeProblem } from '../content/types'
+import ResetProgress from '../progress/ResetProgress'
+import { useStudyProgress } from '../progress/useStudyProgress'
 import './PracticePage.css'
 
 const ALL = 'all'
@@ -54,6 +56,8 @@ export default function PracticePage() {
 
       {/* A new key per chapter starts the list again at problem 1. */}
       <ProblemStepper key={chapter?.id ?? ALL} chapter={chapter} />
+
+      <ResetProgress />
     </div>
   )
 }
@@ -61,6 +65,7 @@ export default function PracticePage() {
 /** Shows one problem at a time with Previous and Next, for one chapter or all. */
 function ProblemStepper({ chapter }: { chapter: Chapter | undefined }) {
   const problems = getProblems(chapter?.id)
+  const { recordProblem } = useStudyProgress()
   const [index, setIndex] = useState(0)
   const cardRef = useRef<HTMLDivElement>(null)
   // Only move focus after Previous/Next, never on first render.
@@ -105,7 +110,12 @@ function ProblemStepper({ chapter }: { chapter: Chapter | undefined }) {
       </p>
 
       <div ref={cardRef}>
-        <ProblemCard key={problem.id} problem={problem} {...labels} />
+        <ProblemCard
+          key={problem.id}
+          problem={problem}
+          {...labels}
+          onAnswer={(correct) => recordProblem(problem.id, correct)}
+        />
       </div>
 
       <div className="practice__nav">
