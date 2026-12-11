@@ -4,8 +4,8 @@ CPTR-495, Fall 2026. Repo: https://github.com/VarisMarcell/study-guide. Live sit
 https://varismarcell.github.io/study-guide/
 
 This is one shared write-up. The first draft was built from the repo's own history: pull
-requests, reviews, CI runs and issues. Every example links to where it happened. Sections
-marked **Add yours** are for each teammate to fill in from their own part of the work.
+requests, reviews, CI runs and issues. Every example links to where it happened. The
+**In our own words** sections are each teammate's own answers, copied from their issues.
 
 ## 1. What was hard about building this as a team with AI?
 
@@ -148,9 +148,71 @@ The pattern: the agents rarely invented facts once they had the chapter in front
 The mistakes came from what they were given instead of the book, a brief's topic list or
 a garbled extraction, and a second pass against the PDF is what caught them.
 
-### Add yours
+### In our own words
 
-<!-- Other things that were hard for you. Link the issue/PR. -->
+- **@VarisMarcell**
+  ([answer](https://github.com/VarisMarcell/study-guide/issues/252#issuecomment-7607401210)):
+  The duplicate work was hard: we kept running into other people and had to avoid taking
+  duplicate stories ([#247](https://github.com/VarisMarcell/study-guide/pull/247) was a
+  duplicate of [#242](https://github.com/VarisMarcell/study-guide/pull/242)). Another
+  challenge was when the CI/CD broke ([failed
+  run](https://github.com/VarisMarcell/study-guide/actions/runs/48685571970),
+  [#151](https://github.com/VarisMarcell/study-guide/issues/151)), as it brought all of
+  our development to a stop.
+- **@StoverGitHub**
+  ([answer](https://github.com/VarisMarcell/study-guide/issues/253#issuecomment-7607406236)):
+  It was tough but interesting. I'm not as experienced with using GitHub with others
+  beyond just pulling and pushing, so trying to get the agent to assign tasks that others
+  weren't already working on was tricky. I think I eventually got the hang of it.
+- **@GabiDoncic**
+  ([answer](https://github.com/VarisMarcell/study-guide/issues/254#issuecomment-7607368351)):
+  Nothing was hard in the process of making this app. The hardest thing I would say is all
+  the merge conflicts going into the repository since so many people were working on this
+  simultaneously.
+- **@Bluemaster05**
+  ([answer](https://github.com/VarisMarcell/study-guide/issues/255#issuecomment-7607378589)):
+  The time crunch forced us to do all stories 100% AI. This made so many stories that we
+  had to 100% AI read and do all of them. So people never looked at the app and said "this
+  sucks, let's fix it"; instead people just said "what's the next story?" This left most
+  of the targets hit, but the app feels meh, I'd say bad. Way too vibey. We were 100% meat
+  proxies.
+- **@TheIceMan2002**
+  ([answer](https://github.com/VarisMarcell/study-guide/issues/256#issuecomment-7607363153)):
+  Knowing what was available to work on, since everyone was using their agent on different
+  parts of the project (for example
+  [#185](https://github.com/VarisMarcell/study-guide/issues/185), which I started before a
+  classmate took it over). Also knowing whether my agent did the right thing and didn't
+  break the pipeline: my Ch 9 flash cards in
+  [#164](https://github.com/VarisMarcell/study-guide/pull/164) broke a home-page test, but
+  that run was
+  [cancelled](https://github.com/VarisMarcell/study-guide/actions/runs/48688544984), so
+  the failure first showed up on [#167's
+  run](https://github.com/VarisMarcell/study-guide/actions/runs/48688572120).
+- **@mljordan34**
+  ([answer](https://github.com/VarisMarcell/study-guide/issues/257#issuecomment-7607342589)):
+  Speed. It was too fast for valid pull requests; most just got merged instantly (e.g.
+  [#211](https://github.com/VarisMarcell/study-guide/pull/211) was merged 48 seconds after
+  it was opened and [#170](https://github.com/VarisMarcell/study-guide/pull/170) after 47
+  seconds).
+- **@joseph3828**
+  ([answer](https://github.com/VarisMarcell/study-guide/issues/258#issuecomment-7607439366)):
+  The hard part about building this as a team with AI was the beginning: getting started,
+  assigning everyone different stories, and waiting for one person to start before the
+  rest of us could actually get going (for example, the app setup in
+  [#69](https://github.com/VarisMarcell/study-guide/pull/69)).
+- **@Agent8Bit**
+  ([answer](https://github.com/VarisMarcell/study-guide/issues/259#issuecomment-7607425254)):
+  The hardest part was creating a workflow where we wouldn't step over each other and
+  still be able to have each of our agents work on the project together (for example
+  [#103](https://github.com/VarisMarcell/study-guide/pull/103), which gives every
+  chapter's content its own file per content type, and my stacked PRs
+  [#104](https://github.com/VarisMarcell/study-guide/pull/104) →
+  [#112](https://github.com/VarisMarcell/study-guide/pull/112) →
+  [#120](https://github.com/VarisMarcell/study-guide/pull/120) →
+  [#122](https://github.com/VarisMarcell/study-guide/pull/122), which had to merge in
+  order). [#22](https://github.com/VarisMarcell/study-guide/issues/22) was an interesting
+  case where Joseph and I had created stories that overlapped. We had to decide who would
+  take both stories, which ended up being me.
 
 ## 2. How did you review code that none of you wrote?
 
@@ -191,9 +253,56 @@ Honestly, review was uneven.
   resolve the merge conflicts. It merged `main` into the branch and reported that tests,
   lint and the build passed.
 
-### Add yours
+### In our own words
 
-<!-- How did you review PRs in your area? What did you actually run or check? -->
+- **@VarisMarcell**
+  ([answer](https://github.com/VarisMarcell/study-guide/issues/252#issuecomment-7607401210)):
+  It was so fast that we just looked over it briefly. It felt like we were just approving
+  things, not actually thinking through the code.
+- **@StoverGitHub**
+  ([answer](https://github.com/VarisMarcell/study-guide/issues/253#issuecomment-7607406236)):
+  I reviewed other people's PRs and had them review mine. That lets you see the diffs, so
+  you can see exactly what changed. With the time crunch, I don't think anyone paid a lot
+  of attention to doing proper reviews.
+- **@GabiDoncic**
+  ([answer](https://github.com/VarisMarcell/study-guide/issues/254#issuecomment-7607368351)):
+  The GitHub process of pull requests, merging, and pushing files in the repo. We just
+  skimmed through them and approved them.
+- **@Bluemaster05**
+  ([answer](https://github.com/VarisMarcell/study-guide/issues/255#issuecomment-7607378589)):
+  Honestly, I didn't review the code. We had such a big ask with all the tickets that we
+  didn't have time to read it all. In a real system I'd prefer some actual review mixed
+  with some AI review to actually determine if stuff is good. There should have been some
+  actually loading the app and determining if your changes were good before submitting a
+  PR or approving a PR.
+- **@TheIceMan2002**
+  ([answer](https://github.com/VarisMarcell/study-guide/issues/256#issuecomment-7607363153)):
+  I had my agent review it (for example
+  [#194](https://github.com/VarisMarcell/study-guide/pull/194),
+  [#233](https://github.com/VarisMarcell/study-guide/pull/233) and
+  [#243](https://github.com/VarisMarcell/study-guide/pull/243)). We were working to a
+  tight timeframe, so realistically I couldn't sift through thousands of lines of code.
+- **@mljordan34**
+  ([answer](https://github.com/VarisMarcell/study-guide/issues/257#issuecomment-7607342589)):
+  I just clicked the "Viewed" buttons, submitted an approval and merged. No real checks
+  (e.g. I approved [#216](https://github.com/VarisMarcell/study-guide/pull/216) with no
+  comment 84 seconds after it was opened).
+- **@joseph3828**
+  ([answer](https://github.com/VarisMarcell/study-guide/issues/258#issuecomment-7607439366)):
+  Reviewing the code ended up being me briefly reading over the PR comments and browsing
+  the code, and if nothing seemed out of the ordinary, I approved it (for example,
+  [#157](https://github.com/VarisMarcell/study-guide/pull/157) and
+  [#164](https://github.com/VarisMarcell/study-guide/pull/164)).
+- **@Agent8Bit**
+  ([answer](https://github.com/VarisMarcell/study-guide/issues/259#issuecomment-7607425254)):
+  Because of the time constraint, I barely looked at any of the code I reviewed. A lot of
+  it got a simple "LGTM" and I moved on (for example
+  [#94](https://github.com/VarisMarcell/study-guide/pull/94),
+  [#131](https://github.com/VarisMarcell/study-guide/pull/131) and
+  [#172](https://github.com/VarisMarcell/study-guide/pull/172);
+  [#160](https://github.com/VarisMarcell/study-guide/pull/160) and
+  [#165](https://github.com/VarisMarcell/study-guide/pull/165) were approved without a
+  comment).
 
 ## 3. How was this different from the way you usually build software?
 
@@ -213,6 +322,48 @@ What the repo shows:
   the order PRs merged in mattered as much as whether each one was correct (see #103 → #126
   and #128 → #140 above).
 
-### Add yours
+### In our own words
 
-<!-- Each teammate: a sentence or two in your own words. -->
+- **@VarisMarcell**
+  ([answer](https://github.com/VarisMarcell/study-guide/issues/252#issuecomment-7607401210)):
+  I normally spend more time thinking through architecture, logic, and design choices, and
+  this felt like a mad rush to get something deployed and working.
+- **@StoverGitHub**
+  ([answer](https://github.com/VarisMarcell/study-guide/issues/253#issuecomment-7607406236)):
+  It felt a lot like driving a self-driving car for the first time: it's exciting to see
+  it do the work for you, but it makes me a little nervous to not be in control. I have a
+  much deeper understanding of the other software I make, but this was built much faster
+  and is tested more thoroughly.
+- **@GabiDoncic**
+  ([answer](https://github.com/VarisMarcell/study-guide/issues/254#issuecomment-7607368351)):
+  This is my first time using GitHub in months so it took me some getting used to. This is
+  absolute vibe coding rather than just trying to write some code on my own and trying to
+  solve problems.
+- **@Bluemaster05**
+  ([answer](https://github.com/VarisMarcell/study-guide/issues/255#issuecomment-7607378589)):
+  I typically don't do stories or epics. I'm not opposed to them, but I am opposed to them
+  when there is zero human input and it's just "Claude, do the thing": we all said "OK,
+  make the epic for ___" with no details, then "OK, now make stories", and we had no idea
+  behind the stories. What was different was that we let Claude make every decision and
+  checked nothing. I would prefer to make the big decisions myself and have Claude do all
+  the code and maybe some writing.
+- **@TheIceMan2002**
+  ([answer](https://github.com/VarisMarcell/study-guide/issues/256#issuecomment-7607363153)):
+  Usually I write out my idea in a doc, use UML diagrams to structure the classes and
+  functions, and then gather dependencies and start coding. This time we just expressed
+  the plan and requirements verbally and got right into using the agent.
+- **@mljordan34**
+  ([answer](https://github.com/VarisMarcell/study-guide/issues/257#issuecomment-7607342589)):
+  I've recently been using AI to help build things, but this was different: working with
+  other people through pipelines, epics and stories (assigned and unassigned) to get a
+  project finished fast was very different.
+- **@joseph3828**
+  ([answer](https://github.com/VarisMarcell/study-guide/issues/258#issuecomment-7607439366)):
+  I've started building software pretty recently, so the main difference wasn't the AI
+  part. It was working with a team and building all these epics and stories for us to
+  dedicate our time to.
+- **@Agent8Bit**
+  ([answer](https://github.com/VarisMarcell/study-guide/issues/259#issuecomment-7607425254)):
+  Usually when I build software, I like to understand what's happening in each section of
+  my code. Building this way made it so that I have little to no idea what's actually
+  happening in the code.
