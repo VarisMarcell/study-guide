@@ -203,21 +203,19 @@ interface ChapterFilterProps {
  * Pick one or more chapters (#53). Real checkboxes in a fieldset; "All
  * chapters" is checked when none are picked, and checking it clears them.
  * On phones the checkboxes sit behind a "Chapters" button (#55), so the
- * results aren't pushed off screen.
+ * results aren't pushed off screen. Escape closes them again and returns
+ * focus to the button, like the header search box (#212).
  */
 function ChapterFilter({ selected, counts, total, onChange }: ChapterFilterProps) {
   const [open, setOpen] = useState(false)
   const fieldsetId = useId()
   const toggleId = useId()
 
-  // Escape closes the phone "Chapters" panel and returns focus to its button
-  // (#212), like the header search. On wide screens the button is hidden and
-  // the checkboxes always show, so focus stays where it is.
   function onKeyDown(event: KeyboardEvent<HTMLDivElement>) {
     if (event.key !== 'Escape' || !open) return
+    event.preventDefault()
     setOpen(false)
-    const toggle = document.getElementById(toggleId)
-    if (toggle && getComputedStyle(toggle).display !== 'none') toggle.focus()
+    document.getElementById(toggleId)?.focus()
   }
 
   function toggle(id: ChapterId) {

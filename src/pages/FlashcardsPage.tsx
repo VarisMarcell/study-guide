@@ -1,7 +1,8 @@
-import { useRef, useState } from 'react'
-import { useSearchParams } from 'react-router'
+import { useEffect, useRef, useState } from 'react'
+import { Link, useLocation, useSearchParams } from 'react-router'
 import Button from '../components/Button'
 import FlashCardDeck, { type DeckCard } from '../components/flashcards/FlashCardDeck'
+import PrintableCards from '../components/flashcards/PrintableCards'
 import { chapterLabel } from '../components/chapterLabel'
 import { useAnnounce } from '../components/useAnnounce'
 import { usePageTitle } from '../components/usePageTitle'
@@ -22,7 +23,9 @@ const ONLY_LEARNING = 'learning'
  * `useStudyProgress()`) and a toggle to study only the cards not marked
  * "Got it", kept in the URL as `&only=learning`.
  *
- * `&card=<id>` opens the deck at that card, as search results do (#212).
+ * Story #185: `&print=1` shows every card with its answer, laid out to print.
+ *
+ * `&item=<id>` opens the deck at that card, as search results do (#234).
  */
 export default function FlashcardsPage() {
   const [params, setParams] = useSearchParams()
@@ -31,12 +34,27 @@ export default function FlashcardsPage() {
   const onlyLearning = params.get('only') === ONLY_LEARNING
   const chapter = getChapter(chapterId)
   const label = chapter ? chapterLabel(chapter.number, chapter.title) : undefined
-  usePageTitle(label ? `${label} flash cards` : 'Flash cards')
+  const printing = params.get('print') === '1'
+  usePageTitle(`${label ? `${label} flash cards` : 'Flash cards'}${printing ? ' to print' : ''}`)
   const { progress } = useStudyProgress()
   const announce = useAnnounce()
   const toggleRef = useRef<HTMLInputElement>(null)
 
   const cards = getFlashcards(chapterId)
+  const studyPath = chapterId ? `/flashcards?chapter=${chapterId}` : '/flashcards'
+  const printPath = chapterId ? `/flashcards?chapter=${chapterId}&print=1` : '/flashcards?print=1'
+
+  // Switching between studying and printing changes only the query, so the
+  // Layout doesn't move focus, and the link that was clicked disappears.
+  // Links that switch views pass `moveFocus`; put focus on the heading then.
+  const { state } = useLocation()
+  const headingRef = useRef<HTMLHeadingElement>(null)
+  const moveFocus = (state as { moveFocus?: boolean } | null)?.moveFocus === true
+  useEffect(() => {
+    if (!moveFocus) return
+    headingRef.current?.setAttribute('tabindex', '-1')
+    headingRef.current?.focus()
+  }, [moveFocus, printing])
 
   function update(next: { chapter?: string; onlyLearning: boolean }) {
     const query: Record<string, string> = {}
@@ -61,9 +79,30 @@ export default function FlashcardsPage() {
     toggleRef.current?.focus()
   }
 
+  if (printing) {
+    return (
+      <>
+        <h1 ref={headingRef}>Flash cards</h1>
+        {cards.length === 0 ? (
+          <p>
+            {label ? `There are no flash cards for ${label} yet.` : 'There are no flash cards yet.'}{' '}
+            <Link to={studyPath}>Back to studying</Link>
+          </p>
+        ) : (
+          <PrintableCards
+            cards={cards}
+            label={label}
+            describeCard={describeCard}
+            backTo={studyPath}
+          />
+        )}
+      </>
+    )
+  }
+
   return (
     <>
-      <h1>Flash cards</h1>
+      <h1 ref={headingRef}>Flash cards</h1>
 
       <div className="fc-page-filter">
         <label htmlFor="fc-chapter">Chapter</label>
@@ -98,6 +137,14 @@ export default function FlashcardsPage() {
           </span>
         </div>
       </div>
+
+      {cards.length > 0 && (
+        <p className="fc-page-print no-print">
+          <Link to={printPath} state={{ moveFocus: true }}>
+            {cards.length === 1 ? 'Print this card' : `Print all ${cards.length} cards`}
+          </Link>
+        </p>
+      )}
 
       {cards.length === 0 ? (
         <p>

@@ -140,6 +140,8 @@ describe('FlashcardsPage', () => {
     await user.tab()
     expect(screen.getByRole('checkbox', { name: "Only cards I'm still learning" })).toHaveFocus()
     await user.tab()
+    expect(screen.getByRole('link', { name: 'Print all 2 cards' })).toHaveFocus() // #185
+    await user.tab()
     expect(screen.getByRole('button', { name: 'Previous' })).toHaveFocus()
     await user.tab()
     await user.keyboard('{Enter}')
