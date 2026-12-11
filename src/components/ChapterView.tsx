@@ -1,7 +1,9 @@
 import { Link } from 'react-router'
 import type { Chapter } from '../content/types'
 import AnimationSlot from './AnimationSlot'
-import { chapterHeading } from './chapterLabel'
+import ChapterPager from './ChapterPager'
+import ChapterToc from './ChapterToc'
+import { chapterHeading, sectionHeadingId } from './chapterLabel'
 import Markdown from './Markdown'
 import './ChapterView.css'
 
@@ -9,7 +11,8 @@ import './ChapterView.css'
  * One chapter's page (story #48): its explanations grouped by section, each
  * section's animations, and links to the chapter's practice problems and flash
  * cards. Works with an empty chapter, showing "Coming soon" where content is
- * missing.
+ * missing. "On this page" and previous/next chapter links come from story
+ * #182.
  *
  * Feature teams plug in by adding content files; they don't edit this page.
  */
@@ -39,6 +42,8 @@ export default function ChapterView({ chapter }: { chapter: Chapter }) {
         </ul>
       </nav>
 
+      <ChapterToc chapter={chapter} />
+
       {isEmpty && (
         <p className="chapter-coming-soon">
           Coming soon: content for this chapter is being written.
@@ -48,7 +53,7 @@ export default function ChapterView({ chapter }: { chapter: Chapter }) {
       {chapter.sections.map((section) => {
         const explanations = chapter.explanations.filter((e) => e.section === section.id)
         const animations = chapter.animations.filter((a) => a.section === section.id)
-        const headingId = `${chapter.id}-${section.id}`
+        const headingId = sectionHeadingId(chapter.id, section.id)
         return (
           <section key={section.id} aria-labelledby={headingId} className="chapter-section">
             <h2 id={headingId}>{section.title}</h2>
@@ -70,6 +75,8 @@ export default function ChapterView({ chapter }: { chapter: Chapter }) {
           </section>
         )
       })}
+
+      <ChapterPager chapterId={chapter.id} />
     </article>
   )
 }
