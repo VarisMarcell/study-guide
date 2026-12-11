@@ -108,14 +108,14 @@ describe('buildSearchDocuments', () => {
     ]) {
       expect(doc.text).toContain(part)
     }
-    expect(doc.href).toBe('/practice?chapter=ch06')
+    expect(doc.href).toBe('/practice?chapter=ch06#ch06-pp-01')
   })
 
   it('includes both sides of a flash card', () => {
     const doc = byId.get('ch05-fc-01')!
     expect(doc.title).toBe('Idempotent')
     expect(doc.text).toBe('Safe to run more than once.')
-    expect(doc.href).toBe('/flashcards?chapter=ch05')
+    expect(doc.href).toBe('/flashcards?chapter=ch05#ch05-fc-01')
   })
 
   it('returns nothing for empty chapters', () => {

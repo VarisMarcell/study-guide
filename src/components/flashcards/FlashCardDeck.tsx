@@ -21,6 +21,11 @@ export interface DeckCard {
 export interface FlashCardDeckProps {
   cards: readonly DeckCard[]
   /**
+   * The card to open at, question side up (#234). Read once, when the deck
+   * opens; defaults to the first card.
+   */
+  startIndex?: number
+  /**
    * The tag shown on each card. Defaults to its chapter, section and book reference,
    * e.g. "ch05 · idempotency-keys · §5.3". Pages can pass readable titles instead.
    */
@@ -66,11 +71,15 @@ function defaultDescribeCard(card: DeckCard): string {
  */
 export default function FlashCardDeck({
   cards,
+  startIndex = 0,
   describeCard = defaultDescribeCard,
   statusOf,
   onMark,
 }: FlashCardDeckProps) {
-  const [state, dispatch] = useReducer(deckReducer, initialDeckState)
+  const [state, dispatch] = useReducer(deckReducer, startIndex, (i) => ({
+    ...initialDeckState,
+    index: Math.min(Math.max(i, 0), Math.max(cards.length - 1, 0)),
+  }))
   const setAnnouncement = useAnnounce()
   const deckRef = useRef<HTMLDivElement>(null)
 
@@ -138,6 +147,8 @@ export default function FlashCardDeck({
       {/* The key re-mounts the card on every flip or move, which replays the turn animation. */}
       <div
         key={`${card.id}-${state.flipped ? 'back' : 'front'}`}
+        // The id lets a link (#ch05-fc-07) find this card.
+        id={card.id}
         className={`fc-card ${state.flipped ? 'fc-card--back' : 'fc-card--front'}`}
         role="group"
         aria-label={`Flash card ${index + 1} of ${cards.length}`}
