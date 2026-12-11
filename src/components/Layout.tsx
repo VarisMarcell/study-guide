@@ -17,12 +17,15 @@ import SiteNav from './SiteNav'
  *   announce it. If the link names a section (`#/chapter/ch05#ch05-outbox`,
  *   as search results do), focus and scroll go to that heading instead (#212),
  *   or to the problem or flash card it names (#234).
+ *   Links to the same page that only change the query (#238) pass `moveFocus`
+ *   in their state to move focus to its <h1> too.
  * - Navigation (chapters, phone menu) lives in SiteNav (#46).
  * - The footer holds the theme switch (#184).
  */
 export default function Layout() {
   const mainRef = useRef<HTMLElement>(null)
-  const { pathname, hash } = useLocation()
+  const { pathname, hash, key, state } = useLocation()
+  const moveFocus = (state as { moveFocus?: boolean } | null)?.moveFocus === true
   const isFirstRender = useRef(true)
   const lastPathname = useRef(pathname)
 
@@ -41,6 +44,12 @@ export default function Layout() {
     // went away (e.g. the chapter filter changed), so leave focus where it is.
     if (!samePage) focusMainHeading(mainRef.current)
   }, [pathname, hash])
+
+  // `key` is new for every navigation, so following several of these links in a
+  // row (chapter 5's cards, then 6's, then 7's) moves focus each time.
+  useEffect(() => {
+    if (moveFocus) focusMainHeading(mainRef.current)
+  }, [moveFocus, key])
 
   // A plain href="#main" would replace the hash route (we use hash routing,
   // see ADR-001), so the skip link moves focus itself.

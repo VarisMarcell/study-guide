@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { Link, useLocation, useSearchParams } from 'react-router'
 import Button from '../components/Button'
 import FlashCardDeck, { type DeckCard } from '../components/flashcards/FlashCardDeck'
@@ -7,6 +7,7 @@ import { chapterLabel } from '../components/chapterLabel'
 import EmptyState from '../components/EmptyState'
 import { useAnnounce } from '../components/useAnnounce'
 import { usePageTitle } from '../components/usePageTitle'
+import WhatsNext from '../components/WhatsNext'
 import { getChapter, getChapters, getFlashcards, isChapterId } from '../content/api'
 import type { StudyProgress } from '../progress/store'
 import { useStudyProgress } from '../progress/useStudyProgress'
@@ -163,6 +164,7 @@ export default function FlashcardsPage() {
           onlyLearning={onlyLearning}
           onShowAll={showAll}
           startAt={linkedId}
+          end={chapter && <WhatsNext chapter={chapter} after="flashcards" />}
         />
       )}
     </>
@@ -184,12 +186,15 @@ function StudyDeck({
   onlyLearning,
   onShowAll,
   startAt,
+  end,
 }: {
   cards: readonly DeckCard[]
   onlyLearning: boolean
   onShowAll: () => void
   /** A card id to open at; card 1 if it isn't in this deck. */
   startAt?: string
+  /** Shown under the last card. */
+  end?: ReactNode
 }) {
   const { progress, markCard } = useStudyProgress()
   const [deck] = useState(() => (onlyLearning ? stillLearning(cards, progress) : cards))
@@ -213,6 +218,7 @@ function StudyDeck({
       describeCard={describeCard}
       statusOf={(id) => progress.flashcards[id]?.status}
       onMark={markCard}
+      end={end}
     />
   )
 }

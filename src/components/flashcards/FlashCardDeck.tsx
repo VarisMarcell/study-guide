@@ -1,4 +1,4 @@
-import { useReducer, useRef } from 'react'
+import { useReducer, useRef, type ReactNode } from 'react'
 import type { CardStatus } from '../../progress/store'
 import Button from '../Button'
 import { useAnnounce } from '../useAnnounce'
@@ -37,6 +37,8 @@ export interface FlashCardDeckProps {
    * Without it, the deck has no marking buttons.
    */
   onMark?: (id: string, status: CardStatus) => void
+  /** Shown under the last card, e.g. links to what to study next (#238). */
+  end?: ReactNode
 }
 
 /** The words for each mark, used on the card, the buttons and announcements. */
@@ -75,6 +77,7 @@ export default function FlashCardDeck({
   describeCard = defaultDescribeCard,
   statusOf,
   onMark,
+  end,
 }: FlashCardDeckProps) {
   const [state, dispatch] = useReducer(deckReducer, startIndex, (i) => ({
     ...initialDeckState,
@@ -183,6 +186,8 @@ export default function FlashCardDeck({
           <Button onClick={() => mark('still-learning')}>{MARK_LABEL['still-learning']}</Button>
         </div>
       )}
+
+      {!hasNext && end}
     </div>
   )
 }
