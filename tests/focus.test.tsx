@@ -1,15 +1,19 @@
 // Story #24: keyboard focus is always visible and the tab order follows what
 // you see. Positive tabindex is already caught by eslint-plugin-jsx-a11y.
 import { readFileSync, readdirSync } from 'node:fs'
+import { dirname, join } from 'node:path'
+import { fileURLToPath } from 'node:url'
 import { renderToString } from 'react-dom/server'
 import { MemoryRouter, useRoutes } from 'react-router'
 import { describe, expect, it } from 'vitest'
 import { routes } from '../src/routes'
 
-const srcDir = new URL('../src/', import.meta.url)
+// Build paths from this file's location. Under jsdom, Vite rewrites
+// `new URL('…', import.meta.url)` to an http:// URL, which node:fs rejects.
+const srcDir = join(dirname(fileURLToPath(import.meta.url)), '../src')
 
 function read(path: string): string {
-  return readFileSync(new URL(path, srcDir), 'utf8')
+  return readFileSync(join(srcDir, path), 'utf8')
 }
 
 function stripComments(css: string): string {
