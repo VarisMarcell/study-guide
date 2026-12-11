@@ -5,7 +5,7 @@ import type { ChapterMeta } from '../../types'
 export const meta: ChapterMeta = {
   id: 'ch10',
   number: 10,
-  title: 'Someone Else\'s Rows',
+  title: "Someone Else's Rows",
   sections: [
     { id: 'tenant-isolation', title: 'Tenant isolation' },
     { id: 'object-level-checks', title: 'Object-level checks' },
