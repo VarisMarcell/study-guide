@@ -1,0 +1,247 @@
+/* Chapter 7, animation 2 (story #89). Play/pause comes from AnimationFrame.css.
+   One 14 s cycle. Every keyframe starts on the finished picture, so the paused first
+   frame is the static fallback for reduced motion. */
+
+.ch07-fig__head {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  fill: var(--color-text-muted, currentColor);
+}
+
+.ch07-fig__box {
+  fill: var(--color-surface, transparent);
+  stroke: var(--color-text, currentColor);
+  stroke-width: 1.5;
+}
+
+.ch07-fig__box--new,
+.ch07-fig__facade {
+  stroke: var(--color-accent, currentColor);
+  stroke-width: 2;
+}
+
+.ch07-fig__facade {
+  fill: var(--color-surface, transparent);
+}
+
+.ch07-fig__label {
+  font-size: 12px;
+  font-weight: 700;
+  text-anchor: middle;
+  fill: var(--color-text, currentColor);
+}
+
+.ch07-fig__sub {
+  font-size: 11px;
+  text-anchor: middle;
+  fill: var(--color-text-muted, currentColor);
+}
+
+.ch07-fig__feature {
+  font-size: 12px;
+  fill: var(--color-text, currentColor);
+}
+
+.ch07-fig__arrow-line {
+  stroke: var(--color-text-muted, currentColor);
+  stroke-width: 2;
+}
+
+.ch07-fig__arrowhead {
+  fill: var(--color-text-muted, currentColor);
+}
+
+.ch07-fig__route {
+  fill: none;
+  stroke-width: 2;
+}
+
+.ch07-fig__route--new {
+  stroke: var(--color-accent, currentColor);
+}
+
+.ch07-fig__route--old {
+  stroke: var(--color-text-muted, currentColor);
+  stroke-dasharray: 5 4;
+}
+
+.ch07-fig__chip {
+  fill: var(--color-bg, transparent);
+  stroke: var(--color-border, currentColor);
+  stroke-width: 1.5;
+}
+
+.ch07-fig__chip-text {
+  font-size: 11px;
+  text-anchor: middle;
+  fill: var(--color-text, currentColor);
+}
+
+.ch07-fig__caption {
+  font-size: 13px;
+  font-weight: 700;
+  text-anchor: middle;
+  fill: var(--color-text, currentColor);
+}
+
+.ch07-fig__note {
+  font-size: 11px;
+  text-anchor: middle;
+  fill: var(--color-text-muted, currentColor);
+}
+
+/* search moves at 30 %, enroll at 44 %, billing at 58 %; grades stays. */
+.ch07-fig__at-0 {
+  animation: ch07-fig-at-30 14s linear infinite;
+}
+.ch07-fig__gone-0 {
+  animation: ch07-fig-gone-30 14s linear infinite;
+}
+.ch07-fig__at-1 {
+  animation: ch07-fig-at-44 14s linear infinite;
+}
+.ch07-fig__gone-1 {
+  animation: ch07-fig-gone-44 14s linear infinite;
+}
+.ch07-fig__at-2 {
+  animation: ch07-fig-at-58 14s linear infinite;
+}
+.ch07-fig__gone-2 {
+  animation: ch07-fig-gone-58 14s linear infinite;
+}
+.ch07-fig__caption--1 {
+  animation: ch07-fig-cap-1 14s linear infinite;
+}
+.ch07-fig__caption--2 {
+  animation: ch07-fig-cap-2 14s linear infinite;
+}
+.ch07-fig__caption--3 {
+  animation: ch07-fig-cap-3 14s linear infinite;
+}
+@keyframes ch07-fig-cap-1 {
+  0%,
+  9% {
+    opacity: 0;
+  }
+  11%,
+  26% {
+    opacity: 1;
+  }
+  28%,
+  100% {
+    opacity: 0;
+  }
+}
+@keyframes ch07-fig-cap-2 {
+  0%,
+  27% {
+    opacity: 0;
+  }
+  29%,
+  70% {
+    opacity: 1;
+  }
+  72%,
+  100% {
+    opacity: 0;
+  }
+}
+@keyframes ch07-fig-cap-3 {
+  0%,
+  9% {
+    opacity: 1;
+  }
+  11%,
+  71% {
+    opacity: 0;
+  }
+  73%,
+  100% {
+    opacity: 1;
+  }
+}
+@keyframes ch07-fig-at-30 {
+  0%,
+  9% {
+    opacity: 1;
+  }
+  11%,
+  30% {
+    opacity: 0;
+  }
+  32%,
+  100% {
+    opacity: 1;
+  }
+}
+@keyframes ch07-fig-gone-30 {
+  0%,
+  9% {
+    opacity: 0;
+  }
+  11%,
+  30% {
+    opacity: 1;
+  }
+  32%,
+  100% {
+    opacity: 0;
+  }
+}
+@keyframes ch07-fig-at-44 {
+  0%,
+  9% {
+    opacity: 1;
+  }
+  11%,
+  44% {
+    opacity: 0;
+  }
+  46%,
+  100% {
+    opacity: 1;
+  }
+}
+@keyframes ch07-fig-gone-44 {
+  0%,
+  9% {
+    opacity: 0;
+  }
+  11%,
+  44% {
+    opacity: 1;
+  }
+  46%,
+  100% {
+    opacity: 0;
+  }
+}
+@keyframes ch07-fig-at-58 {
+  0%,
+  9% {
+    opacity: 1;
+  }
+  11%,
+  58% {
+    opacity: 0;
+  }
+  60%,
+  100% {
+    opacity: 1;
+  }
+}
+@keyframes ch07-fig-gone-58 {
+  0%,
+  9% {
+    opacity: 0;
+  }
+  11%,
+  58% {
+    opacity: 1;
+  }
+  60%,
+  100% {
+    opacity: 0;
+  }
+}
