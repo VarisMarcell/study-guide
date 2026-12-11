@@ -7,10 +7,12 @@ export const meta: ChapterMeta = {
   number: 10,
   title: "Someone Else's Rows",
   sections: [
+    { id: 'the-incident', title: 'The incident: Entra ID actor tokens' },
     { id: 'tenant-isolation', title: 'Tenant isolation' },
     { id: 'object-level-checks', title: 'Object-level checks' },
     { id: 'row-level-security', title: 'Row-level security' },
     { id: 'failing-closed', title: 'Failing closed' },
+    { id: 'blast-radius', title: 'Blast radius' },
     { id: 'isolation-tests', title: 'Isolation tests' },
   ],
 }

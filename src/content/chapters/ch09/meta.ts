@@ -7,10 +7,13 @@ export const meta: ChapterMeta = {
   number: 9,
   title: 'What You Keep Can Hurt You',
   sections: [
+    { id: 'the-incident', title: 'The incident: AT&T vendor breach' },
     { id: 'retention-blast-radius', title: 'Retention as blast radius' },
     { id: 'data-inventory', title: 'Data inventory' },
     { id: 'retention-as-code', title: 'Retention as code' },
     { id: 'erasure-fan-out', title: 'Erasure fan-out' },
     { id: 'crypto-shredding', title: 'Crypto-shredding' },
+    { id: 'legal-hold', title: 'Legal hold' },
+    { id: 'ai-angle', title: 'The AI angle' },
   ],
 }
