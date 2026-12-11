@@ -1,210 +1,219 @@
 import type { Explanation } from '../../types'
 
 // Three of Five: explanations (epic #3). Format: docs/adr/002-content-format.md
+// bookRef is the printed page number in "Chapter 6 - Three of Five" (docs/book/ch06.pdf).
 export const explanations: Explanation[] = [
   {
     id: 'ch06-ex-01',
     chapter: 'ch06',
-    section: 'the-incident',
-    bookRef: 'Ch 6, pp. 110–114 (Figures 6.2, 6.3)',
-    title: 'The incident: Coinbase, May 7, 2026',
-    body: `Coinbase's **matching engine** is the program that holds the open buy and sell orders and pairs them into trades. Because nothing can trade while it is down, Coinbase ran it as a **cluster** of five computers, each holding a copy of the orders, kept in sync with the **Raft** algorithm. To keep messages between them fast, all five were deliberately placed in **one building** (an AWS cluster placement group in us-east-1, northern Virginia).
+    section: 'cap-pacelc',
+    bookRef: 'pp. 116–117',
+    title: 'The CAP theorem',
+    body: `CAP names three properties a cluster would like to have when some of its computers stop answering:
 
-What happened (Eastern time):
+- **Consistency (C):** every read returns the most recent completed change, as if there were only one up-to-date copy.
+- **Availability (A):** every request that reaches a working computer gets an answer that is not an error. A server that is running but replies "try again later" to everything is up, but it is not available.
+- **Partition tolerance (P):** the system is built for a network that can split, so that some computers are still running but can't reach the others. That split is a **partition**.
 
-- **7:20 PM**: Several chillers cooling one data hall fail at once; the hot racks shut down
-- **after that**: AWS's managed Kafka messaging service fails to recover because of an AWS defect; the fee service stops, then price quotes
-- **7:48 PM**: Nearly all trading has stopped
-- **9:29 PM**: AWS terminates (permanently deletes) three of the five matching-engine computers; two left, **no quorum**
-- **12:06 AM**: Quorum restored after an emergency code fix and new computers
-- **2:25 AM**: Reopens for cancellations only
-- **3:49 AM**: Full trading back (after an auction-mode stage)
-- **2:00 PM next day**: Last delayed messages finally clear
-
-Trading, deposits and withdrawals were down or degraded for about **eight hours**.
-
-Recovery was slow because Raft can only change its membership with a majority's agreement, so two survivors can't fix the cluster themselves, and Coinbase had no automated way to move the engine. Worse, the startup code **looked up all five original computers by address and assumed every lookup would work**. Three no longer existed, so no replacement could start until engineers wrote a fix during the outage.`,
+During a partition, a computer that can't check with the others has two options. It can answer from its own copy, which may be missing changes made on the other side, and give up consistency. Or it can refuse until it can check again, and give up availability. CAP says no design avoids this choice. No network can promise never to split, so leaving out P isn't an option. The real decision is what the system does while the network is split.`,
   },
   {
     id: 'ch06-ex-02',
     chapter: 'ch06',
-    section: 'the-incident',
-    bookRef: 'Ch 6, pp. 114–115 (Figure 6.4)',
-    title: 'What went wrong: five copies, one shared building',
-    body: `Two separate failures stacked up. The messaging bug was in AWS's software, but the quorum loss happened only because Coinbase put all five computers in one building. Even if messaging had worked, losing the quorum alone would have halted trading from 9:29 PM until at least 12:06 AM. Coinbase says each failure was recoverable on its own and that together they made each other worse.
+    section: 'cap-pacelc',
+    bookRef: 'p. 117',
+    title: 'Why "pick two of three" is misleading',
+    body: `CAP is often summed up as "pick any two of three." Eric Brewer, who proposed the theorem in 2000, later called that summary misleading. Networks split only rarely, and while the network is whole a system doesn't have to give up consistency or availability at all.
 
-The key idea is the **correlated failure**: one cause takes out several computers at once because they **share something**, such as a building, its power, a network, or a program.
+Even during a split, the choice isn't all-or-nothing for the whole cluster. A Raft cluster keeps serving on the side that still holds a majority, and only the smaller side refuses requests.
 
-- Five copies protect well against failures **inside one computer** (a worn-out disk, a bad power supply), because those tend to hit one machine at a time.
-- They do **not** protect against something all the copies share. The building was shared, so three went down together and the remaining two couldn't form a quorum of three.
-- The startup assumption was also a shared flaw: every computer ran the same code, so every replacement hit the same bug.
-
-**Takeaway:** extra copies help only when they don't depend on a common point of failure.`,
+**Coinbase, May 2026:** after three of its five matching-engine computers were deleted, the two that remained couldn't tell "three computers failed" from "three computers cut off but still running." If they had kept accepting orders while the other three were still alive, one open order could have been filled twice, once on each side. Because Raft needs a majority for every change, the two stayed up but refused every order. They kept **consistency** and gave up **availability**.`,
   },
   {
     id: 'ch06-ex-03',
     chapter: 'ch06',
-    section: 'quorums',
-    bookRef: 'Ch 6, pp. 110–111 (Figure 6.1)',
-    title: 'Leaders, followers and the quorum',
-    body: `In Raft, the computers in a cluster pick one **leader**. Every change goes to the leader, which forwards it to the others, the **followers**. A change takes effect only after a **majority** of members (the leader included) have saved it to disk.
+    section: 'cap-pacelc',
+    bookRef: 'pp. 120–122',
+    title: 'PACELC: consistency costs time even when nothing is broken',
+    body: `Daniel Abadi extended CAP into **PACELC** in a 2012 paper. It asks two questions:
 
-The **quorum** is the number of members that must agree before a change takes effect or a new leader is chosen. Under Raft it's a majority:
+1. If there is a **P**artition, does the system favor **A**vailability or **C**onsistency?
+2. **E**lse, when the network is whole, does it favor **L**atency (how long a request takes to get an answer) or **C**onsistency?
 
-- 5 members → quorum of **3**, so the cluster survives **any 2** failures.
-- In Figure 6.1 the leader plus 2 of its 4 followers have saved a new order, so 3 of 5 is reached and the change takes effect even though 2 followers are still saving.
+The second question is the one CAP leaves out: keeping copies consistent costs time on every request, not just during failures. Coinbase's matching engine waits for three of five computers to save each change, so it chose consistency both times, paying with a little latency on every trade.
 
-**Why odd sizes?** A fourth member in a cluster of three doesn't help: four members still need three to agree, so they survive no more failures than three do. That's why clusters usually have an odd number of members.
+Where you put the copies is a further tradeoff that neither CAP nor PACELC names:
 
-The cost: every change has to wait for messages between the members, so **where the members sit** affects how fast every change is.`,
+- **One building** (Coinbase's choice): consistent and fast, but one building failure stops all five.
+- **Spread across zones:** consistent and survives losing a zone, but every change waits a few milliseconds for another zone.
+- **A far-away copy the home site doesn't wait for:** fast and survives losing a building, but switching to it can leave the newest writes behind. GitHub hit this in October 2018: after a 43-second network break, its Raft-based failover tool moved the main databases to the West Coast, while the East Coast still held writes that had never been copied there (954 in one busy cluster). Reconciling them left the service degraded for 24 hours and 11 minutes.`,
   },
   {
     id: 'ch06-ex-04',
     chapter: 'ch06',
     section: 'quorums',
-    bookRef: 'Ch 6, pp. 115, 123 (Figure 6.5)',
-    title: 'Spreading a quorum across availability zones',
-    body: `AWS splits each region into **availability zones**: one or more data centers with their own power and networking, kept far enough apart (but **at most 60 miles**) that a fire, flood or power cut at one is unlikely to hit another, yet close enough that messages between them take only **a few milliseconds**. us-east-1 has **six** zones.
+    bookRef: 'pp. 110–111',
+    title: 'Quorums and why clusters have an odd number of members',
+    body: `A **cluster** is a group of computers working together as one system, each keeping its own copy of the data. Under **Raft**, the members elect one **leader**. The leader sends every change to the others, the **followers**, and a change takes effect only once a majority of the members, the leader included, have saved it to disk.
 
-How you split five members across zones decides what you survive:
+The number of members that must agree before a change takes effect, or before a new leader is chosen, is the **quorum**. Under Raft it is a majority:
 
-- **2 + 2 + 1 across three zones**: Lose the biggest zone: 3 remain; Result: quorum holds
-- **3 + 2 across two zones**: Lose the biggest zone: 2 remain; Result: quorum lost
-- **all 5 in one building**: Lose the biggest zone: all could go; Result: Coinbase's layout; in May 2026 it lost three of five
+- With 5 members the quorum is 3, so the cluster keeps working as long as no more than 2 fail.
+- The leader counts toward the majority, so it needs only 2 of its 4 followers to confirm.
 
-With 2 + 2 + 1, **no zone holds a majority**, so every change must wait for an answer from another zone. Coinbase rejected that layout because its matching engine couldn't afford a cross-zone network hop on every change.
-
-Kubernetes recommends **five voting members** for its internal database in production, spread over **at least three zones**.`,
+Clusters usually have an odd number of members. Going from 3 to 4 members raises the quorum from 2 to 3, so the fourth computer adds cost without letting the cluster survive any more failures.`,
   },
   {
     id: 'ch06-ex-05',
     chapter: 'ch06',
     section: 'quorums',
-    bookRef: 'Ch 6, pp. 123–124, 127–128 (Figures 6.12, 6.16; Google Cloud brief)',
-    title: 'Checking placement and practicing recovery',
-    body: `**Check where members really run, not where the plan says.** A replacement member can land somewhere new, even in a zone that already holds others. A short script can ask the cloud provider for each member's location and **fail if losing any single zone would leave fewer than three**. Run it at every deployment and on a schedule, and check buildings too when the provider reports them.
+    bookRef: 'pp. 114–115',
+    title: 'Correlated failures: when copies share what fails',
+    body: `Extra copies protect against failures that hit one computer at a time, like a worn-out disk or power supply. They don't protect against one cause that takes down several computers at once because they share something: a building, its power, a network or the same program. That is a **correlated failure**.
 
-The Google Cloud brief shows why buildings matter. On April 25, 2023, a fire in one of the three buildings of the europe-west9 (Paris) region forced that building to power down. A regional **Spanner** database meant to keep one copy per building had **2 of its 3 copies** in that building, due to a misconfiguration, so it lost its quorum. The two copies were in different machine groups, so a check that only looked at groups would have passed them.
+**Coinbase, May 2026:** Coinbase ran its matching engine on five computers, but deliberately kept all five in one AWS building so messages between them would be fast. When the chillers cooling one data hall failed, racks shut down. About two hours later AWS deleted three of the five virtual machines. The two left were not a majority, so the engine could not accept any order, and the cluster could not repair itself, because Raft adds or removes members only with a majority's agreement.
 
-**Practice rebuilding a quorum.** In a test environment, **delete** three of five members (disks included) and time how long recovery takes, working only from the written steps. **Deleting** matters: a merely stopped computer keeps its name and disk, so a startup lookup like Coinbase's still succeeds and the drill passes while the flaw stays hidden. Also confirm the service actually works once the quorum is back.
-
-**With AI agents:** an agent can edit cluster config without seeing where machines run. Project skills can carry the team's placement rules, but instructions are only advice. A **hook** can block an edit whose declared layout (say, 3 of 5 in one zone) couldn't survive a zone loss. The hook only sees declared layout, so the scheduled placement check remains the real gate.`,
+Shared software is a correlated failure too. Every computer ran the same startup code, which assumed all five original computers could be looked up by address. With three of them gone, no replacement could start until engineers deployed an emergency fix. The quorum came back at 12:06 AM, and trading, deposits and withdrawals were unavailable or degraded for roughly eight hours in all.`,
   },
   {
     id: 'ch06-ex-06',
     chapter: 'ch06',
-    section: 'cap-pacelc',
-    bookRef: 'Ch 6, pp. 116–117 (Figure 6.6)',
-    title: 'The CAP theorem: consistency or availability during a split',
-    body: `CAP names three properties:
+    section: 'quorums',
+    bookRef: 'p. 115',
+    title: 'Spreading a quorum across availability zones',
+    body: `AWS divides each region into **availability zones**: one or more data centers with their own power and networking, far enough apart that a fire, flood or power cut at one is unlikely to reach another, yet close enough (at most 60 miles) that a message between zones arrives within a few milliseconds.
 
-- **Consistency (C):** a read always shows the latest finished change, as though only one copy of the data existed.
-- **Availability (A):** a **working** computer always replies to a request with something other than an error. This is stricter than being "up": a server answering everything with "try again later" is up but not available.
-- **Partition tolerance (P):** the system is designed to cope with a network that can **split** (a **partition**), leaving running computers unable to reach each other.
+How five members are split across zones decides whether a cluster survives losing one:
 
-During a partition, a computer that can't reach the others must either answer from its own possibly-stale copy (**give up C**) or refuse until it can check again (**give up A**). No network can promise never to split, so P isn't optional; the real choice is **C or A while split**.
+- **2, 2 and 1 across three zones:** losing any one zone leaves at least 3, so the quorum holds.
+- **3 and 2 across two zones:** losing the zone with 3 leaves only 2, so the quorum is lost.
 
-"Pick two of three" is a misleading summary, as Eric Brewer (who proposed CAP in **2000**) later said: splits are rare, and when the network is whole you don't have to give up either. A Raft cluster keeps serving on the **majority** side of a split; only the smaller side refuses.
-
-**Coinbase example:** to the two survivors, three dead computers looked exactly like three cut off by a partition. If they had kept trading and the other three were alive, one order could be filled twice. So they refused all orders: **kept consistency, gave up availability**.`,
+The cost of the 2-2-1 layout is that no zone holds a majority, so every change waits for at least one answer from another zone. Coinbase chose against it, saying its matching engine couldn't tolerate a network hop between zones on every change.`,
   },
   {
     id: 'ch06-ex-07',
     chapter: 'ch06',
-    section: 'cap-pacelc',
-    bookRef: 'Ch 6, pp. 120–122 (Figures 6.9, 6.10)',
-    title: 'PACELC: consistency costs latency even when nothing is broken',
-    body: `Daniel Abadi extended CAP in a **2012** paper into **PACELC**:
+    section: 'quorums',
+    bookRef: 'pp. 123–124',
+    title: 'Check real placement and rehearse losing the quorum',
+    body: `**Check where members actually run, not where the plan put them.** A member replaced after a failure can land in a zone that already holds others. A short script can ask the cloud provider where each member runs and fail if losing any single zone would leave fewer than three. Run it at every deployment and on a schedule, and check buildings as well as zones where the provider reports them. (Kubernetes recommends five voting members for its own database in production, spread across at least three zones.)
 
-- **If Partition:** trade **A**vailability vs. **C**onsistency.
-- **Else** (network whole): trade **L**atency (time for a request to get an answer) vs. **C**onsistency.
+Google Cloud's Paris region shows why buildings matter. In April 2023, two of the three copies of a regional Spanner database sat in the one building that lost power. They were in different groups of machines, so a check that looked only at those groups would have passed them.
 
-Coinbase chose consistency both times: it refused orders without a quorum, and in normal operation it waits for **3 of 5** to save each change, paying a little latency on every trade. Placing all five in a single building recovered most of the lost speed, but it meant one building problem could hit several members at once. That is a further tradeoff that these two models do not cover.
-
-Figure 6.10's three placements, each with a cost:
-
-- **Consistent and fast: all in one building**: one building failure stops all five (Coinbase, 2026)
-- **Consistent and survives a zone: 2 + 2 + 1**: every change waits a few ms on another zone
-- **Fast and survives a building: far-away standby copied later**: failover can leave recent writes behind
-
-**GitHub, October 2018** shows the third cost. A **43-second** network break led a quorum of its Raft-based **failover** tool to move the main databases to the West Coast. For about **40 minutes** new writes went west, while the East Coast still held **954** un-copied writes in one busy cluster. GitHub chose to keep and reconcile every write, sacrificing availability: service was degraded for **24 hours and 11 minutes**.`,
+**Rehearse rebuilding a quorum before you need to.** In a test environment, delete three members of a five-member cluster, disks included, and time how long it takes to restore the quorum using only the written steps. The members must be **deleted, not just stopped**: a stopped computer keeps its name and disk, so a lookup like Coinbase's still succeeds and the drill hides the flaw. Then confirm the service actually works again, because a cluster can hold a quorum and still fail to serve requests.`,
   },
   {
     id: 'ch06-ex-08',
     chapter: 'ch06',
-    section: 'leader-election',
-    bookRef: 'Ch 6, pp. 117–118 (Figure 6.7)',
-    title: 'How Raft elects a leader: heartbeats and random timeouts',
-    body: `Every change flows through the leader, so a cluster that still has a majority must replace a failed leader quickly.
+    section: 'quorums',
+    bookRef: 'pp. 126–127',
+    title: 'Keeping an agent from breaking the placement rules',
+    body: `An agent can write a five-member cluster's configuration in a minute without ever seeing where the computers really run, and the evidence on how well models handle distributed systems is thin. In one 2026 study, six models that scored within 7 points of each other on ordinary bugs ranged from 9.7% to 67.7% on the 31 hardest distributed-system bugs.
 
-- The leader sends a regular short **heartbeat** message to show it's alive.
-- Each follower runs a countdown, the **election timeout**, and restarts it whenever a heartbeat arrives.
-- If the countdown runs out, the follower votes for itself and asks the others for votes.
-- Each member votes **at most once** per election, for the first follower that asks.
-- Winning takes votes from a **majority of all members**, its own included: 3 votes in a five-member cluster.
+So write the team's placement rules where the agent will read them, and enforce them with checks it can't skip:
 
-**Why random timeouts?** The etcd database (which stores Kubernetes's records) defaults to a heartbeat every **100 ms** and an election timeout of **1,000 ms**. If every follower waited exactly 1,000 ms, two could start elections together; in a three-member cluster missing its leader, each would hold just its own vote: a **tie**. So each follower waits a random time, in etcd between **1,000 and 2,000 ms**. Usually one rings first and wins (2 of 3 votes). After a tie, everyone picks a fresh random wait and tries again.`,
+- A Claude Code **skill** can load the replication rules automatically whenever the agent edits database configuration. But instructions are only advice.
+- A **hook** is deterministic. One that runs before the agent edits the cluster configuration can count members per zone in the declared layout and block an edit that couldn't survive losing a zone (for example, one that puts 3 of 5 members in one zone).
+
+The hook sees only the agent's edits and only the declared layout, so the scheduled placement check in the deployment pipeline is still the real gate.`,
   },
   {
     id: 'ch06-ex-09',
     chapter: 'ch06',
     section: 'leader-election',
-    bookRef: 'Ch 6, pp. 118–120, 130 (Figure 6.8; Roblox brief)',
-    title: 'When elections go wrong, terms, and safe reads',
-    body: `Followers judge the leader **only by its heartbeats**, which allows two opposite mistakes:
+    bookRef: 'pp. 117–118',
+    title: 'How Raft elects a leader',
+    body: `Every change goes through the leader, so a cluster that still has a majority must replace a failed leader quickly.
 
-- **Replacing a working leader.** If a healthy leader's network drops for **2,500 ms** (longer than the 2,000 ms maximum wait) while followers can still reach each other, they elect a new one.
-- **Keeping a broken leader.** If the leader's disk is so slow each save takes **a minute**, it still sends heartbeats on time (heartbeats don't wait on the disk), so no election ever starts.
+1. The leader sends each follower a short **heartbeat** at regular intervals to show it is still working.
+2. Each follower restarts a countdown, the **election timeout**, whenever a heartbeat arrives.
+3. If the countdown runs out, the follower votes for itself and asks the others for their votes.
+4. Each member votes at most once per election, for the first follower that asks.
+5. A follower with votes from a majority of all members, its own included, becomes leader. In a five-member cluster that takes three votes.
 
-Raising etcd's timeout from 1,000 to **5,000 ms** would protect a leader from a 2,500 ms blip, but after a real failure the cluster would sit **5,000 ms or more with no leader**, accepting no changes. And it does nothing for a stuck leader that keeps beating.
-
-**Terms:** each leader's time in charge gets a number, the **term**, that goes up by one with every election. Messages carry the sender's term, so a deposed leader that sees a higher term knows it has been replaced and steps down.
-
-Two rules for teams running Raft:
-
-1. Set the election timeout **well above** normal message time so ordinary delays don't trigger elections.
-2. Send reads that must be current through a leader that has **confirmed it's still leader** by hearing back from a majority; otherwise it may return stale data.
-
-**Roblox, October 2021:** its Consul cluster (five voting Raft servers plus five read servers) still had a quorum and could elect leaders, but the servers were too slow to keep up. The platform was down for **73 hours**. Slow-but-alive leaders kept beating, so engineers had to build a way to stop slow servers from staying leader. Having a quorum is not the same as having a working service.`,
+If every follower waited the same time, two could ask at once and split the vote. Raft makes ties rare by giving each follower a **random** wait. In etcd (heartbeat every 100 ms by default, election timeout setting 1,000 ms) the wait falls between 1,000 and 2,000 ms. After a tie, each countdown restarts with a new random length, and whoever runs out first starts the next election.`,
   },
   {
     id: 'ch06-ex-10',
     chapter: 'ch06',
-    section: 'replication-lag',
-    bookRef: 'Ch 6, pp. 122–123 (Figure 6.11)',
-    title: 'Read replicas, eventual consistency and stale reads',
-    body: `Many databases use **no quorum**. One copy, the **primary**, takes every write. **Read replicas** receive the primary's changes afterward and answer reads, so reads don't all pile onto the primary. Because changes arrive a moment late, replicas **lag**.
+    section: 'leader-election',
+    bookRef: 'pp. 118–119',
+    title: 'Election timeouts can replace the wrong leader',
+    body: `Followers learn about the leader only from its heartbeats, which leads to two opposite mistakes:
 
-- **Eventual consistency:** once writes pause, all copies eventually reach the latest value, but there's **no promise how soon**. PostgreSQL's docs describe replicas this way and warn that the same query on primary and replica at nearly the same time can give different answers.
-- Amazon Aurora says its replica lag is usually **well under 100 ms**, but more during bursts of writes. During GitHub's 2018 outage, replicas fell **hours** behind and showed users old data.
+- **A working leader gets replaced.** If its network connection drops for 2,500 ms, longer than any etcd follower's 2,000 ms maximum wait, while the followers can still reach each other, they hear nothing and elect a new leader.
+- **A broken leader is kept.** If the leader's disk slows so badly that saving each change takes a minute, it still sends heartbeats on time, because a heartbeat doesn't wait for the disk. No follower ever starts an election, and the cluster keeps a leader that can accept almost nothing.
 
-**Example (Figure 6.11):** a student drops CPTR-495. The drop is saved on the primary, but a reload answered by a lagging replica still lists the class.
+A longer timeout only helps with the first mistake. Raising etcd's setting from 1,000 to 5,000 ms would protect a leader through a 2,500 ms silence, but after a real failure the cluster would go 5,000 ms or more without a leader and accept no changes. It does nothing for a stuck leader, which never stops beating.
 
-Two per-user guarantees address this:
-
-- **Read-your-writes:** after you change something, you always see your change. (Xerox PARC researchers recalled in **1994** that users who changed passwords were sometimes told the new one was invalid because login hit a server the change hadn't reached.)
-- **Monotonic reads:** once you've seen a value, you never see an older one later.
-
-Both cover only **one user's own view**: an advisor opening the same schedule could still see the dropped class. Staleness is worse when a program reads it, e.g. a permission check reading a copy that doesn't yet know access was revoked.`,
+**Roblox, October 2021:** its Raft-based Consul cluster kept its quorum and could still elect a leader, but its servers were too slow to keep up. A slow leader keeps sending heartbeats, so engineers had to build a way to stop slow servers from staying leader. The outage lasted 73 hours.`,
   },
   {
     id: 'ch06-ex-11',
     chapter: 'ch06',
+    section: 'leader-election',
+    bookRef: 'pp. 119–120',
+    title: 'Terms: how a replaced leader finds out',
+    body: `A leader that has been replaced may not know it yet. Raft numbers each leader's time in charge with a **term**, and every new election raises the term by one. Every message carries its sender's term, so a leader that sees a higher term than its own knows a newer leader exists and steps down. Because terms only increase, messages from an older term can be recognized and refused.
+
+Raft's designers also warn that a leader answering reads without first confirming it is still the leader may return stale data. Two rules follow for a team running a Raft-based system:
+
+- Keep the election timeout well above the time a normal message takes, so an ordinary delay doesn't start an election.
+- Send any read that must be current through a leader that has confirmed its role, which Raft does by having the leader hear back from a majority before it answers.`,
+  },
+  {
+    id: 'ch06-ex-12',
+    chapter: 'ch06',
     section: 'replication-lag',
-    bookRef: 'Ch 6, pp. 124–126, 129 (Figures 6.13, 6.14; Harness brief)',
-    title: 'Fixing lag: time windows, log positions and monitoring',
-    body: `Sending every read to the primary gives read-your-writes but defeats the purpose of replicas. Better options:
+    bookRef: 'pp. 122–123',
+    title: 'Read replicas, lag and eventual consistency',
+    body: `Many databases use no quorum at all. One copy, the **primary**, accepts every write. **Read replicas** receive the primary's changes after they happen and answer reads, so reads don't all land on the primary.
 
-**1. A short window.** After a user writes, note the time (e.g. in their session) and send **their** reads to the primary for a few seconds, say **five**. The weak point: it only works if the window is **longer than the worst lag**. If a busy moment leaves a replica **8 seconds** behind, a reload in second six still shows the old data, and a window fine on a quiet day may be too short on the first day of registration.
+Because a replica gets each change a moment after the primary, it can **lag**. The same query run at nearly the same moment on the primary and on a replica can return different answers. PostgreSQL's documentation calls the replica **eventually consistent** with the primary: if changes stop, every copy catches up to the latest value, but nothing promises how soon.
 
-**2. Read by log position (sturdier).** The primary's **log** numbers every change in order, and replicas apply them in that order. If the drop was change **5,120**, only a replica that has applied 5,120 or later may answer that student. In Figure 6.13, replica A (at **5,122**) can answer; replica B (at **5,117**) must wait or the read goes elsewhere.
+Lag is usually short but grows under load. Amazon Aurora says its replicas usually lag by much less than 100 ms, and by more when many writes arrive at once. During GitHub's 2018 outage, replicas that had fallen hours behind showed users out-of-date data.`,
+  },
+  {
+    id: 'ch06-ex-13',
+    chapter: 'ch06',
+    section: 'replication-lag',
+    bookRef: 'pp. 122–123',
+    title: 'Read-your-writes and monotonic reads',
+    body: `Even short lag can show a person something wrong. A student drops a class, reloads the schedule a moment later, and a lagging replica answers with the class still listed.
 
-**3. Monotonic reads:** keep each user on the **same replica**.
+- **Read-your-writes:** a user who changed something always sees that change afterward. This is the guarantee the student lacked.
+- **Monotonic reads:** once a user has seen a value, later reads never show an older one.
 
-**4. Monitor lag.** Measure each replica's lag, alert when it passes a limit, and stop sending reads to a lagging replica until it catches up. Amazon RDS reports this as the \`ReplicaLag\` metric.
+Both protect only one user's own view. An advisor opening the same schedule may still see the dropped class. In 1994, researchers at Xerox PARC described the same confusion in a mail system: users changed their password and were told the new one was invalid, because the login reached a server the change hadn't reached yet.
 
-**5. Let the service hide its copies.** Since **December 2020**, Amazon S3 returns new data to every read after a successful write. Google **Spanner** makes transactions behave as if run one at a time, with every read seeing the latest completed one. The coordination still happens, just inside the service.
+Stale reads do more harm when a program reads them. A permission check that reads a copy which hasn't yet learned a user's access was removed may let that user in.`,
+  },
+  {
+    id: 'ch06-ex-14',
+    chapter: 'ch06',
+    section: 'replication-lag',
+    bookRef: 'pp. 124–125',
+    title: 'Giving users read-your-writes despite lag',
+    body: `Sending every read to the primary gives read-your-writes, but then the primary carries the load the replicas were added to share. Better options:
 
-**Harness, January 22, 2026:** a long-running query left a feature-flag service's replica far behind, so customers' saves succeeded but they saw old values. Lag alerts weren't on (the brief cites **39 minutes** from first status update to resolution). A five-second window wouldn't have helped with lag that large; reading by log position and a lag alert would have.`,
+- **A short window.** When a user changes something, note the time (for example, in their session) and send that user's reads to the primary for the next few seconds, say five. The weak point: it works only if the window is longer than the worst lag. If a busy moment leaves a replica eight seconds behind, a reload in the sixth second still shows the old data, and lag grows on busy days like the first day of registration.
+- **Read by log position.** The primary's log numbers every change in order, and replicas apply it in that order. If the student's drop was change 5,120, read their schedule only from a replica that has applied change 5,120 or later. Otherwise wait, or read elsewhere.
+- **Stick each user to one replica** to get monotonic reads, so they never jump back to an older copy.
+- **Measure and alert on lag**, and stop sending reads to a replica that falls too far behind. Amazon RDS reports this as the \`ReplicaLag\` metric.
+
+**Harness, January 2026:** a long-running query left one replica far behind, so customers saved feature-flag changes and then saw the old values. Lag alerts weren't turned on. A few seconds of primary reads wouldn't have been enough here; reading by log position, plus a lag alert, would have.`,
+  },
+  {
+    id: 'ch06-ex-15',
+    chapter: 'ch06',
+    section: 'replication-lag',
+    bookRef: 'pp. 125–126',
+    title: 'Letting the storage service hide its copies',
+    body: `For data that must never look stale, a team can use a storage service that coordinates its own copies, so the application can be written as if there were only one copy.
+
+- **Amazon S3**, since December 2020, returns the new data to every read that follows a successful write. Amazon says this came without changes to performance or availability.
+- **Google Spanner** makes transactions behave as if they ran one after another, and every read sees the latest completed transaction. Google describes it as indistinguishable, for its users, from a database on a single machine.
+
+The coordination still happens. It just moves inside the service, so the application no longer has to route reads or watch replica lag itself.`,
   },
 ]

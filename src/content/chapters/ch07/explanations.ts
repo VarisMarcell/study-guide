@@ -1,252 +1,229 @@
 import type { Explanation } from '../../types'
 
 // The Contract Is the Architecture: explanations (epic #3). Format: docs/adr/002-content-format.md
+// bookRef is the printed page number in "Chapter 7 - The Contract Is the Architecture"
+// (docs/book/ch07.pdf).
 export const explanations: Explanation[] = [
   {
     id: 'ch07-ex-01',
     chapter: 'ch07',
-    section: 'the-incident',
-    bookRef: 'Ch 7, pp. 137–142 (Figures 7.1–7.4)',
-    title: 'The incident: how a permissions change took down Cloudflare',
-    body: `**Cloudflare** sits between websites and their visitors (335 cities, about 115 million requests per second on average). Software on each server, the **core proxy**, handles every request. One service inside it, **Bot Management**, gives each request a **bot score** from 1 (almost surely a bot) to 99 (almost surely a person). Site owners write rules on that score, such as blocking anything under 30.
+    section: 'contract-tests',
+    bookRef: 'pp. 142–144',
+    title: 'What a contract is, and its unwritten parts',
+    body: `A **contract** is the set of assumptions one program makes about another: which fields a response has, what type each field is, how large a file can grow. Some of it is written down in documentation or code. The rest exists only as expectations built into the program on the other side, and a change on one side can break those without anyone noticing until the other side fails.
 
-The score comes from a machine learning model that judges requests by **features**. The feature list lives in a **configuration file** that is rebuilt **every five minutes** and pushed to every server. The proxy reserves room for at most **200 features**; normal use was about **60**.
+**Cloudflare, November 18, 2025:** a file builder regenerated Bot Management's feature file every five minutes from a database query, and the proxy reserved room for at most 200 features. Two unwritten contracts broke:
 
-The chain of events on **November 18, 2025** (all times UTC):
+- **Builder ↔ database:** the query asked for one table's columns without naming a database, assuming it would only ever see the \`default\` database. A permissions change made the \`r0\` tables visible too, so every column came back twice and the file passed 200 features.
+- **Builder ↔ proxy:** the 200-feature limit was written only in the proxy's own code.
 
-1. **11:05**: Cloudflare began gradually giving database users explicit read permission on the \`r0\` tables, which they had previously reached only through \`default\`.
-2. The file builder's query on \`system.columns\` named the table (\`http_requests_features\`) but **not the database**. On a machine that had the new permission, it got every column twice, once from \`default\` and once from \`r0\`.
-3. The file filled with duplicate features and went **over 200**.
-4. **11:28**: The newer proxy (written in **Rust**) saw the limit check fail and called \`unwrap\` on the error, which **panics**. Request threads died and visitors got **500-range errors**.
-5. The older proxy (NGINX + Lua) didn't crash. It gave every request a score of **0**, so sites that block low scores **blocked their own visitors**.
-
-Because each new file was built on whichever machine ran the query, files came out good or bad depending on whether that machine had the change yet, so the network **kept failing and recovering**. Engineers first suspected a huge attack (made more believable when the separately hosted status page went down by coincidence).
-
-By **13:37** they had found the file; at **14:24** they stopped new files; by **14:30** a known-good file was everywhere; full recovery took until **17:06**. Cloudflare said that in over six years, no earlier outage had cut off most of the traffic flowing through its network.`,
+The newer Rust proxy's limit check worked, but the code called \`unwrap\` on its result, so the error became a panic and visitors got 500-range errors. Cloudflare called it the first outage in more than six years to stop most traffic through its network.`,
   },
   {
     id: 'ch07-ex-02',
     chapter: 'ch07',
-    section: 'the-incident',
-    bookRef: 'Ch 7, pp. 142–145 (Figures 7.5, 7.6)',
-    title: 'What went wrong: two contracts, both partly unwritten',
-    body: `The permissions change set things off, but the crash itself came from an \`unwrap\` call that **converted a limit check that was working correctly into a panic**. Two gaps let the bad file get that far:
+    section: 'contract-tests',
+    bookRef: 'pp. 143, 159',
+    title: "Hyrum's Law: users depend on everything they can observe",
+    body: `Because a contract includes whatever the other side has come to rely on, its unwritten part keeps growing. **Hyrum's Law** says that with enough users, the written promise doesn't matter: every behavior users can observe will be depended on by somebody.
 
-- **database → file builder**: The assumption: rows come only from \`default\`; Where it was written: nowhere
-- **file builder → proxy**: The assumption: at most 200 features; Where it was written: only inside the proxy's code
+- A Java method that has never returned \`null\` soon has callers that stop checking for it, so "never returns null" becomes part of its real contract even if the docs never say so.
+- Some producers fight this on purpose. TLS reserves meaningless values (such as \`0x0A0A\`) that clients send now and then, so servers keep handling unknown values instead of depending on seeing only known ones.
 
-The proxy's check itself worked. It just had no **safe way to react** when the check failed. Also, Cloudflare's report describes no check of the file's size before it was sent to every server.
-
-The lessons and fixes the book draws out:
-
-- **Your own data is still untrusted input.** Cloudflare's first listed fix was to treat files generated inside its own systems with the same suspicion as customer input, validating at load time so a bad file is rejected instead of crashing the reader.
-- **Check that data is meaningful, not just well formed.** Google's configuration guidance says this. A file listing the same feature twice is valid but meaningless, and a duplicate check would have caught it even under 200.
-- **Roll changes out gradually.** On **December 5, 2025**, a different config change pushed everywhere at once kept **28%** of applications behind Cloudflare from being served for about **25 minutes**. Cloudflare now rolls most internal config changes out in stages while watching health.
-- **Pick the fallback per case.** For Bot Management, Cloudflare now falls back to its last known good configuration, and if none is usable it lets traffic pass with reduced checking. That fits a bot score, but letting everyone through would be the wrong fallback for a login check.`,
+**GitHub, January 2023:** a Git upgrade changed how source archives were compressed. The files inside were identical, but the bytes and therefore the checksums changed, and builds that pinned those checksums failed across many open-source projects. GitHub rolled back and then wrote the guarantee down: byte-for-byte stable archives for at least a year, with six months' notice before any change.`,
   },
   {
     id: 'ch07-ex-03',
     chapter: 'ch07',
-    section: 'unwritten-contracts',
-    bookRef: 'Ch 7, pp. 142–143, 159 (Figure 7.5; GitHub brief)',
-    title: "Contracts and Hyrum's Law",
-    body: `A **contract** is the set of assumptions one program makes about another: which fields a response has, each field's type, how big a file can get, and so on. Some of it is written down (docs, code). The rest exists only as **expectations baked into the other side's code**, and those unwritten parts are the dangerous ones, because one side can change and quietly break them, and the damage only shows up when the other side fails.
+    section: 'contract-tests',
+    bookRef: 'pp. 144–145',
+    title: 'Treat your own generated data as untrusted input',
+    body: `Cloudflare's bad file came from its own database, so nothing along the way treated it as suspect. But data a system generates for itself is still **untrusted input** at the point where another program reads it, because the reader can't know what went wrong upstream.
 
-**Hyrum's Law** (named for engineer Hyrum Wright): once a system has enough users, someone will depend on **every behavior they can observe**, no matter what the documentation promises. So the unwritten part of a contract keeps growing.
+- Check that a configuration is **meaningful**, not just well formed. A file that lists the same feature twice parses fine but makes no sense, and a duplicate check would have caught Cloudflare's file even under 200 features.
+- When the check fails, **refuse the input safely** instead of crashing. Cloudflare's first listed fix was to check its own generated files as carefully as customer input, at the point where each file is loaded.
+- Decide the fallback per case. For Bot Management, Cloudflare now uses the last good configuration where it can, and otherwise lets traffic through with less checking. That suits a bot score, but letting everyone through would be the worse failure for a login check.
 
-- **Java example:** a method that has never returned null soon has callers that stop checking for null. Not returning null is now part of its real contract.
-- **Pushing back on purpose:** TLS reserves meaningless values (such as \`0x0A0A\`) that clients send now and then, so servers keep handling unknown values and never come to rely on seeing only known ones.
-- **GitHub, January 2023:** an upgrade to Git 2.38 changed how source archives were compressed. The files inside were identical, but the archive bytes (and so the **checksum**) changed, and builds that pinned checksums failed across many open-source projects. GitHub rolled back and then promised byte-for-byte stability for at least **one year** with **six months' notice** of any change, turning an unwritten part of the contract into a written one.`,
+A load-time check only protects the program doing the loading. After a second outage on December 5, 2025, from another change sent everywhere at once, Cloudflare now rolls most internal configuration out gradually while watching the network's health.`,
   },
   {
     id: 'ch07-ex-04',
     chapter: 'ch07',
-    section: 'unwritten-contracts',
-    bookRef: 'Ch 7, pp. 145, 156, 158 (Figures 7.7, 7.16; Atlassian brief)',
-    title: 'Sentinel values: "no answer" must not look like an answer',
-    body: `What a program returns when it **has no real answer** is part of its contract too. A special value meaning "no answer" is a **sentinel value**.
+    section: 'contract-tests',
+    bookRef: 'pp. 145, 158',
+    title: 'Sentinel values must not look like real answers',
+    body: `When a program has no real answer, the value it returns instead is part of the contract too. A value that stands for "no answer" is a **sentinel value**, and it should never look like a real answer to the code that reads it.
 
-At Cloudflare, Bot Management's docs define a score of **0** as "not evaluated." But 0 sits just below the real range (1–99), so a rule that blocks scores under 30 read it as the **most bot-like score possible**, and sites turned away real visitors. The rule: a sentinel should **never look like a real answer** to the code that reads it.
+Cloudflare's older proxy didn't crash on the bad file. It gave every request a bot score of **0**, which the documentation defines as "not evaluated." But real scores run from 1 (surely a bot) to 99 (surely a person), so 0 sits just below the lowest real score. A site rule that blocks scores below 30 read it as proof of a bot, and sites turned away their own visitors.
 
-The book contrasts two ways to handle the same error (Figure 7.16):
-
-- \`Err(e) => { alert(e); keep_last_good() }\`: refuse the bad file **loudly** and keep serving with the last good one.
-- \`Err(_) => score = 0\`: **quietly** substitute a value that later code misreads.
-
-**A close cousin: Atlassian, April 2022.** An internal deletion API accepted **site IDs and app IDs in the same field**. A miscommunication put whole-site IDs on a list meant to remove one app, and the API neither checked nor warned. It deleted **883 sites for 775 customers**; some couldn't work for up to **14 days**. Separate fields, or IDs that carry their kind in their own text, would have let the API refuse a site ID where it expected an app.`,
+**Atlassian, April 2022** shows a close cousin: one API field accepted both site identifiers and app identifiers. A list of whole-site IDs was passed where app IDs were meant, and the API deleted 883 sites belonging to 775 customers. Separate fields, or identifiers that carry their kind in their own text, would have let the API refuse the wrong kind.`,
   },
   {
     id: 'ch07-ex-05',
     chapter: 'ch07',
-    section: 'unwritten-contracts',
-    bookRef: 'Ch 7, pp. 147–148 (Figure 7.9)',
-    title: 'Every service boundary is a contract to keep',
-    body: `Inside **one program**, the compiler verifies that the types in a call line up (in a language such as Java). Even where it doesn't, both parts are released together.
+    section: 'contract-tests',
+    bookRef: 'pp. 150–151',
+    title: 'Contract testing and three chances to stop a bad file',
+    body: `**Contract testing** checks each side of an interface against a shared record of what the other side expects.
 
-Split that program into **separate services** and the call turns into a request sent over the network, which **no compiler verifies**, and each side is released on its own timetable.
+Cloudflare's breaking change came from database permissions, not code, so no test of the builder's code would have run. A check has to run on **every file the builder produces**, in production, against the limits the proxy publishes, before the file goes anywhere. Contract tests still help at the proxy's end: feed it a file with 201 features, or one that lists a feature twice, and pass only if the proxy refuses it and keeps serving with the last good file.
 
-The book's example: splitting a course registration app into an **enrollment** service and a **billing** service turns one function call into an interface that needs:
+That gives a bad file three chances to be stopped:
 
-- a schema
-- a version
-- a compatibility check
-- a plan for when billing is down
-
-Maintaining the contract at every boundary is a cost people often miss. So **before splitting, tally up the new contracts**, and only split where a team is prepared to maintain each of them.`,
+1. The **builder's check**, before the file is sent.
+2. The **gradual rollout**, after it reaches only a few servers.
+3. The **proxy at load time**, which refuses it and keeps the last good one.`,
   },
   {
     id: 'ch07-ex-06',
     chapter: 'ch07',
-    section: 'schema-evolution',
-    bookRef: 'Ch 7, pp. 146–147 (Figure 7.8)',
-    title: 'Backward vs. forward compatibility',
-    body: `Two terms that often describe **one change from its two sides**:
+    section: 'contract-tests',
+    bookRef: 'pp. 147–148',
+    title: 'Every service boundary is a contract to keep',
+    body: `Inside one program, a compiler (in a language like Java) checks that each call's types match, and both sides ship together in the same release. Split the program into services and that call becomes a network request no compiler checks, between two sides that ship on their own schedules.
 
-- **Backward compatible:** things built for the old version keep working with the **new** one.
-- **Forward compatible:** the **old** version can handle whatever the new one puts out.
+Splitting a course registration app into an enrollment service and a billing service, for example, turns one function call into an interface that needs:
 
-**Stripe's example.** Stripe publishes a list of changes it treats as backward compatible, including **adding fields to a response** and **adding new event types**. In a September 2026 release it added a \`payment_record\` field to Payment Intents:
+- a schema
+- a version
+- a compatibility check
+- a plan for when the other side is down
 
-- The new API is backward compatible: existing clients keep working.
-- The new responses are forward compatible with old clients, because those clients **skip a field they don't know** and still read \`id\`, \`object\` and \`status\`.
-
-Forward compatibility has to be **designed into the old side ahead of time**, because old code has no way to know what a later release will send. A webhook handler that knows only \`payment_intent.succeeded\` and \`payment_intent.payment_failed\` is forward compatible if it simply skips any other event type, which is what Stripe tells customers to do.
-
-The two sides of an interface never get upgraded at the same instant, so for a while **each side must cope with either version of the other**.`,
+Before splitting a program into services, count the contracts the split creates, and split only where the team is ready to keep each one.`,
   },
   {
     id: 'ch07-ex-07',
     chapter: 'ch07',
-    section: 'schema-evolution',
-    bookRef: 'Ch 7, pp. 148–149 (Figure 7.10)',
-    title: 'Schemas and which changes are safe',
-    body: `A **schema** is a written description of a format, giving every field along with its type and whether it must be present. Teams write schemas down and follow rules for changing them because producers and readers change at different times.
+    section: 'contract-tests',
+    bookRef: 'pp. 154–156',
+    title: "Don't trust an agent's memory of an interface",
+    body: `Research gives little reason to trust a model's memory of an API:
 
-**Protocol Buffers** tags each field with a **number** that stands for it in the encoded message. If you remove a field, mark its number \`reserved\` so it's never reused. If field 3 once held an email and is later reused for a phone number, an old reader will treat every phone number as an email.
+- In a 2025 study, open-source models calling four well-known web APIs from memory invented endpoint addresses up to 39% of the time and parameter names up to 31%.
+- Another study found models used deprecated library functions in 25–38% of otherwise reasonable completions, and 70–90% when the surrounding code was itself out of date.
+- In a 2026 study, even with structured documentation of the updated interface in the prompt, only about two thirds of the generated code ran without errors.
 
-What happens to **existing readers** after each kind of change (Figure 7.10):
+These studies tested models that are now out of date, but they agree that a model can be wrong about an interface without noticing. So an agent writing a client should work from the producer's **specification**, for example through a Claude Code skill that carries the spec or an MCP server that reads the service's own definitions. A **hook** can run the compatibility check whenever the agent edits a schema, but it sees only the agent's edits, so the same check must run in the build too.
 
-- **add an optional field**: Readers: survive; Why: they ignore unknown fields
-- **rename a field**: Readers: it depends; Why: Protobuf matches by number, JSON by name
-- **remove a field (reserve its number)**: Readers: it depends; Why: readers still using it get an empty default
-- **add a value to a fixed list (e.g. a new order status)**: Readers: it depends; Why: the format copes, code expecting each value may not
-- **change a field's type**: Readers: **break**; Why: old reader decodes the new value wrongly
-- **reuse a removed field's number**: Readers: **break**; Why: the email/phone mix-up above`,
+When an agent fixes a crash on bad input, check whether the fix **refuses the input loudly** or quietly substitutes a value later code will misread, like the proxy's score of 0.`,
   },
   {
     id: 'ch07-ex-08',
     chapter: 'ch07',
-    section: 'contract-tests',
-    bookRef: 'Ch 7, pp. 149–150',
-    title: 'Automated compatibility checks (oasdiff)',
-    body: `A rule means little without something enforcing it, so a **compatibility check should run by itself** on every change to an interface's written contract.
+    section: 'schema-evolution',
+    bookRef: 'pp. 146–147',
+    title: 'Backward and forward compatibility',
+    body: `- A change is **backward compatible** when the new version keeps working for everything built against the old version.
+- A change is **forward compatible** when the old version can cope with what the new version produces.
 
-For a web API that contract is often an **OpenAPI description**, a file that records the API's addresses (such as \`/orders/{id}\`) plus the fields carried by each request and response and which of those are mandatory. The open-source tool **oasdiff** compares two versions and reports changes that can **break existing clients**. With \`--fail-on ERR\` it exits with an error, which can stop an automated build.
+The two words often describe one change from its two sides. When Stripe adds a field to a response (for example, \`payment_record\` on Payment Intents in a September 2026 release), the new API is backward compatible because existing clients keep working, and the new responses are forward compatible with those clients because each client skips a field it doesn't know.
 
-The book's order API example:
+Forward compatibility has to be built into the old side in advance, since old code can't know what a later version will send. Stripe also lists adding new **event types** as a compatible change and tells customers to handle unfamiliar ones gracefully. A webhook handler that recognizes only \`payment_intent.succeeded\` and \`payment_intent.payment_failed\` stays forward compatible if it skips every other type.
 
-- v1 answers \`GET /orders/1042\` with \`{"order_id": 1042, "total": 59.99}\`.
-- v2 **adds \`coupon_code\` to the response**: safe. A v1 client still finds \`order_id\` and \`total\` and skips the rest.
-- v2 **requires \`coupon_code\` in every \`POST /orders\`**: breaking. A v1 client sending \`{"total": 24.50}\` is now sending an invalid order.
-
-oasdiff checks **backward** compatibility (new server, old clients). The reverse direction matters when the **client is released first**, for example a phone app update that users install before the server is upgraded. Forward compatibility asks whether the old v1 server copes with v2 clients. If the new app sends \`coupon_code\` to \`POST /orders\`, the order goes through only if the old server **ignores fields it doesn't know**. A server that rejects unknown fields would turn the order away.`,
+Because the two sides of an interface are never updated at exactly the same moment, each must work with both versions of the other for a while.`,
   },
   {
     id: 'ch07-ex-09',
     chapter: 'ch07',
-    section: 'contract-tests',
-    bookRef: 'Ch 7, pp. 150–151 (Figure 7.11)',
-    title: 'Contract testing and three chances to stop a bad file',
-    body: `Cloudflare's breaking change came from **database permissions, not code**, so no test of the file builder's code would ever have run. Code tests alone can't catch that. Instead, a check has to run **on every file the builder produces, in production**, measuring it against limits the proxy ought to publish, before the file is distributed.
+    section: 'schema-evolution',
+    bookRef: 'pp. 148–149',
+    title: 'Schemas and which changes are safe',
+    body: `A **schema** is a written description of a data format: each field, its type and whether it is required. **Protocol Buffers** gives every field a number that identifies it in the encoded message.
 
-**Contract testing** verifies each side of an interface against a **common record of the other side's expectations**. It still helps at the proxy end: a test can hand the proxy a file with **201 features**, or one listing a feature twice, and succeeds only if the proxy **rejects the file and carries on with the last good one**.
+What happens to existing readers after a schema change:
 
-Together that gives a bad file **three chances to be stopped**:
-
-1. **The builder's check**, before the file leaves the builder.
-2. **The gradual rollout**, once the file has reached just a few servers.
-3. **The proxy at load time**, which rejects it and keeps the last good file.
-
-The builder's check is the main defense; the other two catch whatever gets past it.`,
+- **Add an optional field:** safe. Old readers ignore a field they don't know.
+- **Rename a field:** depends. Protocol Buffers matches fields by number, JSON by name.
+- **Remove a field and reserve its number:** depends. Readers that still use it get an empty default.
+- **Add a value to a fixed list** (like a new order status): depends. The format survives, but code expecting only the known values may not.
+- **Change a field's type:** breaks. The old reader decodes the new value wrongly.
+- **Reuse a removed field's number:** breaks. If field 3 once held an email address and is later given to a phone number, old programs read each phone number as an email address. That's why a deleted field's number must be marked \`reserved\`.`,
   },
   {
     id: 'ch07-ex-10',
     chapter: 'ch07',
-    section: 'contract-tests',
-    bookRef: 'Ch 7, pp. 154–155 (Figure 7.15)',
-    title: "AI angle: don't trust an agent's memory of an API",
-    body: `Studies of language models writing calls to real interfaces (Figure 7.15):
+    section: 'schema-evolution',
+    bookRef: 'pp. 149–150',
+    title: 'Automated compatibility checks with oasdiff',
+    body: `A rule is only as good as the check that enforces it, so a compatibility check should run automatically every time someone changes an interface's written contract. For a web API, that contract is often an **OpenAPI** description listing each address (like \`/orders/{id}\`) and the fields each request and response carries.
 
-- One **2025** study: open-source when open-source models had to call four familiar web APIs without the spec, they made up endpoint addresses in as many as **39%** of cases and parameter names in as many as **31%**.
-- Another study: among otherwise plausible completions, **25–38%** used **deprecated** Python library functions, and that jumped to **70–90%** if the code nearby was outdated.
-- A **2026** study: even with structured docs for the updated interface in the prompt, only about **two thirds** of the generated code ran without errors.
+The open-source tool **oasdiff** compares two versions of an OpenAPI description and reports changes that can break existing clients. It asks a backward-compatibility question: does a client written for version 1 still work against a version 2 server?
 
-The models tested are now out of date and none of the studies looked at an agent shipping a client to production, but together they suggest a model can misremember an interface without realizing it.
+- Adding \`coupon_code\` to the \`GET /orders/1042\` **response** is fine. A version 1 client still finds \`order_id\` and \`total\` and skips the new field.
+- Making \`coupon_code\` **required** in every \`POST /orders\` **request** is breaking. A version 1 client sending \`{"total": 24.50}\` is now sending an invalid order.
 
-What to do with an agent like Claude Code:
+With \`--fail-on ERR\`, oasdiff exits with an error on a breaking change, which can stop an automated build before it ships.
 
-- Work from the **producer's specification**, not memory. Keep the spec in a **project skill** (loaded only when relevant) or read the service's definitions through an **MCP server**.
-- Use a **hook** to run the team's compatibility check whenever the agent edits a schema and block breaking edits. A hook sees only the agent's own edits, so the same check must **also run in the build**.
-- When reviewing an agent's fix for a crash on bad input, check whether it **refuses the input loudly** or **substitutes a value** that later code will misread, like the proxy's score of 0.`,
+The other direction matters when the client ships first, like a phone app update that reaches users before the server is upgraded. A version 1 server accepts a new client's extra \`coupon_code\` only if it ignores unknown fields. A server that rejects them refuses the order.`,
   },
   {
     id: 'ch07-ex-11',
     chapter: 'ch07',
     section: 'versioning-sunsets',
-    bookRef: 'Ch 7, pp. 151–152, 157 (Figure 7.12; Firefox brief)',
-    title: 'API versions, Deprecation and Sunset headers',
-    body: `Clients of a public interface can't all be upgraded together, so its owner assigns it **versions**.
+    bookRef: 'p. 151',
+    title: 'Versioning a public API',
+    body: `A public interface can't be upgraded in step with every client, so its owner gives it **versions**.
 
-**Stripe's approach:**
+**Stripe** runs every request against a specific API version, which decides what parameters the request can send and what shape the returned objects have:
 
-- Every request runs against a **specific API version**, which fixes what parameters it can send and the shape of what comes back.
-- An account's default version comes from its **first request**, and code written against it keeps seeing the same shapes until the owner opts to upgrade.
-- Since **September 2024**: a new version **every month** with no breaking changes, plus **two major versions a year** that may break things.
-- Stripe recommends naming the version in code with a header such as \`Stripe-Version: 2026-09-30.endive\` (a date plus a code name), which keeps the program from relying on an account setting that someone might change.
+- An account's default version is set by its **first request**, so a program keeps receiving the same shapes until the account's owner chooses to upgrade.
+- Since September 2024, Stripe has released a new version **every month with no breaking changes**, plus **two major versions a year** that may contain them.
+- Stripe recommends that each program **name the version it was written against** in a header, such as \`Stripe-Version: 2026-09-30.endive\` (a date plus a code name), so it doesn't depend on an account setting someone could change.
 
-**Retiring an interface.** Two HTTP headers, each from its own standard, warn clients still using it:
-
-- **\`Deprecation\`**: Meaning: still works, but build nothing new on it; Standard's example: \`@1688169599\` (seconds since 1970 = June 30, 2023, 23:59:59 GMT)
-- **\`Sunset\`**: Meaning: expect it to stop answering after this time; Standard's example: \`Sat, 31 Dec 2018 23:59:59 GMT\`
-
-(The two examples come from different standards, so the dates are unrelated.) A client that ignores both may find the resource gone one day, so a client should **look for both headers in each response** and **log a warning** for its team whenever one shows up.
-
-**Firefox, January 2022** shows the cost of leaving the choice to someone else. Mozilla's load balancer was on Google Cloud's "Automatic (default)" setting, so when Google turned on HTTP/3 by default, Firefox's HTTP/3 code (which matched \`Content-Length\` case-sensitively, against the HTTP standard) looped forever and the browser was unusable for about **2 hours**. Like a program that never names its API version, the default left a key choice to the provider.`,
+The Firefox outage in this chapter's briefs is a warning about the opposite: Mozilla left its load balancers on an "Automatic (default)" setting, so Google's change to that default switched them to HTTP/3 without Mozilla choosing it.`,
   },
   {
     id: 'ch07-ex-12',
     chapter: 'ch07',
-    section: 'tolerant-readers',
-    bookRef: 'Ch 7, p. 152',
-    title: 'Tolerant readers, and where tolerance stops',
-    body: `Producers keep adding to their contracts, so readers should be ready for the additions a producer is **allowed** to make.
+    section: 'versioning-sunsets',
+    bookRef: 'pp. 151–152',
+    title: 'Deprecation and Sunset headers',
+    body: `A version keeps an old client working until its owner upgrades, but an interface can still be retired. Two HTTP headers, each from its own standard, warn the clients still using it:
 
-- A **tolerant reader** (Martin Fowler's term) reads just the data it needs and **disregards everything else**, so the producer can add fields without breaking it. Stripe gives its clients the same advice for unfamiliar fields and event types.
-- This goes back to the **robustness principle** from early internet standards: be liberal in what you accept and conservative in what you send. A **1989** standard added that software must not break when a protocol with four error codes starts sending a fifth.
+- **\`Deprecation\`** says a resource (such as one API address) has been or will be deprecated. It still works, but clients shouldn't build anything new on it. Its value is an \`@\` sign and the number of seconds since 1970. The standard's example is \`Deprecation: @1688169599\`, which is June 30, 2023, 23:59:59 GMT.
+- **\`Sunset\`** gives the time after which the resource is expected to stop answering, as an ordinary date. The standard's example is \`Sunset: Sat, 31 Dec 2018 23:59:59 GMT\`.
 
-**But tolerance stops at the contract.** In **2023** the Internet Architecture Board argued that quietly going along with input that the specification prohibits is nearly always a mistake, since it **conceals the problem**.
+(Those two example dates come from different standards and are unrelated.)
 
-Applied to Cloudflare:
-
-- Skipping a field you don't recognize: fine, that's tolerance.
-- A feature file with **more than 200 features** breaks a published limit. The reader should **refuse it, report that it did, and keep working with the last good file**.
-- Cloudflare's older proxy did the opposite: it accepted the bad file without any error and quietly scored every request 0.`,
+A client that ignores both headers may find the resource gone one day. So a client should check every response for both and log a warning for its team when either appears.`,
   },
   {
     id: 'ch07-ex-13',
     chapter: 'ch07',
+    section: 'tolerant-readers',
+    bookRef: 'p. 152',
+    title: 'Tolerant readers, and where tolerance stops',
+    body: `Producers keep adding to their contracts, so a reader should be ready for the additions a producer is allowed to make. Martin Fowler calls this a **tolerant reader**: it takes only the data it needs and ignores the rest. Stripe gives its clients the same advice, to ignore unfamiliar fields and event types.
+
+The idea goes back to the **robustness principle** from early internet standards: be liberal in what you accept from others. A 1989 standard added that software must not break when a protocol that defines four error codes starts sending a fifth.
+
+**Tolerance stops at the contract.** In 2023 the Internet Architecture Board argued that silently accepting input a specification forbids is almost always wrong, because it hides the problem. By that standard, a feature file with more than 200 features is input to refuse. A tolerant reader can skip a field it doesn't recognize, but it should turn away a file that breaks a published limit, report that it did, and keep working with the last good file. Cloudflare's older proxy did the opposite: it accepted the bad file without an error and scored every request 0.`,
+  },
+  {
+    id: 'ch07-ex-14',
+    chapter: 'ch07',
+    section: 'tolerant-readers',
+    bookRef: 'p. 153',
+    title: 'Anti-corruption layers',
+    body: `When a new program has to work with an old one whose contract it can't change, a translation layer keeps the old contract from spreading through the new program. Eric Evans named this an **anti-corruption layer** in his book on domain-driven design. It sits between the two systems and translates each request from one system's way of representing data to the other's, so the old system's design doesn't limit the new one.
+
+Example: an old student records system stores a semester as \`202610\` and a status as the single letter \`E\`. The anti-corruption layer turns those into the registration app's own terms, **Fall 2026** and **enrolled**.
+
+- Only one small part of the app knows the old format.
+- When the old system changes, only the layer has to change with it.`,
+  },
+  {
+    id: 'ch07-ex-15',
+    chapter: 'ch07',
     section: 'strangler-fig',
-    bookRef: 'Ch 7, pp. 153–154 (Figures 7.13, 7.14)',
-    title: 'Anti-corruption layers and the strangler fig',
-    body: `**Anti-corruption layer** (named by Eric Evans in his domain-driven design book): a translating layer that sits between two systems and converts each request into the data format the other side uses, so the **old system's design doesn't constrain the new one**.
+    bookRef: 'pp. 153–154',
+    title: 'The strangler fig: replacing a system without stopping it',
+    body: `Martin Fowler named the **strangler fig** approach after a vine that grows around a tree until it takes the tree's place. A new system grows around the edges of the old one and takes over **one feature at a time**.
 
-The book's example: an old student records system stores a semester as \`202610\` and a status as \`E\`. The layer turns these into **Fall 2026** and **enrolled**, so only one small part of the registration app knows the old codes. When the old system changes, only the layer changes.
+- A **facade** receives every request and sends each one to whichever system now owns that feature, old or new.
+- Customers keep using the same interface and don't know a migration is under way.
+- An anti-corruption layer often helps the old and new systems run side by side.
 
-**Strangler fig** (Martin Fowler's name, after a vine that grows around a tree until it replaces it): replace an old system **gradually, one feature at a time**, without stopping it.
-
-- A **facade** receives every request and routes it to whichever system now owns that feature, old or new.
-- Customers go on using the **same interface** and never learn that a migration is in progress.
-
-This depends on the **contract customers see staying fixed**. Fowler's original **2004** article warns that even **old bugs** often have to be carried into the rewrite, which is exactly what Hyrum's Law predicts: someone depends on them.`,
+The approach works only because **the contract customers see holds still** for the whole migration. Fowler's original 2004 article warns that even old bugs often need to be added to the rewritten system, which is exactly what Hyrum's Law predicts: someone has come to depend on them.`,
   },
 ]
