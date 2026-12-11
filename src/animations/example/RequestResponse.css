@@ -1,0 +1,50 @@
+/* Example animation (story #18). Play/pause comes from AnimationFrame.css. */
+
+.request-response__box {
+  fill: none;
+  stroke: var(--color-border, currentColor);
+  stroke-width: 2;
+}
+
+.request-response__path {
+  stroke: var(--color-text-muted, currentColor);
+  stroke-width: 2;
+}
+
+.request-response__arrowhead {
+  fill: var(--color-text-muted, currentColor);
+}
+
+.request-response__label {
+  fill: currentColor;
+  font-size: 18px;
+  text-anchor: middle;
+}
+
+.request-response__label--small {
+  font-size: 15px;
+}
+
+.request-response__dot {
+  fill: var(--color-accent, currentColor);
+  animation: request-response-travel 4s ease-in-out infinite;
+}
+
+/* Along the top arrow to the server, down, then back along the bottom arrow. */
+@keyframes request-response-travel {
+  0% {
+    transform: translate(0, 0);
+  }
+  45% {
+    transform: translate(150px, 0);
+  }
+  50% {
+    transform: translate(150px, 40px);
+  }
+  95% {
+    transform: translate(0, 40px);
+  }
+  100% {
+    transform: translate(0, 0);
+  }
+}
