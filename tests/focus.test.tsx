@@ -97,30 +97,52 @@ describe('tab order follows visual order', () => {
     return useRoutes(routes)
   }
 
-  function focusables(path: string): string[] {
-    const html = renderToString(
+  function render(path: string): string {
+    return renderToString(
       <MemoryRouter initialEntries={[path]}>
         <App />
       </MemoryRouter>,
     )
+  }
+
+  /** Tab stops in document order, with where each one starts in the HTML. */
+  function tabStops(html: string): { tag: string; at: number }[] {
     return [
       ...html.matchAll(/<(a|button|input|select|textarea)\b[^>]*>|<[^>]+tabindex="\d+"[^>]*>/g),
     ]
-      .map((m) => m[0])
-      .filter((tag) => !/tabindex="-1"/.test(tag))
+      .map((m) => ({ tag: m[0], at: m.index }))
+      .filter(({ tag }) => !/tabindex="-1"/.test(tag))
+  }
+
+  function focusables(path: string): string[] {
+    return tabStops(render(path)).map((s) => s.tag)
   }
 
   const paths = ['/', '/chapter/ch05', '/practice', '/flashcards', '/search', '/no-such-page']
 
-  it.each(paths)('%s tabs through skip link, site title, then the nav in order', (path) => {
-    const hrefs = focusables(path)
-      .slice(0, 6)
-      .map((tag) => /class="([^"]+)"/.exec(tag)?.[1] ?? /href="([^"]*)"/.exec(tag)?.[1])
-    expect(hrefs.slice(0, 2)).toEqual(['skip-link', 'layout-title'])
-    const nav = focusables(path)
-      .slice(2, 6)
-      .map((tag) => /href="([^"]*)"/.exec(tag)?.[1])
-    expect(nav).toEqual(['/', '/practice', '/flashcards', '/search'])
+  // Checks regions, not individual links, so the nav can change freely.
+  it.each(paths)('%s tabs through skip link, site title, header, main, then footer', (path) => {
+    const html = render(path)
+    const stops = tabStops(html)
+    const region = (at: number) =>
+      at < html.indexOf('<header')
+        ? 0
+        : at < html.indexOf('<main')
+          ? 1
+          : at < html.indexOf('<footer')
+            ? 2
+            : 3
+
+    expect(stops[0].tag).toContain('class="skip-link"')
+    expect(stops[1].tag).toContain('class="layout-title"')
+
+    const navStart = html.indexOf('<nav')
+    const navEnd = html.indexOf('</nav>')
+    expect(stops.some((s) => s.at > navStart && s.at < navEnd)).toBe(true)
+
+    const regions = stops.map((s) => region(s.at))
+    expect(regions).toEqual([...regions].sort((a, b) => a - b))
+    expect(regions.filter((r) => r === 0)).toHaveLength(1)
   })
 
   it.each(paths)('%s has no positive tabindex', (path) => {

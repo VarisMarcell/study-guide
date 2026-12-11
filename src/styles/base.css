@@ -1,0 +1,73 @@
+/*
+ * Base styles for every page (story #130, epic #2).
+ *
+ * - Colors come only from tokens.css. Don't hard-code colors here or in
+ *   components; tests/base-styles.test.ts checks this file for that.
+ * - Focus rings live in focus.css (#24). Don't set `outline` here.
+ * - Pages render plain elements (h1, p, ul, a); these rules give them a
+ *   consistent look so pages don't each restyle the basics.
+ */
+
+@import './tokens.css';
+
+/* The font family is set in index.css. */
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  line-height: 1.6;
+  background: var(--color-bg);
+  color: var(--color-text);
+}
+
+/* Headings: a clear scale, tighter line height, room above. */
+h1,
+h2,
+h3 {
+  line-height: 1.25;
+  margin: 1.5em 0 0.5em;
+}
+
+h1 {
+  font-size: clamp(1.75rem, 1.4rem + 1.5vw, 2.25rem);
+  margin-top: 0.5em;
+}
+
+h2 {
+  font-size: 1.5rem;
+}
+
+h3 {
+  font-size: 1.25rem;
+}
+
+p,
+ul,
+ol {
+  margin: 0 0 1rem;
+}
+
+a {
+  color: var(--color-accent);
+  text-underline-offset: 0.15em;
+}
+
+a:hover {
+  color: var(--color-accent-hover);
+  text-decoration-thickness: 2px;
+}
+
+/* Keep page text at a comfortable reading width. */
+.layout-main > * {
+  max-width: 45rem;
+}
+
+/* Lists of links (like Home's): each link is a 44px-tall tap target. */
+.layout-main li > a:only-child {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+}

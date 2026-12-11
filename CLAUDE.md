@@ -34,7 +34,7 @@ src/
   main.tsx, App.tsx        app entry
   router.tsx, routes.tsx   the one route config; add new routes here
   pages/                   one component per route
-  components/              shared UI
+  components/              shared UI; use Button.tsx for every button
   animations/chNN/         animation components, lazily loaded
   content/                 all study content (see below)
 tests/                     Vitest tests
@@ -73,12 +73,28 @@ Stored as described in `docs/adr/002-content-format.md`:
 - Only touch the files your story owns. Don't reformat or refactor other people's files.
 - Never commit secrets, `.env` files, `node_modules/` or `dist/`.
 
-**Accessibility (WCAG 2.2 AA)**
+**Accessibility (WCAG 2.2 AA, epic #8)**
 
-- Everything works with only a keyboard, with visible focus, and with a screen reader.
-- Images and animations have text alternatives. Text meets AA contrast.
-- Animations have play/pause and respect `prefers-reduced-motion`.
-- Phones: no sideways scrolling, and tap targets at least 24×24 px (aim for 44).
+- **Semantic HTML first.** Use `<button>`, `<Link>`, `<label>`, `<fieldset>`/`<legend>`
+  and headings. Add ARIA only when no element does the job. No `onClick` on a `<div>`.
+- **Keyboard.** Everything works with Tab, Shift+Tab, Enter and Space (Esc closes
+  things). DOM order matches visual order. No positive `tabindex`, and never remove the
+  focus outline without a visible replacement.
+- **Screen readers.** Every control has an accessible name. Pages render one `<h1>`, and
+  headings don't skip levels. Results of actions (answer feedback, card flips, search
+  counts) are announced through a polite live region.
+- **Text alternatives.** Informative images get alt text, decorative ones `alt=""`. Every
+  animation has a written description of what it shows.
+- **Color.** Use only the tokens in `src/styles/tokens.css`, never hex values in
+  components. When you put one token on another, add the pair to `PAIRINGS` in
+  `src/styles/contrast.ts` so the contrast test checks it. Never show meaning by color
+  alone: right and wrong answers also get an icon or a word.
+- **Motion.** Animations have play/pause. With `prefers-reduced-motion: reduce` they show
+  a static end state or step on click. Nothing flashes more than 3 times a second.
+- **Phones.** No sideways scrolling at 320px wide; long code and tables scroll in their
+  own box. Don't disable zoom. Tap targets are at least 24×24 px, main actions 44×44.
+- **Before a PR**, tab through your page with only the keyboard, and test keyboard use in
+  interactive components.
 
 **Dependencies (Chapter 11)**
 
