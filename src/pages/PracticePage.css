@@ -38,3 +38,49 @@
   gap: 0.75rem;
   margin-top: 1rem;
 }
+
+/* Score summary (#179). Right and missed get a word and an icon, not only a color. */
+.practice__summary h2 {
+  margin-top: 0;
+}
+
+.practice__results {
+  margin: 1rem 0;
+  padding-left: 1.5rem;
+  overflow-wrap: anywhere;
+}
+
+.practice__result {
+  margin-bottom: 0.75rem;
+}
+
+.practice__result-status {
+  font-weight: 600;
+}
+
+.practice__result.is-right .practice__result-status {
+  color: var(--color-correct);
+}
+
+.practice__result.is-missed .practice__result-status {
+  color: var(--color-incorrect);
+}
+
+.practice__result.is-unanswered .practice__result-status {
+  color: var(--color-text-muted);
+}
+
+.practice__result .btn {
+  /* On its own line, so it doesn't wrap into the middle of the question. */
+  display: block;
+  margin-top: 0.375rem;
+}
+
+.practice__sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}

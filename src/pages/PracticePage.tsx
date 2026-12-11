@@ -62,29 +62,51 @@ export default function PracticePage() {
   )
 }
 
-/** Shows one problem at a time with Previous and Next, for one chapter or all. */
+type Focus = 'question' | 'summary' | null
+
+/**
+ * Shows one problem at a time with Previous and Next, for one chapter or all.
+ * On the last problem, Finish shows a score summary (story #179) from which
+ * you can go back to any problem, retry only the missed ones, or start over.
+ */
 function ProblemStepper({ chapter }: { chapter: Chapter | undefined }) {
-  const problems = getProblems(chapter?.id)
+  const allProblems = getProblems(chapter?.id)
   const { recordProblem } = useStudyProgress()
+  // The problems in this round: the whole set, or only the ones missed last time.
+  const [round, setRound] = useState(allProblems)
+  const [retrying, setRetrying] = useState(false)
   const [index, setIndex] = useState(0)
+  const [finished, setFinished] = useState(false)
+  // The first answer to each problem in this round decides the score, so
+  // "Try again" until it's right still counts as missed.
+  const [results, setResults] = useState<Record<string, boolean>>({})
   const cardRef = useRef<HTMLDivElement>(null)
-  // Only move focus after Previous/Next, never on first render.
-  const moved = useRef(false)
+  const summaryRef = useRef<HTMLHeadingElement>(null)
+  const summaryId = useId()
+  // Where focus goes after the next render; never on first render.
+  const focusNext = useRef<Focus>(null)
 
   // Previous/Next swap the card under the button, and the button may become
   // disabled, which would drop focus to <body>. Move focus to the new
   // problem's question so a screen reader reads it and Tab goes to its choices.
+  // Finish replaces the stepper with the summary, so focus its heading, which
+  // holds the score.
   useEffect(() => {
-    if (!moved.current) return
-    moved.current = false
+    const target = focusNext.current
+    if (!target) return
+    focusNext.current = null
+    if (target === 'summary') {
+      summaryRef.current?.focus()
+      return
+    }
     const question = cardRef.current?.querySelector<HTMLElement>('legend')
     if (question) {
       question.tabIndex = -1
       question.focus()
     }
-  }, [index])
+  })
 
-  if (problems.length === 0) {
+  if (allProblems.length === 0) {
     return (
       <p className="practice__empty">
         {chapter
@@ -95,18 +117,93 @@ function ProblemStepper({ chapter }: { chapter: Chapter | undefined }) {
     )
   }
 
-  const problem = problems[index]
-  const labels = labelsFor(problem)
-
   function go(step: number) {
-    moved.current = true
-    setIndex((i) => Math.min(Math.max(i + step, 0), problems.length - 1))
+    focusNext.current = 'question'
+    setIndex((i) => Math.min(Math.max(i + step, 0), round.length - 1))
   }
+
+  function answer(id: string, correct: boolean) {
+    recordProblem(id, correct)
+    setResults((r) => (id in r ? r : { ...r, [id]: correct }))
+  }
+
+  function finish() {
+    focusNext.current = 'summary'
+    setFinished(true)
+  }
+
+  function goTo(i: number) {
+    focusNext.current = 'question'
+    setIndex(i)
+    setFinished(false)
+  }
+
+  function restart(problems: PracticeProblem[], onlyMissed: boolean) {
+    focusNext.current = 'question'
+    setRound(problems)
+    setRetrying(onlyMissed)
+    setResults({})
+    setIndex(0)
+    setFinished(false)
+  }
+
+  if (finished) {
+    const missed = round.filter((p) => results[p.id] !== true)
+    const right = round.length - missed.length
+    return (
+      <section className="practice__summary" aria-labelledby={summaryId}>
+        <h2 id={summaryId} ref={summaryRef} tabIndex={-1}>
+          You got {right} of {round.length} right
+        </h2>
+        <p>
+          {missed.length === 0
+            ? 'You answered every problem correctly on the first try.'
+            : 'A problem counts as right only if your first answer was correct.'}
+        </p>
+
+        <ol className="practice__results">
+          {round.map((p, i) => {
+            const result = results[p.id]
+            const status = result === true ? 'right' : result === false ? 'missed' : 'unanswered'
+            return (
+              <li key={p.id} className={`practice__result is-${status}`}>
+                <span className="practice__result-status">
+                  <span aria-hidden="true">
+                    {status === 'right' ? '✓ ' : status === 'missed' ? '✗ ' : '– '}
+                  </span>
+                  {status === 'right' ? 'Right' : status === 'missed' ? 'Missed' : 'Not answered'}
+                  <span className="practice__sr">:</span>
+                </span>{' '}
+                <span className="practice__result-prompt">{p.prompt}</span>{' '}
+                <Button size="compact" onClick={() => goTo(i)}>
+                  Go to problem {i + 1}
+                </Button>
+              </li>
+            )
+          })}
+        </ol>
+
+        <div className="practice__nav">
+          {missed.length > 0 && (
+            <Button variant="primary" onClick={() => restart(missed, true)}>
+              Retry missed problems
+            </Button>
+          )}
+          <Button onClick={() => restart(allProblems, false)}>Start over</Button>
+        </div>
+      </section>
+    )
+  }
+
+  const problem = round[index]
+  const labels = labelsFor(problem)
+  const last = index === round.length - 1
 
   return (
     <section className="practice__stepper" aria-label="Problems">
       <p className="practice__progress" aria-live="polite">
-        Problem {index + 1} of {problems.length}
+        {retrying && 'Missed problems: '}
+        Problem {index + 1} of {round.length}
       </p>
 
       <div ref={cardRef}>
@@ -114,7 +211,7 @@ function ProblemStepper({ chapter }: { chapter: Chapter | undefined }) {
           key={problem.id}
           problem={problem}
           {...labels}
-          onAnswer={(correct) => recordProblem(problem.id, correct)}
+          onAnswer={(correct) => answer(problem.id, correct)}
         />
       </div>
 
@@ -122,9 +219,15 @@ function ProblemStepper({ chapter }: { chapter: Chapter | undefined }) {
         <Button onClick={() => go(-1)} disabled={index === 0}>
           <span aria-hidden="true">← </span>Previous
         </Button>
-        <Button onClick={() => go(1)} disabled={index === problems.length - 1}>
-          Next<span aria-hidden="true"> →</span>
-        </Button>
+        {last ? (
+          <Button variant="primary" onClick={finish}>
+            Finish
+          </Button>
+        ) : (
+          <Button onClick={() => go(1)}>
+            Next<span aria-hidden="true"> →</span>
+          </Button>
+        )}
       </div>
     </section>
   )
