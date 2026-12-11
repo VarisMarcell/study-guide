@@ -1,0 +1,291 @@
+/* Chapter 9, animation 1 (story #91). Play/pause comes from AnimationFrame.css.
+   One 14 s cycle. Every keyframe starts on the finished picture, so the paused first
+   frame is the static fallback for reduced motion. Each timing class (at-, gone-, mid-,
+   grow-) is named after the % of the cycle where it changes. */
+
+.ch09-ret__legend {
+  font-size: 11px;
+  fill: var(--color-text, currentColor);
+}
+
+.ch09-ret__current {
+  fill: var(--color-accent, currentColor);
+}
+
+.ch09-ret__former {
+  fill: url(#ch09-ret-hatch);
+}
+
+.ch09-ret__hatch-bg {
+  fill: var(--color-incorrect, currentColor);
+}
+
+.ch09-ret__hatch-line {
+  stroke: var(--color-bg, Canvas);
+  stroke-width: 1.2;
+}
+
+.ch09-ret__grid {
+  stroke: var(--color-border, currentColor);
+  stroke-width: 1;
+}
+
+.ch09-ret__axis {
+  font-size: 10px;
+  fill: var(--color-text-muted, currentColor);
+}
+
+.ch09-ret__axis--y {
+  text-anchor: end;
+}
+
+.ch09-ret__axis--x {
+  text-anchor: middle;
+}
+
+.ch09-ret__bar {
+  transform-box: fill-box;
+  transform-origin: center bottom;
+}
+
+.ch09-ret__callout {
+  font-size: 12px;
+  font-weight: 700;
+  fill: var(--color-incorrect, currentColor);
+}
+
+.ch09-ret__caption {
+  font-size: 13px;
+  font-weight: 700;
+  text-anchor: middle;
+  fill: var(--color-text, currentColor);
+}
+
+.ch09-ret__note {
+  font-size: 11px;
+  text-anchor: middle;
+  fill: var(--color-text-muted, currentColor);
+}
+
+/* One bar every 5 % from 14 %, then the Year 10 callout. */
+.ch09-ret__grow-14 {
+  animation: ch09-ret__grow-14 14s ease-out infinite;
+}
+@keyframes ch09-ret__grow-14 {
+  0%,
+  9% {
+    transform: scaleY(1);
+  }
+  11%,
+  14% {
+    transform: scaleY(0);
+  }
+  18%,
+  100% {
+    transform: scaleY(1);
+  }
+}
+.ch09-ret__grow-19 {
+  animation: ch09-ret__grow-19 14s ease-out infinite;
+}
+@keyframes ch09-ret__grow-19 {
+  0%,
+  9% {
+    transform: scaleY(1);
+  }
+  11%,
+  19% {
+    transform: scaleY(0);
+  }
+  23%,
+  100% {
+    transform: scaleY(1);
+  }
+}
+.ch09-ret__grow-24 {
+  animation: ch09-ret__grow-24 14s ease-out infinite;
+}
+@keyframes ch09-ret__grow-24 {
+  0%,
+  9% {
+    transform: scaleY(1);
+  }
+  11%,
+  24% {
+    transform: scaleY(0);
+  }
+  28%,
+  100% {
+    transform: scaleY(1);
+  }
+}
+.ch09-ret__grow-29 {
+  animation: ch09-ret__grow-29 14s ease-out infinite;
+}
+@keyframes ch09-ret__grow-29 {
+  0%,
+  9% {
+    transform: scaleY(1);
+  }
+  11%,
+  29% {
+    transform: scaleY(0);
+  }
+  33%,
+  100% {
+    transform: scaleY(1);
+  }
+}
+.ch09-ret__grow-34 {
+  animation: ch09-ret__grow-34 14s ease-out infinite;
+}
+@keyframes ch09-ret__grow-34 {
+  0%,
+  9% {
+    transform: scaleY(1);
+  }
+  11%,
+  34% {
+    transform: scaleY(0);
+  }
+  38%,
+  100% {
+    transform: scaleY(1);
+  }
+}
+.ch09-ret__grow-39 {
+  animation: ch09-ret__grow-39 14s ease-out infinite;
+}
+@keyframes ch09-ret__grow-39 {
+  0%,
+  9% {
+    transform: scaleY(1);
+  }
+  11%,
+  39% {
+    transform: scaleY(0);
+  }
+  43%,
+  100% {
+    transform: scaleY(1);
+  }
+}
+.ch09-ret__grow-44 {
+  animation: ch09-ret__grow-44 14s ease-out infinite;
+}
+@keyframes ch09-ret__grow-44 {
+  0%,
+  9% {
+    transform: scaleY(1);
+  }
+  11%,
+  44% {
+    transform: scaleY(0);
+  }
+  48%,
+  100% {
+    transform: scaleY(1);
+  }
+}
+.ch09-ret__grow-49 {
+  animation: ch09-ret__grow-49 14s ease-out infinite;
+}
+@keyframes ch09-ret__grow-49 {
+  0%,
+  9% {
+    transform: scaleY(1);
+  }
+  11%,
+  49% {
+    transform: scaleY(0);
+  }
+  53%,
+  100% {
+    transform: scaleY(1);
+  }
+}
+.ch09-ret__grow-54 {
+  animation: ch09-ret__grow-54 14s ease-out infinite;
+}
+@keyframes ch09-ret__grow-54 {
+  0%,
+  9% {
+    transform: scaleY(1);
+  }
+  11%,
+  54% {
+    transform: scaleY(0);
+  }
+  58%,
+  100% {
+    transform: scaleY(1);
+  }
+}
+.ch09-ret__grow-59 {
+  animation: ch09-ret__grow-59 14s ease-out infinite;
+}
+@keyframes ch09-ret__grow-59 {
+  0%,
+  9% {
+    transform: scaleY(1);
+  }
+  11%,
+  59% {
+    transform: scaleY(0);
+  }
+  63%,
+  100% {
+    transform: scaleY(1);
+  }
+}
+.ch09-ret__at-66 {
+  animation: ch09-ret__at-66 14s linear infinite;
+}
+@keyframes ch09-ret__at-66 {
+  0%,
+  9% {
+    opacity: 1;
+  }
+  11%,
+  66% {
+    opacity: 0;
+  }
+  68%,
+  100% {
+    opacity: 1;
+  }
+}
+.ch09-ret__caption--1 {
+  animation: ch09-ret-cap-1 14s linear infinite;
+}
+.ch09-ret__caption--2 {
+  animation: ch09-ret-cap-2 14s linear infinite;
+}
+@keyframes ch09-ret-cap-1 {
+  0%,
+  9% {
+    opacity: 0;
+  }
+  11%,
+  30% {
+    opacity: 1;
+  }
+  32%,
+  100% {
+    opacity: 0;
+  }
+}
+@keyframes ch09-ret-cap-2 {
+  0%,
+  9% {
+    opacity: 1;
+  }
+  11%,
+  32% {
+    opacity: 0;
+  }
+  34%,
+  100% {
+    opacity: 1;
+  }
+}
