@@ -1,10 +1,11 @@
 import { Link } from 'react-router'
+import { siteTitle } from '../site'
 
 // Placeholder: the real home page comes from the site shell epic (#2).
 export default function HomePage() {
   return (
     <main>
-      <h1>Study Guide</h1>
+      <h1>{siteTitle()}</h1>
       <ul>
         <li>
           <Link to="/chapter/1">Chapter 1</Link>
