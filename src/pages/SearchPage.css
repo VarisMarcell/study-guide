@@ -1,0 +1,73 @@
+/* Search page (#52). Colors use the shared tokens (#23); focus rings come from focus.css (#24). */
+
+.search-form {
+  display: flex;
+  flex-direction: column;
+  gap: 0.375rem;
+  margin: 1rem 0;
+}
+
+.search-form label {
+  font-weight: 600;
+}
+
+.search-form input {
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 44px;
+  padding: 0.25rem 0.75rem;
+  border: 1px solid var(--color-border);
+  border-radius: 6px;
+  background: var(--color-bg);
+  color: var(--color-text);
+  font: inherit;
+}
+
+.search-status {
+  color: var(--color-text-muted);
+}
+
+.search-results {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.search-result {
+  padding: 1rem 0;
+  border-top: 1px solid var(--color-border);
+}
+
+.search-result__title {
+  margin: 0 0 0.25rem;
+  font-size: 1.125rem;
+}
+
+/* The title link is the result's tap target: at least 24px tall (WCAG 2.5.8). */
+.search-result__title a {
+  display: inline-block;
+  min-height: 1.5rem;
+}
+
+.search-result__meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem 0.75rem;
+  margin: 0 0 0.25rem;
+  font-size: 0.875rem;
+  color: var(--color-text-muted);
+}
+
+.search-badge {
+  padding: 0 0.5rem;
+  border: 1px solid var(--color-border);
+  border-radius: 999px;
+  background: var(--color-surface);
+  color: var(--color-text);
+  font-weight: 600;
+}
+
+.search-result__snippet {
+  margin: 0;
+}
