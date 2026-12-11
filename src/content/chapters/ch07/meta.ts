@@ -7,6 +7,8 @@ export const meta: ChapterMeta = {
   number: 7,
   title: 'The Contract Is the Architecture',
   sections: [
+    { id: 'the-incident', title: 'The incident: Cloudflare, November 18, 2025' },
+    { id: 'unwritten-contracts', title: "Unwritten contracts and Hyrum's Law" },
     { id: 'contract-tests', title: 'Contract tests' },
     { id: 'schema-evolution', title: 'Schema evolution' },
     { id: 'versioning-sunsets', title: 'Versioning and sunsets' },

@@ -7,6 +7,7 @@ export const meta: ChapterMeta = {
   number: 6,
   title: 'Three of Five',
   sections: [
+    { id: 'the-incident', title: 'The incident: Coinbase loses its quorum' },
     { id: 'cap-pacelc', title: 'CAP and PACELC' },
     { id: 'quorums', title: 'Quorums across failure domains' },
     { id: 'leader-election', title: 'Leader election' },

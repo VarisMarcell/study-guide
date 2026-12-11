@@ -13,5 +13,7 @@ export const meta: ChapterMeta = {
     { id: 'memory-files', title: 'Memory files' },
     { id: 'subagents', title: 'Subagents' },
     { id: 'retrieval', title: 'Retrieval' },
+    { id: 'auditing-the-window', title: 'Auditing the window' },
+    { id: 'spending-tokens-well', title: 'Spending tokens well' },
   ],
 }

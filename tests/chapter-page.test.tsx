@@ -70,10 +70,11 @@ describe('chapter page route', () => {
     expect(renderRoute('/chapter/5')).toContain('<h1>Page not found</h1>')
   })
 
-  it('works with an empty chapter stub', () => {
+  // The Introduction has content now; the empty case is covered with a fixture below.
+  it('renders the Introduction from the real content', () => {
     const html = renderRoute('/chapter/intro')
     expect(html).toContain('<h1>Introduction</h1>')
-    expect(html).toContain('Coming soon')
+    expect(html).toContain('<h2 id="intro-speed-vs-care">')
   })
 })
 
