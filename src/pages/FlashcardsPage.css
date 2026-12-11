@@ -65,3 +65,65 @@
   color: var(--color-text);
   font: inherit;
 }
+
+/* "Print all cards" (#185): the link below the deck, and the print view. */
+.fc-page-print-link {
+  margin: 1.5rem 0 0;
+}
+
+.fc-page-print-link a,
+.fc-page-print-actions a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+}
+
+.fc-page-print-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem 1.5rem;
+  margin: 0 0 1.5rem;
+}
+
+.fc-print-chapter {
+  margin-top: 0;
+}
+
+.fc-print-list {
+  display: grid;
+  gap: 1rem;
+  max-width: 40rem;
+  margin: 0;
+  padding-left: 1.5rem;
+}
+
+.fc-print-card {
+  padding: 0.75rem 1rem;
+  border: 1px solid var(--color-border);
+  border-radius: 8px;
+  background: var(--color-surface);
+  color: var(--color-text);
+}
+
+.fc-print-tag {
+  margin: 0 0 0.5rem;
+  color: var(--color-text-muted);
+  font-size: 0.875rem;
+}
+
+.fc-print-card dl {
+  margin: 0;
+}
+
+.fc-print-card dt {
+  font-weight: 700;
+}
+
+.fc-print-card dd {
+  margin: 0 0 0.5rem;
+}
+
+.fc-print-card dd:last-child {
+  margin-bottom: 0;
+}

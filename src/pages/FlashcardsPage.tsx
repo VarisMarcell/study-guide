@@ -1,5 +1,5 @@
-import { useRef, useState } from 'react'
-import { useSearchParams } from 'react-router'
+import { useEffect, useRef, useState } from 'react'
+import { Link, useSearchParams } from 'react-router'
 import Button from '../components/Button'
 import FlashCardDeck, { type DeckCard } from '../components/flashcards/FlashCardDeck'
 import { chapterLabel } from '../components/chapterLabel'
@@ -13,6 +13,9 @@ import './FlashcardsPage.css'
 /** The URL value for "Only cards I'm still learning" (#178). */
 const ONLY_LEARNING = 'learning'
 
+/** `&print=1` shows every card with its answer, laid out for paper (#185). */
+const PRINT = '1'
+
 /**
  * Flash-card study mode (story #100): pick a chapter, or all chapters, and study
  * its cards with the deck from #99. The choice lives in the URL
@@ -21,26 +24,79 @@ const ONLY_LEARNING = 'learning'
  * Story #178 adds marking cards "Got it" or "Still learning" (saved with
  * `useStudyProgress()`) and a toggle to study only the cards not marked
  * "Got it", kept in the URL as `&only=learning`.
+ *
+ * Story #185 adds a print view, `&print=1`: every card in the chosen chapter
+ * with its question and answer together, and a button that opens the
+ * browser's print dialog. src/styles/print.css hides the controls on paper.
  */
 export default function FlashcardsPage() {
   const [params, setParams] = useSearchParams()
   const requested = params.get('chapter') ?? undefined
   const chapterId = isChapterId(requested) ? requested : undefined
   const onlyLearning = params.get('only') === ONLY_LEARNING
+  const printView = params.get('print') === PRINT
   const chapter = getChapter(chapterId)
   const label = chapter ? chapterLabel(chapter.number, chapter.title) : undefined
-  usePageTitle(label ? `${label} flash cards` : 'Flash cards')
+  const cardsName = label ? `${label} flash cards` : 'flash cards'
+  usePageTitle(printView ? `Print ${cardsName}` : label ? cardsName : 'Flash cards')
   const { progress } = useStudyProgress()
   const announce = useAnnounce()
   const toggleRef = useRef<HTMLInputElement>(null)
+  const headingRef = useRef<HTMLHeadingElement>(null)
+  const shownView = useRef(printView)
+
+  // Switching between studying and printing replaces the whole page, so treat
+  // it like a new page: move focus to the heading, as the Layout does (#22).
+  useEffect(() => {
+    if (shownView.current === printView) return
+    shownView.current = printView
+    const heading = headingRef.current
+    heading?.setAttribute('tabindex', '-1')
+    heading?.focus()
+  }, [printView])
 
   const cards = getFlashcards(chapterId)
 
   function update(next: { chapter?: string; onlyLearning: boolean }) {
-    const query: Record<string, string> = {}
-    if (next.chapter) query.chapter = next.chapter
-    if (next.onlyLearning) query.only = ONLY_LEARNING
-    setParams(query, { replace: true })
+    setParams(query({ ...next, print: printView }), { replace: true })
+  }
+
+  if (printView) {
+    return (
+      <>
+        <h1 ref={headingRef}>Print flash cards</h1>
+        <h2 className="fc-print-chapter">{label ?? 'All chapters'}</h2>
+
+        <div className="fc-page-filter">
+          <label htmlFor="fc-chapter">Chapter</label>
+          <ChapterSelect
+            value={chapterId}
+            onChange={(next) => update({ chapter: next, onlyLearning: false })}
+          />
+        </div>
+
+        <div className="fc-page-print-actions">
+          <Button variant="primary" onClick={() => window.print()} disabled={cards.length === 0}>
+            Print these cards
+          </Button>
+          <Link
+            to={{
+              search: `?${new URLSearchParams(query({ chapter: chapterId, onlyLearning: false, print: false }))}`,
+            }}
+          >
+            Back to studying
+          </Link>
+        </div>
+
+        {cards.length === 0 ? (
+          <p>
+            {label ? `There are no flash cards for ${label} yet.` : 'There are no flash cards yet.'}
+          </p>
+        ) : (
+          <PrintCards cards={cards} />
+        )}
+      </>
+    )
   }
 
   function setOnlyLearning(on: boolean) {
@@ -61,22 +117,14 @@ export default function FlashcardsPage() {
 
   return (
     <>
-      <h1>Flash cards</h1>
+      <h1 ref={headingRef}>Flash cards</h1>
 
       <div className="fc-page-filter">
         <label htmlFor="fc-chapter">Chapter</label>
-        <select
-          id="fc-chapter"
-          value={chapterId ?? ''}
-          onChange={(event) => update({ chapter: event.target.value, onlyLearning })}
-        >
-          <option value="">All chapters</option>
-          {getChapters().map((c) => (
-            <option key={c.id} value={c.id}>
-              {chapterLabel(c.number, c.title)}
-            </option>
-          ))}
-        </select>
+        <ChapterSelect
+          value={chapterId}
+          onChange={(next) => update({ chapter: next, onlyLearning })}
+        />
 
         <div className="fc-page-toggle">
           {/* The box sits inside its label, so the whole row is one 44px-tall target. */}
@@ -110,7 +158,70 @@ export default function FlashcardsPage() {
           onShowAll={showAll}
         />
       )}
+
+      {cards.length > 0 && (
+        <p className="fc-page-print-link">
+          <Link
+            to={{
+              search: `?${new URLSearchParams(query({ chapter: chapterId, onlyLearning: false, print: true }))}`,
+            }}
+          >
+            Print all cards
+            {label ? ` in ${label}` : ''}
+          </Link>
+        </p>
+      )}
     </>
+  )
+}
+
+/** The page's URL query for a chapter, filter and view. */
+function query(next: { chapter?: string; onlyLearning: boolean; print: boolean }) {
+  const result: Record<string, string> = {}
+  if (next.chapter) result.chapter = next.chapter
+  if (next.onlyLearning) result.only = ONLY_LEARNING
+  if (next.print) result.print = PRINT
+  return result
+}
+
+function ChapterSelect({
+  value,
+  onChange,
+}: {
+  value: string | undefined
+  onChange: (chapter: string) => void
+}) {
+  return (
+    <select id="fc-chapter" value={value ?? ''} onChange={(event) => onChange(event.target.value)}>
+      <option value="">All chapters</option>
+      {getChapters().map((c) => (
+        <option key={c.id} value={c.id}>
+          {chapterLabel(c.number, c.title)}
+        </option>
+      ))}
+    </select>
+  )
+}
+
+/**
+ * Every card at once, question and answer together, for printing (#185). A
+ * numbered list, so a screen reader says how many cards there are.
+ */
+function PrintCards({ cards }: { cards: readonly DeckCard[] }) {
+  return (
+    <ol className="fc-print-list">
+      {cards.map((card) => (
+        <li key={card.id} className="fc-print-card">
+          <p className="fc-print-tag">{describeCard(card)}</p>
+          <dl>
+            <dt>Question</dt>
+            <dd>{card.front}</dd>
+            <dt>Answer</dt>
+            <dd>{card.back}</dd>
+          </dl>
+        </li>
+      ))}
+    </ol>
   )
 }
 

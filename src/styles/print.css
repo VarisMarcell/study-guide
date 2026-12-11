@@ -1,0 +1,125 @@
+/*
+ * Print styles (story #185): chapter pages and flash cards print cleanly on paper.
+ *
+ * - Black text on white paper in every theme. The color tokens are switched to
+ *   plain black and white here (keywords, not new colors), so every component
+ *   that uses the tokens prints in ink without its own print rules.
+ * - Screen-only controls are hidden: the skip link, header nav, footer (with the
+ *   theme switch), "On this page", chapter links, the pager and every button,
+ *   including animations' Play/Pause. Mark anything else screen-only with
+ *   `className="no-print"`.
+ * - Animations stop on their starting drawing, and their text description prints
+ *   beneath it (it's part of the figure).
+ * - Wide code and tables wrap instead of being cut off at the paper's edge.
+ * - Headings stay with the paragraph after them; cards and figures don't split.
+ */
+
+@media print {
+  :root {
+    color-scheme: light;
+
+    /* !important beats both theme blocks in tokens.css, whichever loads last. */
+    --color-bg: white !important;
+    --color-surface: white !important;
+    --color-text: black !important;
+    --color-text-muted: black !important;
+    --color-accent: black !important;
+    --color-accent-hover: black !important;
+    --color-on-accent: white !important;
+    --color-border: black !important;
+    --color-focus: black !important;
+    --color-correct: black !important;
+    --color-correct-bg: white !important;
+    --color-incorrect: black !important;
+    --color-incorrect-bg: white !important;
+  }
+
+  body {
+    font-size: 11pt;
+  }
+
+  /* Screen-only parts of the page. */
+  .skip-link,
+  .layout-header,
+  .layout-footer,
+  .chapter-study,
+  .chapter-toc,
+  .chapter-pager,
+  .animation-frame__controls,
+  .fc-page-filter,
+  .fc-page-print-actions,
+  button,
+  .no-print {
+    display: none !important;
+  }
+
+  .layout-main {
+    max-width: none;
+    padding: 0;
+  }
+
+  /* Headings stay with what follows them, and never split across pages. */
+  h1,
+  h2,
+  h3,
+  h4 {
+    break-after: avoid;
+    break-inside: avoid;
+  }
+
+  p {
+    orphans: 3;
+    widows: 3;
+  }
+
+  figure,
+  pre,
+  tr,
+  img,
+  svg,
+  .fc-print-card {
+    break-inside: avoid;
+  }
+
+  /* Wide code wraps (reflow.css) and tables shrink to the page instead of scrolling. */
+  pre {
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
+
+  .scroll-area {
+    overflow: visible !important;
+  }
+
+  table {
+    width: 100%;
+    max-width: 100%;
+    table-layout: auto;
+  }
+
+  th,
+  td {
+    overflow-wrap: anywhere;
+  }
+
+  /*
+   * Animations print their first frame, standing still. `animation: none` would
+   * drop the keyframes and show every step at once (captions meant to take
+   * turns would overlap), so instead each animation runs zero seconds backwards
+   * and stays on its 0% keyframe.
+   */
+  .animation-frame__stage *,
+  .animation-frame__stage *::before,
+  .animation-frame__stage *::after {
+    animation-delay: 0s !important;
+    animation-duration: 0s !important;
+    animation-iteration-count: 1 !important;
+    animation-direction: reverse !important;
+    animation-fill-mode: both !important;
+    transition: none !important;
+  }
+
+  .animation-frame {
+    max-width: 100%;
+  }
+}
