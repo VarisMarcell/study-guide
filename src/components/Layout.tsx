@@ -1,6 +1,7 @@
 import { useEffect, useRef, type MouseEvent } from 'react'
 import { Link, Outlet, useLocation } from 'react-router'
 import { siteTitle } from '../site'
+import ThemeSwitch from '../theme/ThemeSwitch'
 import { AnnouncerProvider } from './Announcer'
 import HeaderSearch from './HeaderSearch'
 import './Layout.css'
@@ -16,6 +17,7 @@ import SiteNav from './SiteNav'
  *   announce it. If the link names a section (`#/chapter/ch05#ch05-outbox`,
  *   as search results do), focus and scroll go to that heading instead (#212).
  * - Navigation (chapters, phone menu) lives in SiteNav (#46).
+ * - The footer holds the theme switch (#184).
  */
 export default function Layout() {
   const mainRef = useRef<HTMLElement>(null)
@@ -61,6 +63,7 @@ export default function Layout() {
 
         <footer className="layout-footer">
           <p>CPTR-495 Software Architecture · Fall 2026</p>
+          <ThemeSwitch />
         </footer>
       </div>
     </AnnouncerProvider>

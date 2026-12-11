@@ -1,0 +1,222 @@
+/* Chapter 6, animation 1 (story #88). Play/pause comes from AnimationFrame.css.
+   One 14 s cycle. Every keyframe starts on the finished picture, so the paused first
+   frame is the static fallback for reduced motion. */
+
+.ch06-quo__head {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  fill: var(--color-accent, currentColor);
+}
+
+.ch06-quo__head--bad {
+  fill: var(--color-incorrect, currentColor);
+}
+
+.ch06-quo__group {
+  fill: none;
+  stroke: var(--color-text-muted, currentColor);
+  stroke-width: 1.5;
+  stroke-dasharray: 5 4;
+}
+
+.ch06-quo__pc {
+  fill: var(--color-surface, transparent);
+  stroke: var(--color-accent, currentColor);
+  stroke-width: 2;
+}
+
+.ch06-quo__pc-line {
+  stroke: var(--color-accent, currentColor);
+  stroke-width: 2;
+  stroke-linecap: round;
+}
+
+.ch06-quo__pc-dot {
+  fill: var(--color-accent, currentColor);
+}
+
+.ch06-quo__fail-box {
+  fill: var(--color-incorrect, currentColor);
+  stroke: var(--color-incorrect, currentColor);
+  stroke-width: 2;
+}
+
+.ch06-quo__fail-x {
+  stroke: var(--color-bg, Canvas);
+  stroke-width: 3;
+  stroke-linecap: round;
+}
+
+.ch06-quo__ok {
+  fill: var(--color-accent, currentColor);
+}
+
+.ch06-quo__bad {
+  fill: var(--color-incorrect, currentColor);
+}
+
+.ch06-quo__icon {
+  fill: none;
+  stroke: var(--color-bg, Canvas);
+  stroke-width: 2;
+  stroke-linecap: round;
+}
+
+.ch06-quo__res-head {
+  font-size: 13px;
+  font-weight: 700;
+  fill: var(--color-text, currentColor);
+}
+
+.ch06-quo__res {
+  font-size: 12px;
+  fill: var(--color-text-muted, currentColor);
+}
+
+.ch06-quo__res--ok {
+  font-weight: 700;
+  fill: var(--color-accent, currentColor);
+}
+
+.ch06-quo__res--bad {
+  font-weight: 700;
+  fill: var(--color-incorrect, currentColor);
+}
+
+.ch06-quo__small {
+  font-size: 11px;
+  fill: var(--color-text-muted, currentColor);
+}
+
+.ch06-quo__small--mid {
+  text-anchor: middle;
+}
+
+.ch06-quo__caption {
+  font-size: 13px;
+  font-weight: 700;
+  text-anchor: middle;
+  fill: var(--color-text, currentColor);
+}
+
+/* The building takes three at once (34 %), then zone a takes two (62 %). */
+.ch06-quo__fail--top {
+  animation: ch06-quo-at-34 14s linear infinite;
+}
+.ch06-quo__res--top {
+  animation: ch06-quo-at-42 14s linear infinite;
+}
+.ch06-quo__fail--zone {
+  animation: ch06-quo-at-62 14s linear infinite;
+}
+.ch06-quo__res--zone {
+  animation: ch06-quo-at-70 14s linear infinite;
+}
+.ch06-quo__caption--1 {
+  animation: ch06-quo-cap-1 14s linear infinite;
+}
+.ch06-quo__caption--2 {
+  animation: ch06-quo-cap-2 14s linear infinite;
+}
+.ch06-quo__caption--3 {
+  animation: ch06-quo-cap-3 14s linear infinite;
+}
+@keyframes ch06-quo-cap-1 {
+  0%,
+  9% {
+    opacity: 0;
+  }
+  11%,
+  30% {
+    opacity: 1;
+  }
+  32%,
+  100% {
+    opacity: 0;
+  }
+}
+@keyframes ch06-quo-cap-2 {
+  0%,
+  31% {
+    opacity: 0;
+  }
+  33%,
+  57% {
+    opacity: 1;
+  }
+  59%,
+  100% {
+    opacity: 0;
+  }
+}
+@keyframes ch06-quo-cap-3 {
+  0%,
+  9% {
+    opacity: 1;
+  }
+  11%,
+  58% {
+    opacity: 0;
+  }
+  60%,
+  100% {
+    opacity: 1;
+  }
+}
+@keyframes ch06-quo-at-34 {
+  0%,
+  9% {
+    opacity: 1;
+  }
+  11%,
+  34% {
+    opacity: 0;
+  }
+  36%,
+  100% {
+    opacity: 1;
+  }
+}
+@keyframes ch06-quo-at-42 {
+  0%,
+  9% {
+    opacity: 1;
+  }
+  11%,
+  42% {
+    opacity: 0;
+  }
+  44%,
+  100% {
+    opacity: 1;
+  }
+}
+@keyframes ch06-quo-at-62 {
+  0%,
+  9% {
+    opacity: 1;
+  }
+  11%,
+  62% {
+    opacity: 0;
+  }
+  64%,
+  100% {
+    opacity: 1;
+  }
+}
+@keyframes ch06-quo-at-70 {
+  0%,
+  9% {
+    opacity: 1;
+  }
+  11%,
+  70% {
+    opacity: 0;
+  }
+  72%,
+  100% {
+    opacity: 1;
+  }
+}

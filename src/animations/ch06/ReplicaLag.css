@@ -1,0 +1,335 @@
+/* Chapter 6, animation 2 (story #88). Play/pause comes from AnimationFrame.css.
+   One 14 s cycle. Every keyframe starts on the finished picture, so the paused first
+   frame is the static fallback for reduced motion. */
+
+.ch06-lag__head {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  fill: var(--color-text-muted, currentColor);
+}
+
+.ch06-lag__th {
+  fill: var(--color-text, currentColor);
+}
+
+.ch06-lag__th-text {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  fill: var(--color-bg, Canvas);
+}
+
+.ch06-lag__table {
+  fill: var(--color-surface, transparent);
+  stroke: var(--color-text, currentColor);
+  stroke-width: 1.5;
+}
+
+.ch06-lag__rule,
+.ch06-lag__divider {
+  stroke: var(--color-border, currentColor);
+  stroke-width: 1;
+}
+
+.ch06-lag__mono {
+  font-family: ui-monospace, monospace;
+  font-size: 12px;
+  fill: var(--color-text, currentColor);
+}
+
+.ch06-lag__mono--bad {
+  font-weight: 700;
+  fill: var(--color-incorrect, currentColor);
+}
+
+.ch06-lag__strike {
+  stroke: var(--color-incorrect, currentColor);
+  stroke-width: 2;
+}
+
+.ch06-lag__bad {
+  font-size: 11px;
+  font-weight: 700;
+  fill: var(--color-incorrect, currentColor);
+}
+
+.ch06-lag__good {
+  font-size: 11px;
+  font-weight: 700;
+  fill: var(--color-accent, currentColor);
+}
+
+.ch06-lag__small {
+  font-size: 11px;
+  fill: var(--color-text-muted, currentColor);
+}
+
+.ch06-lag__mid {
+  text-anchor: middle;
+}
+
+.ch06-lag__end {
+  text-anchor: end;
+}
+
+.ch06-lag__later {
+  stroke: var(--color-text-muted, currentColor);
+  stroke-width: 2;
+  stroke-dasharray: 4 3;
+}
+
+.ch06-lag__arrowhead {
+  fill: var(--color-text-muted, currentColor);
+}
+
+.ch06-lag__warn-box {
+  fill: var(--color-incorrect-bg, transparent);
+}
+
+.ch06-lag__entry {
+  fill: var(--color-surface, transparent);
+  stroke: var(--color-text-muted, currentColor);
+  stroke-width: 1.5;
+}
+
+.ch06-lag__entry--drop {
+  fill: var(--color-incorrect-bg, transparent);
+  stroke: var(--color-incorrect, currentColor);
+  stroke-width: 2.5;
+}
+
+.ch06-lag__entry-text {
+  font-size: 11px;
+  text-anchor: middle;
+  fill: var(--color-text, currentColor);
+}
+
+.ch06-lag__entry-text--drop {
+  font-weight: 800;
+}
+
+.ch06-lag__mark line {
+  stroke: var(--color-text, currentColor);
+  stroke-width: 2;
+  stroke-dasharray: 2 3;
+}
+
+.ch06-lag__label {
+  font-size: 12px;
+  font-weight: 700;
+  fill: var(--color-text, currentColor);
+}
+
+.ch06-lag__bar {
+  transform-box: fill-box;
+  transform-origin: left center;
+}
+
+.ch06-lag__bar--a {
+  fill: var(--color-accent, currentColor);
+}
+
+.ch06-lag__bar--b {
+  fill: var(--color-incorrect, currentColor);
+}
+
+.ch06-lag__caption {
+  font-size: 13px;
+  font-weight: 700;
+  text-anchor: middle;
+  fill: var(--color-text, currentColor);
+}
+
+/* Top: the drop (18 %), the stale replica (26-32 %).
+   Bottom: change 5,120 marked (44-48 %); replicas apply the log (50-64 %). */
+.ch06-lag__dropped {
+  animation: ch06-lag-at-18 14s linear infinite;
+}
+.ch06-lag__not-yet {
+  animation: ch06-lag-at-26 14s linear infinite;
+}
+.ch06-lag__reload {
+  animation: ch06-lag-at-32 14s linear infinite;
+}
+.ch06-lag__entry--drop {
+  animation: ch06-lag-at-44 14s linear infinite;
+}
+.ch06-lag__entry-text--drop {
+  animation: ch06-lag-at-44 14s linear infinite;
+}
+.ch06-lag__mark line {
+  animation: ch06-lag-at-48 14s linear infinite;
+}
+.ch06-lag__bar--a {
+  animation: ch06-lag-grow-a 14s linear infinite;
+}
+.ch06-lag__bar--b {
+  animation: ch06-lag-grow-b 14s linear infinite;
+}
+.ch06-lag__label-a {
+  animation: ch06-lag-at-68 14s linear infinite;
+}
+.ch06-lag__label-b {
+  animation: ch06-lag-at-72 14s linear infinite;
+}
+.ch06-lag__caption--1 {
+  animation: ch06-lag-cap-1 14s linear infinite;
+}
+.ch06-lag__caption--2 {
+  animation: ch06-lag-cap-2 14s linear infinite;
+}
+@keyframes ch06-lag-grow-a {
+  0%,
+  9% {
+    transform: scaleX(1);
+  }
+  11%,
+  50% {
+    transform: scaleX(0);
+  }
+  64%,
+  100% {
+    transform: scaleX(1);
+  }
+}
+@keyframes ch06-lag-grow-b {
+  0%,
+  9% {
+    transform: scaleX(1);
+  }
+  11%,
+  50% {
+    transform: scaleX(0);
+  }
+  56%,
+  100% {
+    transform: scaleX(1);
+  }
+}
+@keyframes ch06-lag-cap-1 {
+  0%,
+  9% {
+    opacity: 0;
+  }
+  11%,
+  40% {
+    opacity: 1;
+  }
+  42%,
+  100% {
+    opacity: 0;
+  }
+}
+@keyframes ch06-lag-cap-2 {
+  0%,
+  9% {
+    opacity: 1;
+  }
+  11%,
+  41% {
+    opacity: 0;
+  }
+  43%,
+  100% {
+    opacity: 1;
+  }
+}
+@keyframes ch06-lag-at-18 {
+  0%,
+  9% {
+    opacity: 1;
+  }
+  11%,
+  18% {
+    opacity: 0;
+  }
+  20%,
+  100% {
+    opacity: 1;
+  }
+}
+@keyframes ch06-lag-at-26 {
+  0%,
+  9% {
+    opacity: 1;
+  }
+  11%,
+  26% {
+    opacity: 0;
+  }
+  28%,
+  100% {
+    opacity: 1;
+  }
+}
+@keyframes ch06-lag-at-32 {
+  0%,
+  9% {
+    opacity: 1;
+  }
+  11%,
+  32% {
+    opacity: 0;
+  }
+  34%,
+  100% {
+    opacity: 1;
+  }
+}
+@keyframes ch06-lag-at-44 {
+  0%,
+  9% {
+    opacity: 1;
+  }
+  11%,
+  44% {
+    opacity: 0;
+  }
+  46%,
+  100% {
+    opacity: 1;
+  }
+}
+@keyframes ch06-lag-at-48 {
+  0%,
+  9% {
+    opacity: 1;
+  }
+  11%,
+  48% {
+    opacity: 0;
+  }
+  50%,
+  100% {
+    opacity: 1;
+  }
+}
+@keyframes ch06-lag-at-68 {
+  0%,
+  9% {
+    opacity: 1;
+  }
+  11%,
+  68% {
+    opacity: 0;
+  }
+  70%,
+  100% {
+    opacity: 1;
+  }
+}
+@keyframes ch06-lag-at-72 {
+  0%,
+  9% {
+    opacity: 1;
+  }
+  11%,
+  72% {
+    opacity: 0;
+  }
+  74%,
+  100% {
+    opacity: 1;
+  }
+}

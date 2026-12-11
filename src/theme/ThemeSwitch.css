@@ -1,0 +1,25 @@
+/* Theme control in the footer (story #184). Colors come only from tokens.css. */
+
+.theme-switch {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.theme-switch label {
+  font-weight: 600;
+  color: var(--color-text);
+}
+
+.theme-switch select {
+  box-sizing: border-box;
+  max-width: 100%;
+  min-height: 44px;
+  padding: 0.25rem 0.5rem;
+  border: 1px solid var(--color-border);
+  border-radius: 6px;
+  background: var(--color-bg);
+  color: var(--color-text);
+  font: inherit;
+}
