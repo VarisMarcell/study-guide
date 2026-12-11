@@ -24,12 +24,14 @@ const ONLY_LEARNING = 'learning'
  * `useStudyProgress()`) and a toggle to study only the cards not marked
  * "Got it", kept in the URL as `&only=learning`.
  *
- * Story #185: `&print=1` shows every card with its answer, laid out to print.
+ * A card id after `#` (`#/flashcards?chapter=ch05#ch05-fc-07`, from search,
+ * #234) opens the deck at that card; the Layout then focuses it.
  *
- * `&item=<id>` opens the deck at that card, as search results do (#234).
+ * Story #185: `&print=1` shows every card with its answer, laid out to print.
  */
 export default function FlashcardsPage() {
   const [params, setParams] = useSearchParams()
+  const linkedId = decodeURIComponent(useLocation().hash.slice(1))
   const requested = params.get('chapter') ?? undefined
   const chapterId = isChapterId(requested) ? requested : undefined
   const onlyLearning = params.get('only') === ONLY_LEARNING
@@ -159,8 +161,8 @@ export default function FlashcardsPage() {
           key={`${chapterId ?? 'all'}-${onlyLearning ? ONLY_LEARNING : 'all'}`}
           cards={cards}
           onlyLearning={onlyLearning}
-          startId={params.get('item') ?? undefined}
           onShowAll={showAll}
+          startAt={linkedId}
         />
       )}
     </>
@@ -180,14 +182,14 @@ function stillLearning<T extends { id: string }>(cards: readonly T[], progress: 
 function StudyDeck({
   cards,
   onlyLearning,
-  startId,
   onShowAll,
+  startAt,
 }: {
   cards: readonly DeckCard[]
   onlyLearning: boolean
-  /** Open at this card; if it isn't in the deck, start at card 1. */
-  startId?: string
   onShowAll: () => void
+  /** A card id to open at; card 1 if it isn't in this deck. */
+  startAt?: string
 }) {
   const { progress, markCard } = useStudyProgress()
   const [deck] = useState(() => (onlyLearning ? stillLearning(cards, progress) : cards))
@@ -204,10 +206,13 @@ function StudyDeck({
   return (
     <FlashCardDeck
       cards={deck}
+      startIndex={Math.max(
+        0,
+        deck.findIndex((card) => card.id === startAt),
+      )}
       describeCard={describeCard}
       statusOf={(id) => progress.flashcards[id]?.status}
       onMark={markCard}
-      startIndex={deck.findIndex((card) => card.id === startId)}
     />
   )
 }

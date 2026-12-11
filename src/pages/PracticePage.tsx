@@ -1,5 +1,5 @@
 import { useEffect, useId, useRef, useState, type ChangeEvent } from 'react'
-import { Link, useSearchParams } from 'react-router'
+import { Link, useLocation, useSearchParams } from 'react-router'
 import Button from '../components/Button'
 import { chapterLabel } from '../components/chapterLabel'
 import EmptyState from '../components/EmptyState'
@@ -20,15 +20,17 @@ function practiceTitle(chapter: Chapter | undefined) {
 }
 
 /**
- * `/practice`, optionally `/practice?chapter=ch05` (story #106), and
- * `&item=<id>` to open one problem, as search results do (#234).
+ * `/practice`, optionally `/practice?chapter=ch05` (story #106).
  *
  * Pick a chapter (or all chapters) and step through its problems one at a
  * time with ProblemCard. The chapter lives in the URL so links from the
  * chapter page and refreshes work; an unknown id falls back to all chapters.
+ * A problem id after `#` (`/practice?chapter=ch05#ch05-pp-02`, from search,
+ * #234) opens at that problem; the Layout then focuses its question.
  */
 export default function PracticePage() {
   const [searchParams, setSearchParams] = useSearchParams()
+  const linkedId = decodeURIComponent(useLocation().hash.slice(1))
   const chapter = getChapter(searchParams.get('chapter') ?? undefined)
   const selectId = useId()
   usePageTitle(practiceTitle(chapter))
@@ -57,11 +59,7 @@ export default function PracticePage() {
       </div>
 
       {/* A new key per chapter starts the list again at problem 1. */}
-      <ProblemStepper
-        key={chapter?.id ?? ALL}
-        chapter={chapter}
-        startId={searchParams.get('item') ?? undefined}
-      />
+      <ProblemStepper key={chapter?.id ?? ALL} chapter={chapter} startAt={linkedId} />
 
       <ResetProgress />
     </div>
@@ -75,23 +73,17 @@ type Focus = 'question' | 'summary' | null
  * On the last problem, Finish shows a score summary (story #179) from which
  * you can go back to any problem, retry only the missed ones, or start over.
  */
-function ProblemStepper({
-  chapter,
-  startId,
-}: {
-  chapter: Chapter | undefined
-  /** Start at this problem instead of the first; unknown ids start at 1. */
-  startId?: string
-}) {
+function ProblemStepper({ chapter, startAt }: { chapter: Chapter | undefined; startAt?: string }) {
   const allProblems = getProblems(chapter?.id)
   const { recordProblem } = useStudyProgress()
   // The problems in this round: the whole set, or only the ones missed last time.
   const [round, setRound] = useState(allProblems)
   const [retrying, setRetrying] = useState(false)
+  // Open at the linked problem, or problem 1 if the link names none in this set.
   const [index, setIndex] = useState(() =>
     Math.max(
-      allProblems.findIndex((p) => p.id === startId),
       0,
+      allProblems.findIndex((p) => p.id === startAt),
     ),
   )
   const [finished, setFinished] = useState(false)
@@ -103,17 +95,6 @@ function ProblemStepper({
   const summaryId = useId()
   // Where focus goes after the next render; never on first render.
   const focusNext = useRef<Focus>(null)
-
-  // Opened at a given problem (a search result, #234): mark its question so
-  // the Layout focuses it on arrival instead of the <h1>, and a screen reader
-  // reads the problem that was asked for. This effect runs before the
-  // Layout's, because children's effects run first.
-  const openedAt = useRef(allProblems.some((p) => p.id === startId))
-  useEffect(() => {
-    if (!openedAt.current) return
-    openedAt.current = false
-    cardRef.current?.querySelector('legend')?.setAttribute('data-arrival-focus', '')
-  }, [])
 
   // Previous/Next swap the card under the button, and the button may become
   // disabled, which would drop focus to <body>. Move focus to the new
@@ -235,7 +216,8 @@ function ProblemStepper({
         Problem {index + 1} of {round.length}
       </p>
 
-      <div ref={cardRef}>
+      {/* The id lets a link (#ch05-pp-02) find this problem. */}
+      <div ref={cardRef} id={problem.id}>
         <ProblemCard
           key={problem.id}
           problem={problem}

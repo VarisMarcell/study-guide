@@ -1,4 +1,4 @@
-import { useReducer, useRef, useState } from 'react'
+import { useReducer, useRef } from 'react'
 import type { CardStatus } from '../../progress/store'
 import Button from '../Button'
 import { useAnnounce } from '../useAnnounce'
@@ -21,6 +21,11 @@ export interface DeckCard {
 export interface FlashCardDeckProps {
   cards: readonly DeckCard[]
   /**
+   * The card to open at, question side up (#234). Read once, when the deck
+   * opens; defaults to the first card.
+   */
+  startIndex?: number
+  /**
    * The tag shown on each card. Defaults to its chapter, section and book reference,
    * e.g. "ch05 · idempotency-keys · §5.3". Pages can pass readable titles instead.
    */
@@ -32,12 +37,6 @@ export interface FlashCardDeckProps {
    * Without it, the deck has no marking buttons.
    */
   onMark?: (id: string, status: CardStatus) => void
-  /**
-   * Open at this card (0-based), question up, instead of the first, e.g. from a
-   * search result (#234). The card is then marked so the Layout focuses it on
-   * arrival. Out of range starts at the first card, unmarked.
-   */
-  startIndex?: number
 }
 
 /** The words for each mark, used on the card, the buttons and announcements. */
@@ -72,18 +71,15 @@ function defaultDescribeCard(card: DeckCard): string {
  */
 export default function FlashCardDeck({
   cards,
+  startIndex = 0,
   describeCard = defaultDescribeCard,
   statusOf,
   onMark,
-  startIndex = 0,
 }: FlashCardDeckProps) {
-  const opened = startIndex >= 0 && startIndex < cards.length
-  const [state, dispatch] = useReducer(deckReducer, opened ? startIndex : 0, (i) => ({
+  const [state, dispatch] = useReducer(deckReducer, startIndex, (i) => ({
     ...initialDeckState,
-    index: i,
+    index: Math.min(Math.max(i, 0), Math.max(cards.length - 1, 0)),
   }))
-  // Only the first card shown, before any flip or move, is the one that was asked for.
-  const [arrived] = useState(opened)
   const setAnnouncement = useAnnounce()
   const deckRef = useRef<HTMLDivElement>(null)
 
@@ -151,10 +147,11 @@ export default function FlashCardDeck({
       {/* The key re-mounts the card on every flip or move, which replays the turn animation. */}
       <div
         key={`${card.id}-${state.flipped ? 'back' : 'front'}`}
+        // The id lets a link (#ch05-fc-07) find this card.
+        id={card.id}
         className={`fc-card ${state.flipped ? 'fc-card--back' : 'fc-card--front'}`}
         role="group"
         aria-label={`Flash card ${index + 1} of ${cards.length}`}
-        data-arrival-focus={arrived && index === startIndex && !state.flipped ? '' : undefined}
       >
         <p className="fc-tag">{describeCard(card)}</p>
         {status && (
