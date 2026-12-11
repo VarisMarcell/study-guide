@@ -1,5 +1,5 @@
-/* Layout for the app shell (#45, #22). Colors come from the browser defaults
-   until the shared palette tokens (#23) land; swap them in then. */
+/* Layout for the app shell (#45, #22). Colors come from tokens.css (#23),
+   loaded by base.css (#130). */
 
 .layout {
   display: flex;
@@ -12,8 +12,10 @@
   left: 0.5rem;
   top: -100%;
   padding: 0.75rem 1rem;
-  background: Canvas;
-  color: LinkText;
+  background: var(--color-surface);
+  color: var(--color-accent);
+  border: 1px solid var(--color-border);
+  border-radius: 0.25rem;
   z-index: 10;
 }
 
@@ -37,13 +39,14 @@
   align-items: center;
   justify-content: space-between;
   gap: 0.5rem 1.5rem;
+  border-bottom: 1px solid var(--color-border);
 }
 
 .layout-title {
   font-weight: 700;
   font-size: 1.125rem;
   text-decoration: none;
-  color: inherit;
+  color: var(--color-text);
 }
 
 .layout-nav {
@@ -69,6 +72,7 @@
 
 .layout-main {
   flex: 1;
+  padding-block: 1.5rem 2.5rem;
   /* Long words and URLs wrap instead of causing sideways scrolling. */
   overflow-wrap: anywhere;
 }
@@ -86,4 +90,10 @@
 
 .layout-footer {
   font-size: 0.875rem;
+  color: var(--color-text-muted);
+  border-top: 1px solid var(--color-border);
+}
+
+.layout-footer p {
+  margin: 0;
 }
