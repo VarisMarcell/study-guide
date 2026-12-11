@@ -1,0 +1,132 @@
+/* Introduction, animation 2 (story #80). Play/pause comes from AnimationFrame.css.
+   Both lanes share one 12 s cycle: the slow lane ships 2 changes per cycle, the fast
+   lane 6. Flawed changes are diamonds as well as a different color, so the meaning
+   never depends on color alone. */
+
+.intro-slower__lane {
+  stroke: var(--color-border, currentColor);
+  stroke-width: 2;
+  stroke-dasharray: 6 6;
+}
+
+.intro-slower__lane-label {
+  font-size: 15px;
+  font-weight: 700;
+  fill: var(--color-text, currentColor);
+}
+
+.intro-slower__note {
+  font-size: 15px;
+  fill: var(--color-text-muted, currentColor);
+}
+
+.intro-slower__prod {
+  fill: var(--color-surface, transparent);
+  stroke: var(--color-border, currentColor);
+  stroke-width: 2;
+}
+
+.intro-slower__prod-label {
+  font-size: 13px;
+  text-anchor: middle;
+  fill: var(--color-text, currentColor);
+}
+
+.intro-slower__gate {
+  fill: var(--color-text, currentColor);
+}
+
+.intro-slower__gate-label {
+  font-size: 13px;
+  font-weight: 700;
+  text-anchor: middle;
+  fill: var(--color-text, currentColor);
+}
+
+.intro-slower__change {
+  fill: var(--color-accent, currentColor);
+}
+
+.intro-slower__change--flawed {
+  fill: var(--color-incorrect, currentColor);
+}
+
+/* The slow lane takes the whole cycle to cross. */
+.intro-slower__slow {
+  animation: intro-slower-slow 12s linear infinite;
+}
+
+/* The fast lane crosses in about a third of the cycle. */
+.intro-slower__fast {
+  opacity: 0;
+  animation: intro-slower-fast 12s linear infinite;
+}
+
+/* The flawed fast change reaches the gate and is pulled out of the lane. */
+.intro-slower__fast-flawed {
+  opacity: 0;
+  animation: intro-slower-stopped 12s linear infinite;
+}
+
+@keyframes intro-slower-slow {
+  0% {
+    transform: translate(0, 0);
+    opacity: 0;
+  }
+  4% {
+    opacity: 1;
+  }
+  94% {
+    opacity: 1;
+  }
+  100% {
+    transform: translate(317px, 0);
+    opacity: 0;
+  }
+}
+
+@keyframes intro-slower-fast {
+  0% {
+    transform: translate(0, 0);
+    opacity: 0;
+  }
+  2% {
+    opacity: 1;
+  }
+  33% {
+    opacity: 1;
+  }
+  35% {
+    transform: translate(317px, 0);
+    opacity: 0;
+  }
+  100% {
+    transform: translate(317px, 0);
+    opacity: 0;
+  }
+}
+
+@keyframes intro-slower-stopped {
+  0% {
+    transform: translate(0, 0);
+    opacity: 0;
+  }
+  2% {
+    opacity: 1;
+  }
+  23% {
+    transform: translate(205px, 0);
+  }
+  27% {
+    transform: translate(205px, 24px);
+  }
+  33% {
+    transform: translate(205px, 24px);
+    opacity: 1;
+  }
+  36%,
+  100% {
+    transform: translate(205px, 24px);
+    opacity: 0;
+  }
+}
