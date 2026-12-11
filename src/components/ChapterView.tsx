@@ -7,6 +7,7 @@ import { useStudyProgress } from '../progress/useStudyProgress'
 import AnimationSlot from './AnimationSlot'
 import ChapterPager from './ChapterPager'
 import ChapterToc from './ChapterToc'
+import EmptyState from './EmptyState'
 import { chapterHeading, sectionHeadingId } from './chapterLabel'
 import Markdown from './Markdown'
 import './ChapterView.css'
@@ -76,9 +77,9 @@ export default function ChapterView({ chapter }: { chapter: Chapter }) {
       <ChapterToc chapter={chapter} onNeedRoom={addRoom} />
 
       {isEmpty && (
-        <p className="chapter-coming-soon">
+        <EmptyState suggest="chapter" chapterId={chapter.id}>
           Coming soon: content for this chapter is being written.
-        </p>
+        </EmptyState>
       )}
 
       {chapter.sections.map((section) => {
@@ -90,7 +91,7 @@ export default function ChapterView({ chapter }: { chapter: Chapter }) {
             <h2 id={headingId}>{section.title}</h2>
 
             {explanations.length === 0 && animations.length === 0 && (
-              <p className="chapter-section-empty">Coming soon.</p>
+              <EmptyState>Coming soon.</EmptyState>
             )}
 
             {explanations.map((explanation) => (
