@@ -84,3 +84,33 @@
   clip-path: inset(50%);
   white-space: nowrap;
 }
+
+/* "Only problems I got wrong" (#239), like the flash cards' toggle. */
+.practice__toggle {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  column-gap: 0.5rem;
+}
+
+.practice__toggle label {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 44px;
+  cursor: pointer;
+}
+
+.practice__toggle input {
+  flex: none;
+  width: 1.5rem;
+  height: 1.5rem;
+  margin: 0;
+  accent-color: var(--color-accent);
+}
+
+.practice__hint {
+  flex-basis: 100%;
+  color: var(--color-text-muted);
+  font-size: 0.875rem;
+}

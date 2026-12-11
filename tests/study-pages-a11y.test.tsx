@@ -38,7 +38,8 @@ describe('Practice page', () => {
 
   it('answers, checks, reads feedback and tries again with only a keyboard', async () => {
     const { user, container } = renderPage('/practice?chapter=ch01')
-    screen.getByRole('combobox', { name: 'Chapter' }).focus()
+    // Start after the filters: the chapter select and "Only problems I got wrong" (#239).
+    screen.getByRole('checkbox', { name: 'Only problems I got wrong' }).focus()
 
     await user.tab()
     expect(screen.getAllByRole('radio')[0]).toHaveFocus()

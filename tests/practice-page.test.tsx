@@ -157,6 +157,7 @@ describe('PracticePage', () => {
     const { user } = renderPage('/practice?chapter=ch01')
     await user.tab()
     expect(select()).toHaveFocus()
+    await user.tab() // "Only problems I got wrong" (#239)
     await user.tab()
     expect(screen.getByRole('radio', { name: 'Right' })).toHaveFocus()
     await user.tab() // Check answer
