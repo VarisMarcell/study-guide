@@ -1,7 +1,8 @@
 import { useEffect, useId, useRef, useState, type ChangeEvent } from 'react'
-import { Link, useSearchParams } from 'react-router'
+import { Link, useLocation, useSearchParams } from 'react-router'
 import Button from '../components/Button'
 import { chapterLabel } from '../components/chapterLabel'
+import EmptyState from '../components/EmptyState'
 import ProblemCard from '../components/practice/ProblemCard'
 import { missedProblems } from '../components/practice/missed'
 import { useAnnounce } from '../components/useAnnounce'
@@ -33,12 +34,15 @@ function count(n: number) {
  * Pick a chapter (or all chapters) and step through its problems one at a
  * time with ProblemCard. The chapter lives in the URL so links from the
  * chapter page and refreshes work; an unknown id falls back to all chapters.
+ * A problem id after `#` (`/practice?chapter=ch05#ch05-pp-02`, from search,
+ * #234) opens at that problem; the Layout then focuses its question.
  *
  * Story #239 adds "Only problems I got wrong", kept in the URL as
  * `&only=missed`: only problems whose last saved answer was wrong.
  */
 export default function PracticePage() {
   const [searchParams, setSearchParams] = useSearchParams()
+  const linkedId = decodeURIComponent(useLocation().hash.slice(1))
   const chapter = getChapter(searchParams.get('chapter') ?? undefined)
   const onlyMissed = searchParams.get('only') === ONLY_MISSED
   const selectId = useId()
@@ -125,6 +129,7 @@ export default function PracticePage() {
       <ProblemStepper
         key={`${chapter?.id ?? ALL}-${onlyMissed ? ONLY_MISSED : ALL}`}
         chapter={chapter}
+        startAt={linkedId}
         onlyMissed={onlyMissed}
         onShowAll={showAll}
       />
@@ -147,10 +152,12 @@ type Focus = 'question' | 'summary' | null
  */
 function ProblemStepper({
   chapter,
+  startAt,
   onlyMissed,
   onShowAll,
 }: {
   chapter: Chapter | undefined
+  startAt?: string
   onlyMissed: boolean
   onShowAll: () => void
 }) {
@@ -162,7 +169,13 @@ function ProblemStepper({
   // The problems in this round: the whole set, or only the ones missed last time.
   const [round, setRound] = useState(allProblems)
   const [retrying, setRetrying] = useState(onlyMissed)
-  const [index, setIndex] = useState(0)
+  // Open at the linked problem, or problem 1 if the link names none in this set.
+  const [index, setIndex] = useState(() =>
+    Math.max(
+      0,
+      allProblems.findIndex((p) => p.id === startAt),
+    ),
+  )
   const [finished, setFinished] = useState(false)
   // The first answer to each problem in this round decides the score, so
   // "Try again" until it's right still counts as missed.
@@ -207,12 +220,12 @@ function ProblemStepper({
 
   if (allProblems.length === 0) {
     return (
-      <p className="practice__empty">
+      <EmptyState suggest="practice" chapterId={chapter?.id}>
         {chapter
-          ? `${chapterLabel(chapter.number, chapter.title)} has no practice problems yet. `
-          : 'There are no practice problems yet. '}
+          ? `Coming soon: ${chapterLabel(chapter.number, chapter.title)} has no practice problems yet. `
+          : 'Coming soon: there are no practice problems yet. '}
         {chapter && <Link to="/practice">Practice all chapters</Link>}
-      </p>
+      </EmptyState>
     )
   }
 
@@ -305,7 +318,8 @@ function ProblemStepper({
         Problem {index + 1} of {round.length}
       </p>
 
-      <div ref={cardRef}>
+      {/* The id lets a link (#ch05-pp-02) find this problem. */}
+      <div ref={cardRef} id={problem.id}>
         <ProblemCard
           key={problem.id}
           problem={problem}

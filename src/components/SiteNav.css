@@ -15,7 +15,7 @@
 .site-nav button {
   display: inline-flex;
   align-items: center;
-  gap: 0.5rem;
+  gap: var(--space-2);
   min-height: 44px;
   min-width: 44px;
   box-sizing: border-box;
@@ -31,12 +31,12 @@
 }
 
 .site-nav button {
-  padding: 0 0.75rem;
+  padding: 0 var(--space-3);
   font: inherit;
   color: var(--color-text, CanvasText);
   background: var(--color-surface, Canvas);
   border: 1px solid var(--color-border, CanvasText);
-  border-radius: 0.375rem;
+  border-radius: var(--radius-sm);
   cursor: pointer;
 }
 
@@ -100,10 +100,10 @@
   width: min(20rem, calc(100vw - 2rem));
   max-height: calc(100vh - 6rem);
   overflow-y: auto;
-  padding: 0.25rem 0.75rem;
+  padding: var(--space-1) var(--space-3);
   background: var(--color-bg, Canvas);
   border: 1px solid var(--color-border, CanvasText);
-  border-radius: 0.375rem;
+  border-radius: var(--radius-sm);
   box-shadow: 0 0.5rem 1.5rem rgb(0 0 0 / 0.15);
 }
 
@@ -118,7 +118,7 @@
 }
 
 .site-nav-chapter-list {
-  padding-left: 1rem;
+  padding-left: var(--space-4);
 }
 
 /* ---- Wider screens: inline links, chapters as a dropdown ---- */
@@ -133,7 +133,7 @@
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: 0.25rem 1rem;
+    gap: var(--space-1) var(--space-4);
     width: auto;
     max-height: none;
     overflow: visible;
@@ -162,10 +162,10 @@
     left: 0;
     z-index: 20;
     min-width: 18rem;
-    padding: 0.25rem 0.75rem;
+    padding: var(--space-1) var(--space-3);
     background: var(--color-bg, Canvas);
     border: 1px solid var(--color-border, CanvasText);
-    border-radius: 0.375rem;
+    border-radius: var(--radius-sm);
     box-shadow: 0 0.5rem 1.5rem rgb(0 0 0 / 0.15);
   }
 

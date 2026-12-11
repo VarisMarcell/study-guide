@@ -23,7 +23,11 @@ export interface SearchDocument {
   title: string
   /** Everything else that should match a query. */
   text: string
-  /** A hash-route path for `<Link to>`, e.g. `/chapter/ch05#ch05-retries`. */
+  /**
+   * A hash-route path for `<Link to>`. The part after `#` names what to open
+   * and focus: a section (`/chapter/ch05#ch05-retries`), a problem
+   * (`/practice?chapter=ch05#ch05-pp-02`) or a card (`/flashcards?chapter=ch05#ch05-fc-07`).
+   */
   href: string
 }
 
@@ -58,7 +62,7 @@ export function buildSearchDocuments(
             type: 'problem',
             title: entry.item.prompt,
             text: entry.item.choices.flatMap((c) => [c.text, c.feedback]).join('\n'),
-            href: `/practice?chapter=${chapter}`,
+            href: `/practice?chapter=${chapter}#${id}`,
           },
         ]
       case 'flashcard':
@@ -68,7 +72,7 @@ export function buildSearchDocuments(
             type: 'flashcard',
             title: entry.item.front,
             text: entry.item.back,
-            href: `/flashcards?chapter=${chapter}`,
+            href: `/flashcards?chapter=${chapter}#${id}`,
           },
         ]
       case 'animation':

@@ -106,9 +106,14 @@ describe('FlashcardsPage', () => {
   it('says so when a chapter has no cards yet', () => {
     renderPage('/flashcards?chapter=ch06')
     expect(
-      screen.getByText('There are no flash cards for 6. Three of Five yet.'),
+      screen.getByText('Coming soon: there are no flash cards for 6. Three of Five yet.'),
     ).toBeInTheDocument()
     expect(screen.queryByRole('button', { name: 'Show answer' })).not.toBeInTheDocument()
+    // Story #186: suggests a chapter that has cards.
+    expect(screen.getByRole('link', { name: 'Chapter 5: Exactly Once' })).toHaveAttribute(
+      'href',
+      '/flashcards?chapter=ch05',
+    )
   })
 
   it('ignores an unknown chapter in the URL', () => {
@@ -122,6 +127,8 @@ describe('FlashcardsPage', () => {
     chapterSelect().focus()
     await user.tab()
     expect(screen.getByRole('checkbox', { name: "Only cards I'm still learning" })).toHaveFocus()
+    await user.tab()
+    expect(screen.getByRole('link', { name: 'Print all 2 cards' })).toHaveFocus() // #185
     await user.tab()
     expect(screen.getByRole('button', { name: 'Previous' })).toHaveFocus()
     await user.tab()

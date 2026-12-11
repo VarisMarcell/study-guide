@@ -4,8 +4,8 @@
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 0.5rem 0.75rem;
-  margin: 1rem 0 1.5rem;
+  gap: var(--space-2) var(--space-3);
+  margin: var(--space-4) 0 var(--space-6);
 }
 
 .practice__filter label {
@@ -17,16 +17,16 @@
   min-width: 0;
   max-width: 100%;
   min-height: 44px;
-  padding: 0.25rem 0.5rem;
+  padding: var(--space-1) var(--space-2);
   border: 1px solid var(--color-border);
-  border-radius: 6px;
+  border-radius: var(--radius-sm);
   background: var(--color-bg);
   color: var(--color-text);
   font: inherit;
 }
 
 .practice__progress {
-  margin: 0 0 0.75rem;
+  margin: 0 0 var(--space-3);
   color: var(--color-text-muted);
   font-variant-numeric: tabular-nums;
 }
@@ -35,8 +35,8 @@
   display: flex;
   flex-wrap: wrap;
   justify-content: space-between;
-  gap: 0.75rem;
-  margin-top: 1rem;
+  gap: var(--space-3);
+  margin-top: var(--space-4);
 }
 
 /* Score summary (#179). Right and missed get a word and an icon, not only a color. */
@@ -45,13 +45,13 @@
 }
 
 .practice__results {
-  margin: 1rem 0;
-  padding-left: 1.5rem;
+  margin: var(--space-4) 0;
+  padding-left: var(--space-6);
   overflow-wrap: anywhere;
 }
 
 .practice__result {
-  margin-bottom: 0.75rem;
+  margin-bottom: var(--space-3);
 }
 
 .practice__result-status {
@@ -90,13 +90,13 @@
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  column-gap: 0.5rem;
+  column-gap: var(--space-2);
 }
 
 .practice__toggle label {
   display: inline-flex;
   align-items: center;
-  gap: 0.5rem;
+  gap: var(--space-2);
   min-height: 44px;
   cursor: pointer;
 }
@@ -112,5 +112,5 @@
 .practice__hint {
   flex-basis: 100%;
   color: var(--color-text-muted);
-  font-size: 0.875rem;
+  font-size: var(--font-size-xs);
 }
