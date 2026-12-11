@@ -2,6 +2,7 @@ import { useId, type MouseEvent } from 'react'
 import { useHref } from 'react-router'
 import type { Chapter } from '../content/types'
 import { sectionHeadingId } from './chapterLabel'
+import { scrollShortfall } from './scrollShortfall'
 
 /**
  * "On this page": one link per section of the chapter (story #182).
@@ -12,7 +13,17 @@ import { sectionHeadingId } from './chapterLabel'
  * heading and focuses it, without changing the route. The jump is instant,
  * never a smooth scroll, which also respects reduced motion.
  */
-export default function ChapterToc({ chapter }: { chapter: Chapter }) {
+type Props = {
+  chapter: Chapter
+  /**
+   * Called before the jump when the page is too short for the section to
+   * reach the top (#207). It must add that much space below the content
+   * synchronously, so the scroll that follows can use it.
+   */
+  onNeedRoom?: (pixels: number) => void
+}
+
+export default function ChapterToc({ chapter, onNeedRoom }: Props) {
   const chapterHref = useHref(`/chapter/${chapter.id}`)
   const titleId = useId()
 
@@ -25,6 +36,8 @@ export default function ChapterToc({ chapter }: { chapter: Chapter }) {
     const heading = document.getElementById(headingId)
     if (!heading) return
     heading.setAttribute('tabindex', '-1')
+    const shortfall = scrollShortfall(heading)
+    if (shortfall > 0) onNeedRoom?.(shortfall)
     heading.scrollIntoView({ block: 'start', behavior: 'instant' })
     heading.focus({ preventScroll: true })
   }

@@ -124,3 +124,61 @@ describe('accessibility', () => {
     await expectNoA11yViolations(container)
   })
 })
+
+// Story #207: the last sections of a short page can still reach the top.
+describe('room to scroll the last sections to the top', () => {
+  // jsdom has no layout, so fake one: the page is `pageHeight` tall in a
+  // 700 px window, and every heading sits at `headingTop`.
+  function fakeLayout(pageHeight: number, headingTop: number) {
+    vi.spyOn(document.documentElement, 'scrollHeight', 'get').mockReturnValue(pageHeight)
+    vi.spyOn(window, 'innerHeight', 'get').mockReturnValue(700)
+    vi.spyOn(HTMLHeadingElement.prototype, 'getBoundingClientRect').mockReturnValue({
+      top: headingTop,
+    } as DOMRect)
+  }
+  afterEach(() => {
+    vi.restoreAllMocks()
+  })
+
+  function room(container: HTMLElement) {
+    return container.querySelector<HTMLElement>('.chapter-scroll-room')
+  }
+
+  it('adds just enough hidden space when the page is too short', async () => {
+    const user = userEvent.setup()
+    const { container } = renderChapter('ch05')
+    expect(room(container)).toBeNull()
+
+    // Page 1500 tall in a 700 window: can scroll to 800, heading needs 1200.
+    fakeLayout(1500, 1200)
+    const toc = screen.getByRole('navigation', { name: 'On this page' })
+    await user.click(within(toc).getByRole('link', { name: 'The outbox' }))
+
+    expect(room(container)).toHaveStyle({ height: '400px' })
+    expect(room(container)).toHaveAttribute('aria-hidden', 'true')
+    expect(screen.getByRole('heading', { level: 2, name: 'The outbox' })).toHaveFocus()
+    await expectNoA11yViolations(container)
+  })
+
+  it('adds nothing when the section can already reach the top', async () => {
+    const user = userEvent.setup()
+    const { container } = renderChapter('ch05')
+    fakeLayout(5000, 1200)
+    const toc = screen.getByRole('navigation', { name: 'On this page' })
+    await user.click(within(toc).getByRole('link', { name: 'Races' }))
+    expect(room(container)).toBeNull()
+  })
+
+  it('starts the next chapter without the extra space', async () => {
+    const user = userEvent.setup()
+    const { container } = renderChapter('ch05')
+    fakeLayout(1500, 1200)
+    const toc = screen.getByRole('navigation', { name: 'On this page' })
+    await user.click(within(toc).getByRole('link', { name: 'The outbox' }))
+    expect(room(container)).not.toBeNull()
+
+    await user.click(screen.getByRole('link', { name: /Next chapter/ }))
+    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Chapter 6')
+    expect(room(container)).toBeNull()
+  })
+})
