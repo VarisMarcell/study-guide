@@ -2,3 +2,8 @@
 export function chapterLabel(number: number, title: string) {
   return number === 0 ? title : `${number}. ${title}`
 }
+
+/** "Introduction" or "Chapter 5: Exactly Once". Used as the chapter page's heading and title. */
+export function chapterHeading(chapter: { number: number; title: string }) {
+  return chapter.number === 0 ? chapter.title : `Chapter ${chapter.number}: ${chapter.title}`
+}
