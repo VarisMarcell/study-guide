@@ -52,7 +52,12 @@ describe('HomePage', () => {
   it('shows counts against the targets so gaps are visible', () => {
     const counts = [...main.matchAll(/<dt>(\w[\w ]*)<\/dt><dd>([^<]+(?:<!-- -->[^<]+)*)<\/dd>/g)]
     expect(counts.length).toBe(4 * 12)
-    expect(main).toMatch(/<dt>Problems<\/dt><dd>0(<!-- -->)?\/(<!-- -->)?15<\/dd>/)
-    expect(main).toMatch(/<dt>Flash cards<\/dt><dd>0(<!-- -->)?\/(<!-- -->)?20<\/dd>/)
+    // Match any count, not 0: chapters fill up over time and the test must not depend on that.
+    expect(main.match(/<dt>Problems<\/dt><dd>\d+(<!-- -->)?\/(<!-- -->)?15<\/dd>/g)).toHaveLength(
+      12,
+    )
+    expect(
+      main.match(/<dt>Flash cards<\/dt><dd>\d+(<!-- -->)?\/(<!-- -->)?20<\/dd>/g),
+    ).toHaveLength(12)
   })
 })
