@@ -89,7 +89,8 @@ export function validateContent(chapters: readonly Chapter[]): string[] {
         if (!c.feedback.trim()) errors.push(`${label}: choice ${i + 1} has no feedback`)
       })
       const texts = p.choices.map((c) => c.text.trim().toLowerCase())
-      if (new Set(texts).size !== texts.length) errors.push(`${label}: two choices have the same text`)
+      if (new Set(texts).size !== texts.length)
+        errors.push(`${label}: two choices have the same text`)
     }
   }
 

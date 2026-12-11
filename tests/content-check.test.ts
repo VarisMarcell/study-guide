@@ -65,7 +65,13 @@ function ch05(overrides: Partial<Chapter> = {}): Chapter {
   }
 }
 
-const card = { id: 'ch05-fc-01', chapter: 'ch05', section: 'outbox', front: 'F', back: 'B' } as const
+const card = {
+  id: 'ch05-fc-01',
+  chapter: 'ch05',
+  section: 'outbox',
+  front: 'F',
+  back: 'B',
+} as const
 
 describe('validateContent', () => {
   it('accepts valid content', () => {
@@ -111,7 +117,9 @@ describe('validateContent', () => {
         { text: 'B', correct: false, feedback: '  ' },
       ],
     })
-    expect(validateContent([ch05({ problems: [blank] })]).join()).toMatch(/choice 2 has no feedback/)
+    expect(validateContent([ch05({ problems: [blank] })]).join()).toMatch(
+      /choice 2 has no feedback/,
+    )
   })
 
   it('requires a text description on animations', () => {
