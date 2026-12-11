@@ -1,20 +1,21 @@
 /* Saved-progress box (story #177). Colors come only from tokens.css. */
 
 .reset-progress {
-  margin-top: 2.5rem;
-  padding-top: 1rem;
+  margin-top: var(--space-8);
+  padding-top: var(--space-4);
   border-top: 1px solid var(--color-border);
 }
 
 .reset-progress h2 {
   margin-top: 0;
-  font-size: 1.25rem;
+  font-size: var(--font-size-xl);
 }
 
 .reset-progress__confirm {
-  padding: 1rem;
+  /* The shared card look (#183). */
+  padding: var(--card-padding);
   border: 1px solid var(--color-border);
-  border-radius: 8px;
+  border-radius: var(--card-radius);
   background: var(--color-surface);
   color: var(--color-text);
 }
@@ -22,5 +23,5 @@
 .reset-progress__actions {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.75rem;
+  gap: var(--space-3);
 }
