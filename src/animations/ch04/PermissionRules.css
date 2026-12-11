@@ -1,0 +1,208 @@
+/* Chapter 4, animation 1 (story #86). Play/pause comes from AnimationFrame.css.
+   One 14 s cycle. Every keyframe starts on the finished picture, so the paused first
+   frame is the static fallback for reduced motion. */
+
+.ch04-perm__lane {
+  fill: var(--color-surface, transparent);
+  stroke: var(--color-border, currentColor);
+  stroke-width: 2;
+}
+
+.ch04-perm__kind {
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  fill: var(--color-text, currentColor);
+}
+
+.ch04-perm__outcome,
+.ch04-perm__caption {
+  font-size: 12px;
+  font-weight: 700;
+  fill: var(--color-text, currentColor);
+}
+
+.ch04-perm__outcome {
+  text-anchor: end;
+}
+
+.ch04-perm__caption {
+  font-size: 13px;
+  text-anchor: middle;
+}
+
+.ch04-perm__chip {
+  fill: none;
+  stroke: var(--color-text-muted, currentColor);
+  stroke-width: 1.5;
+}
+
+.ch04-perm__action {
+  font-size: 12px;
+  fill: var(--color-text, currentColor);
+}
+
+.ch04-perm__track {
+  stroke: var(--color-text-muted, currentColor);
+  stroke-width: 2;
+  stroke-dasharray: 4 4;
+}
+
+.ch04-perm__check {
+  fill: none;
+  stroke: var(--color-correct, currentColor);
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.ch04-perm__person {
+  fill: var(--color-text, currentColor);
+}
+
+.ch04-perm__barrier {
+  fill: var(--color-incorrect, currentColor);
+}
+
+.ch04-perm__token {
+  fill: var(--color-accent, currentColor);
+}
+
+.ch04-perm__token--0 {
+  animation: ch04-perm-token-0 14s linear infinite;
+}
+.ch04-perm__token--1 {
+  animation: ch04-perm-token-1 14s linear infinite;
+}
+.ch04-perm__token--2 {
+  animation: ch04-perm-token-2 14s linear infinite;
+}
+.ch04-perm__outcome--0 {
+  animation: ch04-perm-at-35 14s linear infinite;
+}
+.ch04-perm__outcome--1 {
+  animation: ch04-perm-at-45 14s linear infinite;
+}
+.ch04-perm__outcome--2 {
+  animation: ch04-perm-at-56 14s linear infinite;
+}
+.ch04-perm__caption--1 {
+  animation: ch04-perm-cap-1 14s linear infinite;
+}
+.ch04-perm__caption--2 {
+  animation: ch04-perm-cap-2 14s linear infinite;
+}
+
+/* allow runs the whole track; ask stops at the person; deny stops at the barrier */
+@keyframes ch04-perm-token-0 {
+  0%,
+  9% {
+    transform: translate(366px, 84px);
+  }
+  11%,
+  15% {
+    transform: translate(22px, 84px);
+  }
+  35%,
+  100% {
+    transform: translate(366px, 84px);
+  }
+}
+@keyframes ch04-perm-token-1 {
+  0%,
+  9% {
+    transform: translate(188px, 180px);
+  }
+  11%,
+  35% {
+    transform: translate(22px, 180px);
+  }
+  45%,
+  100% {
+    transform: translate(188px, 180px);
+  }
+}
+@keyframes ch04-perm-token-2 {
+  0%,
+  9% {
+    transform: translate(106px, 276px);
+  }
+  11%,
+  50% {
+    transform: translate(22px, 276px);
+  }
+  56%,
+  100% {
+    transform: translate(106px, 276px);
+  }
+}
+@keyframes ch04-perm-cap-1 {
+  0%,
+  9% {
+    opacity: 0;
+  }
+  11%,
+  58% {
+    opacity: 1;
+  }
+  60%,
+  100% {
+    opacity: 0;
+  }
+}
+@keyframes ch04-perm-cap-2 {
+  0%,
+  9% {
+    opacity: 1;
+  }
+  11%,
+  59% {
+    opacity: 0;
+  }
+  61%,
+  100% {
+    opacity: 1;
+  }
+}
+@keyframes ch04-perm-at-35 {
+  0%,
+  9% {
+    opacity: 1;
+  }
+  11%,
+  35% {
+    opacity: 0;
+  }
+  37%,
+  100% {
+    opacity: 1;
+  }
+}
+@keyframes ch04-perm-at-45 {
+  0%,
+  9% {
+    opacity: 1;
+  }
+  11%,
+  45% {
+    opacity: 0;
+  }
+  47%,
+  100% {
+    opacity: 1;
+  }
+}
+@keyframes ch04-perm-at-56 {
+  0%,
+  9% {
+    opacity: 1;
+  }
+  11%,
+  56% {
+    opacity: 0;
+  }
+  58%,
+  100% {
+    opacity: 1;
+  }
+}
