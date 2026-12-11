@@ -23,6 +23,8 @@ describe('print.css', () => {
   it.each([
     '.skip-link',
     '.site-nav',
+    '.header-search',
+    '.theme-switch',
     '.layout-footer',
     '.animation-frame__controls',
     '.chapter-toc',
@@ -56,6 +58,11 @@ describe('tokens.css when printing', () => {
   it('applies the dark theme on screens only, so paper gets the light theme', () => {
     expect(tokens).toMatch(/@media screen and \(prefers-color-scheme: dark\)/)
     expect(tokens).not.toMatch(/@media \(prefers-color-scheme: dark\)/)
+  })
+
+  it('keeps a dark theme chosen with the theme switch (#184) to screens too', () => {
+    const css = tokens.replace(/\/\*[\s\S]*?\*\//g, '')
+    expect(css).toMatch(/@media screen \{\s*:root\[data-theme='dark'\]/)
   })
 
   it('still lets the contrast test read the dark theme', () => {

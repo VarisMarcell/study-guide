@@ -12,6 +12,11 @@
  */
 
 @media print {
+  /* Native controls print light too, whatever theme is chosen on screen. */
+  :root {
+    color-scheme: light;
+  }
+
   /* Paper is white: no page background, no surface tint on cards. */
   html,
   body {
@@ -20,6 +25,8 @@
 
   .skip-link,
   .site-nav,
+  .header-search,
+  .theme-switch,
   .layout-footer,
   .animation-frame__controls,
   .chapter-study,
