@@ -115,7 +115,9 @@ describe('SearchPage', () => {
     expect(item.getByText('Explanation')).toBeInTheDocument()
     expect(item.getByText('1. Fixture One')).toBeInTheDocument()
     // Markdown is dropped from the snippet.
-    expect(item.getByText('All about idempotency.')).toBeInTheDocument()
+    expect(explanation.querySelector('.search-result__snippet')).toHaveTextContent(
+      'All about idempotency.',
+    )
     expect(item.getByRole('link')).toHaveAttribute('href', '/chapter/ch01#ch01-fixture-section')
 
     const list = within(resultList())
