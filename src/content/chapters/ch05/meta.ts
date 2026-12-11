@@ -7,6 +7,7 @@ export const meta: ChapterMeta = {
   number: 5,
   title: 'Exactly Once',
   sections: [
+    { id: 'the-incident', title: 'The incident: CircleCI duplicate reruns' },
     { id: 'races', title: 'Races' },
     { id: 'at-least-once', title: 'At-least-once delivery' },
     { id: 'idempotency-keys', title: 'Idempotency keys' },

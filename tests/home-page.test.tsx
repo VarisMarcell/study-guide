@@ -2,6 +2,7 @@ import { renderToString } from 'react-dom/server'
 import { MemoryRouter, useRoutes } from 'react-router'
 import { describe, expect, it } from 'vitest'
 import { getChapters } from '../src/content/api'
+import { TARGETS } from '../src/content/validate'
 import { routes } from '../src/routes'
 
 function App() {
@@ -50,9 +51,17 @@ describe('HomePage', () => {
   })
 
   it('shows counts against the targets so gaps are visible', () => {
-    const counts = [...main.matchAll(/<dt>(\w[\w ]*)<\/dt><dd>([^<]+(?:<!-- -->[^<]+)*)<\/dd>/g)]
-    expect(counts.length).toBe(4 * 12)
-    expect(main).toMatch(/<dt>Problems<\/dt><dd>0(<!-- -->)?\/(<!-- -->)?15<\/dd>/)
-    expect(main).toMatch(/<dt>Flash cards<\/dt><dd>0(<!-- -->)?\/(<!-- -->)?20<\/dd>/)
+    // Read the rendered counts in order and compare them with what the content
+    // API says, so the test holds however much content each chapter has.
+    const counts = [
+      ...main.matchAll(/<dt>(\w[\w ]*)<\/dt><dd>([^<]+(?:<!-- -->[^<]+)*)<\/dd>/g),
+    ].map((m) => [m[1], m[2].replaceAll('<!-- -->', '')])
+    const expected = getChapters().flatMap((c) => [
+      ['Explanations', `${c.explanations.length}`],
+      ['Animations', `${c.animations.length}/${TARGETS.animations}`],
+      ['Problems', `${c.problems.length}/${TARGETS.problems}`],
+      ['Flash cards', `${c.flashcards.length}/${TARGETS.flashcards}`],
+    ])
+    expect(counts).toEqual(expected)
   })
 })

@@ -70,19 +70,6 @@
   opacity: 0.6;
 }
 
-/* Read by screen readers, not shown on screen. */
-.fc-visually-hidden {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  margin: -1px;
-  padding: 0;
-  overflow: hidden;
-  clip: rect(0 0 0 0);
-  white-space: nowrap;
-  border: 0;
-}
-
 /* The turn animation only runs for people who haven't asked for less motion.
    With reduced motion, the new side simply appears. */
 @media (prefers-reduced-motion: no-preference) {

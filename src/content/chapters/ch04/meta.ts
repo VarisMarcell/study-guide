@@ -7,11 +7,14 @@ export const meta: ChapterMeta = {
   number: 4,
   title: 'Code to Production',
   sections: [
+    { id: 'permission-rules', title: 'Permission rules and human in the loop' },
     { id: 'mutation-property-testing', title: 'Mutation and property testing' },
+    { id: 'contract-testing', title: 'Contract testing' },
     { id: 'static-analysis', title: 'Static analysis' },
     { id: 'secrets', title: 'Secrets' },
     { id: 'hallucinated-dependencies', title: 'Hallucinated dependencies' },
     { id: 'agent-review', title: 'Agent review' },
+    { id: 'evals', title: 'Evals for probabilistic parts' },
     { id: 'risk-tiers', title: 'Risk tiers' },
   ],
 }

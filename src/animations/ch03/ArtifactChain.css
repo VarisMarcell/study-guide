@@ -1,0 +1,334 @@
+/* Chapter 3, animation 1 (story #85). Play/pause comes from AnimationFrame.css.
+   One 14 s cycle. Every keyframe starts on the finished picture, so the paused first
+   frame is the static fallback for reduced motion. */
+
+.ch03-chain__box {
+  fill: var(--color-surface, transparent);
+  stroke: var(--color-border, currentColor);
+  stroke-width: 2;
+}
+
+.ch03-chain__box--code {
+  stroke: var(--color-accent, currentColor);
+}
+
+.ch03-chain__kind {
+  font-size: 12px;
+  font-weight: 700;
+  fill: var(--color-text, currentColor);
+}
+
+.ch03-chain__text {
+  font-size: 12px;
+  fill: var(--color-text, currentColor);
+}
+
+.ch03-chain__check {
+  fill: none;
+  stroke: var(--color-accent, currentColor);
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.ch03-chain__gate-line {
+  stroke: var(--color-text, currentColor);
+  stroke-width: 2;
+  stroke-dasharray: 6 4;
+}
+
+.ch03-chain__gate-label,
+.ch03-chain__caption {
+  font-size: 13px;
+  font-weight: 700;
+  text-anchor: middle;
+  fill: var(--color-text, currentColor);
+}
+
+/* Cards appear every 8 % from 12 %; each is checked off 5 % later. The gate follows the
+   approved plan, and the code comes last. Captions take turns. */
+.ch03-chain__card--0 {
+  animation: ch03-chain-at-12 14s linear infinite;
+}
+.ch03-chain__card--0 .ch03-chain__check {
+  animation: ch03-chain-at-17 14s linear infinite;
+}
+.ch03-chain__card--1 {
+  animation: ch03-chain-at-20 14s linear infinite;
+}
+.ch03-chain__card--1 .ch03-chain__check {
+  animation: ch03-chain-at-25 14s linear infinite;
+}
+.ch03-chain__card--2 {
+  animation: ch03-chain-at-28 14s linear infinite;
+}
+.ch03-chain__card--2 .ch03-chain__check {
+  animation: ch03-chain-at-33 14s linear infinite;
+}
+.ch03-chain__card--3 {
+  animation: ch03-chain-at-36 14s linear infinite;
+}
+.ch03-chain__card--3 .ch03-chain__check {
+  animation: ch03-chain-at-41 14s linear infinite;
+}
+.ch03-chain__card--4 {
+  animation: ch03-chain-at-44 14s linear infinite;
+}
+.ch03-chain__card--4 .ch03-chain__check {
+  animation: ch03-chain-at-49 14s linear infinite;
+}
+.ch03-chain__card--5 {
+  animation: ch03-chain-at-52 14s linear infinite;
+}
+.ch03-chain__card--5 .ch03-chain__check {
+  animation: ch03-chain-at-57 14s linear infinite;
+}
+.ch03-chain__gate {
+  animation: ch03-chain-at-60 14s linear infinite;
+}
+.ch03-chain__code {
+  animation: ch03-chain-at-66 14s linear infinite;
+}
+.ch03-chain__caption--1 {
+  animation: ch03-chain-cap-1 14s linear infinite;
+}
+.ch03-chain__caption--2 {
+  animation: ch03-chain-cap-2 14s linear infinite;
+}
+.ch03-chain__caption--3 {
+  animation: ch03-chain-cap-3 14s linear infinite;
+}
+@keyframes ch03-chain-at-12 {
+  0%,
+  9% {
+    opacity: 1;
+  }
+  11%,
+  12% {
+    opacity: 0;
+  }
+  14%,
+  100% {
+    opacity: 1;
+  }
+}
+@keyframes ch03-chain-at-17 {
+  0%,
+  9% {
+    opacity: 1;
+  }
+  11%,
+  17% {
+    opacity: 0;
+  }
+  19%,
+  100% {
+    opacity: 1;
+  }
+}
+@keyframes ch03-chain-at-20 {
+  0%,
+  9% {
+    opacity: 1;
+  }
+  11%,
+  20% {
+    opacity: 0;
+  }
+  22%,
+  100% {
+    opacity: 1;
+  }
+}
+@keyframes ch03-chain-at-25 {
+  0%,
+  9% {
+    opacity: 1;
+  }
+  11%,
+  25% {
+    opacity: 0;
+  }
+  27%,
+  100% {
+    opacity: 1;
+  }
+}
+@keyframes ch03-chain-at-28 {
+  0%,
+  9% {
+    opacity: 1;
+  }
+  11%,
+  28% {
+    opacity: 0;
+  }
+  30%,
+  100% {
+    opacity: 1;
+  }
+}
+@keyframes ch03-chain-at-33 {
+  0%,
+  9% {
+    opacity: 1;
+  }
+  11%,
+  33% {
+    opacity: 0;
+  }
+  35%,
+  100% {
+    opacity: 1;
+  }
+}
+@keyframes ch03-chain-at-36 {
+  0%,
+  9% {
+    opacity: 1;
+  }
+  11%,
+  36% {
+    opacity: 0;
+  }
+  38%,
+  100% {
+    opacity: 1;
+  }
+}
+@keyframes ch03-chain-at-41 {
+  0%,
+  9% {
+    opacity: 1;
+  }
+  11%,
+  41% {
+    opacity: 0;
+  }
+  43%,
+  100% {
+    opacity: 1;
+  }
+}
+@keyframes ch03-chain-at-44 {
+  0%,
+  9% {
+    opacity: 1;
+  }
+  11%,
+  44% {
+    opacity: 0;
+  }
+  46%,
+  100% {
+    opacity: 1;
+  }
+}
+@keyframes ch03-chain-at-49 {
+  0%,
+  9% {
+    opacity: 1;
+  }
+  11%,
+  49% {
+    opacity: 0;
+  }
+  51%,
+  100% {
+    opacity: 1;
+  }
+}
+@keyframes ch03-chain-at-52 {
+  0%,
+  9% {
+    opacity: 1;
+  }
+  11%,
+  52% {
+    opacity: 0;
+  }
+  54%,
+  100% {
+    opacity: 1;
+  }
+}
+@keyframes ch03-chain-at-57 {
+  0%,
+  9% {
+    opacity: 1;
+  }
+  11%,
+  57% {
+    opacity: 0;
+  }
+  59%,
+  100% {
+    opacity: 1;
+  }
+}
+@keyframes ch03-chain-at-60 {
+  0%,
+  9% {
+    opacity: 1;
+  }
+  11%,
+  60% {
+    opacity: 0;
+  }
+  62%,
+  100% {
+    opacity: 1;
+  }
+}
+@keyframes ch03-chain-at-66 {
+  0%,
+  9% {
+    opacity: 1;
+  }
+  11%,
+  66% {
+    opacity: 0;
+  }
+  68%,
+  100% {
+    opacity: 1;
+  }
+}
+@keyframes ch03-chain-cap-1 {
+  0%,
+  62% {
+    opacity: 1;
+  }
+  64%,
+  100% {
+    opacity: 0;
+  }
+}
+@keyframes ch03-chain-cap-2 {
+  0%,
+  64% {
+    opacity: 0;
+  }
+  66%,
+  80% {
+    opacity: 1;
+  }
+  82%,
+  100% {
+    opacity: 0;
+  }
+}
+@keyframes ch03-chain-cap-3 {
+  0%,
+  82% {
+    opacity: 0;
+  }
+  84%,
+  97% {
+    opacity: 1;
+  }
+  99%,
+  100% {
+    opacity: 0;
+  }
+}

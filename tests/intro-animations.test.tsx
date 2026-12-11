@@ -1,7 +1,8 @@
 import { renderToString } from 'react-dom/server'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import SlowerIsntSafer, * as slower from '../src/animations/intro/SlowerIsntSafer'
-import TheGap, * as gap from '../src/animations/intro/TheGap'
+import SlowerIsntSafer from '../src/animations/intro/SlowerIsntSafer'
+import { slowerIsntSafer as slower, theGap as gap } from '../src/animations/intro/text'
+import TheGap from '../src/animations/intro/TheGap'
 
 // Story #80. Same approach as tests/animation.test.tsx: stub matchMedia and
 // server-render until #16 adds jsdom and Testing Library.

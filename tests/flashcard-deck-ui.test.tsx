@@ -2,8 +2,9 @@
 // Uses fixture cards, not real chapter content, so content changes can't break it.
 import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import FlashCardDeck, { type DeckCard } from '../src/components/flashcards/FlashCardDeck'
+import { AnnounceContext } from '../src/components/useAnnounce'
 
 const cards: DeckCard[] = [
   {
@@ -18,16 +19,27 @@ const cards: DeckCard[] = [
   { id: 'ch05-fc-03', chapter: 'ch05', section: 'races', front: 'Front three', back: 'Back three' },
 ]
 
+// Announcements go through the shared announcer (#28); this records them.
+// tests/announce.test.tsx checks that the announcer reads them out.
 function setup(deck: DeckCard[] = cards) {
   const user = userEvent.setup()
-  const view = render(<FlashCardDeck cards={deck} />)
-  const liveRegion = view.container.querySelector('[aria-live="polite"]')
-  return { user, liveRegion }
+  const announce = vi.fn()
+  render(
+    <AnnounceContext.Provider value={announce}>
+      <FlashCardDeck cards={deck} />
+    </AnnounceContext.Provider>,
+  )
+  return { user, announce }
 }
 
 const button = (name: string) => screen.getByRole('button', { name })
 
 describe('FlashCardDeck', () => {
+  it('has no live region of its own; it uses the Layout’s shared one (#29)', () => {
+    const { container } = render(<FlashCardDeck cards={cards} />)
+    expect(container.querySelector('[aria-live], [role="status"], [role="alert"]')).toBeNull()
+  })
+
   it('shows only the front of the first card', () => {
     setup()
     expect(screen.getByText('Card 1 of 3')).toBeInTheDocument()
@@ -56,29 +68,29 @@ describe('FlashCardDeck', () => {
   })
 
   it('flips to the answer and back, announcing each side', async () => {
-    const { user, liveRegion } = setup()
+    const { user, announce } = setup()
 
     await user.click(button('Show answer'))
     expect(screen.getByText('Back one')).toBeInTheDocument()
     expect(screen.queryByText('Front one')).not.toBeInTheDocument()
     expect(screen.getByText('Answer')).toBeInTheDocument()
-    expect(liveRegion).toHaveTextContent('Answer: Back one')
+    expect(announce).toHaveBeenLastCalledWith('Answer: Back one')
 
     await user.click(button('Show question'))
     expect(screen.getByText('Front one')).toBeInTheDocument()
     expect(screen.queryByText('Back one')).not.toBeInTheDocument()
-    expect(liveRegion).toHaveTextContent('Question: Front one')
+    expect(announce).toHaveBeenLastCalledWith('Question: Front one')
   })
 
   it('moves between cards front up, announcing the new card', async () => {
-    const { user, liveRegion } = setup()
+    const { user, announce } = setup()
 
     await user.click(button('Show answer'))
     await user.click(button('Next'))
     expect(screen.getByText('Card 2 of 3')).toBeInTheDocument()
     expect(screen.getByText('Front two')).toBeInTheDocument()
     expect(screen.queryByText('Back two')).not.toBeInTheDocument()
-    expect(liveRegion).toHaveTextContent('Card 2 of 3. Question: Front two')
+    expect(announce).toHaveBeenLastCalledWith('Card 2 of 3. Question: Front two')
 
     await user.click(button('Previous'))
     expect(screen.getByText('Card 1 of 3')).toBeInTheDocument()
@@ -86,7 +98,7 @@ describe('FlashCardDeck', () => {
   })
 
   it('marks Previous unavailable on the first card and keeps focus there', async () => {
-    const { user, liveRegion } = setup()
+    const { user, announce } = setup()
     const previous = button('Previous')
     expect(previous).toHaveAttribute('aria-disabled', 'true')
     expect(button('Next')).toHaveAttribute('aria-disabled', 'false')
@@ -94,11 +106,11 @@ describe('FlashCardDeck', () => {
     await user.click(previous)
     expect(previous).toHaveFocus()
     expect(screen.getByText('Card 1 of 3')).toBeInTheDocument()
-    expect(liveRegion).toHaveTextContent('This is the first card.')
+    expect(announce).toHaveBeenLastCalledWith('This is the first card.')
   })
 
   it('marks Next unavailable on the last card and keeps focus there', async () => {
-    const { user, liveRegion } = setup()
+    const { user, announce } = setup()
     const next = button('Next')
     await user.click(next)
     await user.click(next)
@@ -108,13 +120,13 @@ describe('FlashCardDeck', () => {
 
     await user.click(next)
     expect(screen.getByText('Card 3 of 3')).toBeInTheDocument()
-    expect(liveRegion).toHaveTextContent('This is the last card.')
+    expect(announce).toHaveBeenLastCalledWith('This is the last card.')
 
-    // Pressing it again still changes the live region, so it is read out again.
-    const before = liveRegion?.textContent
+    // Pressing it again announces it again (the announcer makes sure it's re-read).
+    const calls = announce.mock.calls.length
     await user.click(next)
-    expect(liveRegion?.textContent).not.toBe(before)
-    expect(liveRegion).toHaveTextContent('This is the last card.')
+    expect(announce).toHaveBeenCalledTimes(calls + 1)
+    expect(announce).toHaveBeenLastCalledWith('This is the last card.')
   })
 
   it('works with only a keyboard', async () => {
