@@ -1,0 +1,129 @@
+/*
+ * Printing (story #185). Checked by tests/print.test.ts.
+ *
+ * - Colors: tokens.css only applies the dark theme on screens, so printouts
+ *   always use the light theme: dark text on white paper.
+ * - Only what's worth reading on paper prints. Navigation, the skip link, the
+ *   footer and controls that need a screen (Play/Pause, Previous/Next, Print)
+ *   are hidden.
+ * - Animations print their first frame (printFirstFrame.ts rewinds them) with
+ *   their written description.
+ * - Wide code and tables wrap or shrink instead of being cut off at the edge.
+ */
+
+@media print {
+  /* Native controls print light too, whatever theme is chosen on screen. */
+  :root {
+    color-scheme: light;
+  }
+
+  /* Paper is white: no page background, no surface tint on cards. */
+  html,
+  body {
+    background: none;
+  }
+
+  .skip-link,
+  .site-nav,
+  .header-search,
+  .theme-switch,
+  .layout-footer,
+  .animation-frame__controls,
+  .chapter-study,
+  .chapter-toc,
+  .chapter-pager,
+  .fc-page-filter,
+  .fc-controls,
+  .practice__filter,
+  .practice__nav,
+  .reset-progress,
+  .print-cards__actions,
+  .no-print {
+    display: none !important;
+  }
+
+  .layout-header {
+    padding-block: 0 var(--space-2);
+  }
+
+  /* Use the paper's full width instead of the screen's reading width. */
+  .layout-main,
+  .layout-main > * {
+    max-width: none;
+  }
+
+  .layout-main {
+    padding: 0;
+  }
+
+  /* Cards keep their border, so they still read as boxes, without the tint. */
+  .home-chapter,
+  .problem-card,
+  .fc-card,
+  .animation-frame,
+  .animation-placeholder,
+  .print-card {
+    background: none;
+    max-width: none;
+  }
+
+  /* Links: the text is what matters on paper. */
+  a {
+    color: inherit;
+  }
+
+  /* Keep a heading with what follows it, and boxes in one piece. */
+  h1,
+  h2,
+  h3,
+  legend {
+    break-after: avoid;
+  }
+
+  .animation-frame,
+  .animation-placeholder,
+  .chapter-explanation pre,
+  .print-card,
+  .fc-card,
+  .problem-card,
+  table,
+  tr {
+    break-inside: avoid;
+  }
+
+  /* Wide tables and code never get cut off at the page edge. */
+  .scroll-area {
+    overflow: visible;
+  }
+
+  table {
+    width: 100%;
+    font-size: var(--font-size-xs);
+  }
+
+  pre,
+  code {
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
+
+  /* The Layout moves focus to the page heading (tabindex="-1") after every
+     navigation. Don't print that ring: there's nothing to focus on paper. */
+  [tabindex='-1']:focus {
+    outline: none !important;
+  }
+
+  /* Printers split block lists between pages more cleanly than grids. */
+  .print-cards__list {
+    display: block;
+  }
+
+  .print-card + .print-card {
+    margin-top: var(--space-3);
+  }
+
+  /* No animation is running on paper; it's paused on its first frame. */
+  .animation-frame__stage * {
+    animation-play-state: paused !important;
+  }
+}

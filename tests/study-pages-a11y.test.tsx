@@ -95,6 +95,7 @@ describe('Flash cards page', () => {
 
     screen.getByRole('combobox', { name: 'Chapter' }).focus()
     await user.tab() // "Only cards I'm still learning" (#178)
+    await user.tab() // "Print all … cards" (#185)
     await user.tab()
     await user.tab()
     expect(button('Show answer')).toHaveFocus()

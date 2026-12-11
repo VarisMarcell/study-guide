@@ -17,6 +17,7 @@
  * device (prefers-color-scheme). The theme switch sets data-theme="light" or
  * "dark" to override it. The dark values appear twice, once for each way of
  * getting dark; tests/contrast.test.ts fails if the two copies differ.
+ * Both dark blocks apply on screens only, so printouts are always light (#185).
  */
 
 :root {
@@ -99,8 +100,9 @@
   color-scheme: light;
 }
 
-/* The device is dark and the user hasn't chosen light. */
-@media (prefers-color-scheme: dark) {
+/* The device is dark and the user hasn't chosen light. Screens only: printouts
+   always use the light theme, dark text on white paper (story #185). */
+@media screen and (prefers-color-scheme: dark) {
   :root:not([data-theme='light']) {
     --color-bg: #0f141c;
     --color-surface: #1a2130;
@@ -123,26 +125,29 @@
   }
 }
 
-/* Chosen dark, whatever the device says. Same values as the block above. */
-:root[data-theme='dark'] {
-  color-scheme: dark;
+/* Chosen dark, whatever the device says. Same values as the block above.
+   Screens only, like the block above, so a dark choice still prints light. */
+@media screen {
+  :root[data-theme='dark'] {
+    color-scheme: dark;
 
-  --color-bg: #0f141c;
-  --color-surface: #1a2130;
+    --color-bg: #0f141c;
+    --color-surface: #1a2130;
 
-  --color-text: #e6eaf2;
-  --color-text-muted: #a8b2c4;
+    --color-text: #e6eaf2;
+    --color-text-muted: #a8b2c4;
 
-  --color-accent: #8ab4ff;
-  --color-accent-hover: #b4cdff;
-  --color-on-accent: #0f141c;
+    --color-accent: #8ab4ff;
+    --color-accent-hover: #b4cdff;
+    --color-on-accent: #0f141c;
 
-  --color-border: #7c879b;
+    --color-border: #7c879b;
 
-  --color-focus: #fdba74;
+    --color-focus: #fdba74;
 
-  --color-correct: #4ade80;
-  --color-correct-bg: #0d2a1a;
-  --color-incorrect: #fca5a5;
-  --color-incorrect-bg: #2d1214;
+    --color-correct: #4ade80;
+    --color-correct-bg: #0d2a1a;
+    --color-incorrect: #fca5a5;
+    --color-incorrect-bg: #2d1214;
+  }
 }
