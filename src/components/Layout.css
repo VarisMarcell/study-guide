@@ -75,6 +75,12 @@
 }
 
 .layout-footer {
+  /* The course line and the theme switch (#184) sit side by side, and wrap on a phone. */
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3) var(--space-6);
   font-size: var(--font-size-xs);
   color: var(--color-text-muted);
   border-top: 1px solid var(--color-border);

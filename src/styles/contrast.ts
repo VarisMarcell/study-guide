@@ -82,14 +82,33 @@ function readVars(block: string): Theme {
 /**
  * Reads the light and dark themes out of tokens.css. The dark theme is the
  * light one with the `prefers-color-scheme: dark` overrides applied.
+ * `forcedDark` is the `[data-theme='dark']` block the theme switch uses (#184),
+ * which must repeat those overrides exactly.
  */
-export function parseThemes(css: string): { light: Theme; dark: Theme; darkOverrides: Theme } {
+export function parseThemes(css: string): {
+  light: Theme
+  dark: Theme
+  darkOverrides: Theme
+  forcedDark: Theme
+} {
   const noComments = css.replace(/\/\*[\s\S]*?\*\//g, '')
-  // Matches `@media (prefers-color-scheme: dark)` and `@media screen and (…dark)`.
-  const darkStart = noComments.search(/@media[^{]*\(\s*prefers-color-scheme:\s*dark\s*\)/)
-  const lightPart = darkStart === -1 ? noComments : noComments.slice(0, darkStart)
-  const darkPart = darkStart === -1 ? '' : noComments.slice(darkStart)
+  const darkStart = noComments.search(/@media\s*\(\s*prefers-color-scheme:\s*dark\s*\)/)
+  const forcedStart = noComments.search(/:root\[data-theme=['"]dark['"]\]\s*\{/)
+  const ends = [darkStart, forcedStart].filter((i) => i !== -1)
+  const lightPart = ends.length ? noComments.slice(0, Math.min(...ends)) : noComments
+  const blockAt = (start: number) => {
+    if (start === -1) return ''
+    // From the opening brace to the brace that closes it.
+    let i = noComments.indexOf('{', start) + 1
+    const from = i
+    for (let depth = 1; depth > 0 && i < noComments.length; i++) {
+      if (noComments[i] === '{') depth++
+      if (noComments[i] === '}') depth--
+    }
+    return noComments.slice(from, i - 1)
+  }
   const light = readVars(lightPart)
-  const darkOverrides = readVars(darkPart)
-  return { light, dark: { ...light, ...darkOverrides }, darkOverrides }
+  const darkOverrides = readVars(blockAt(darkStart))
+  const forcedDark = readVars(blockAt(forcedStart))
+  return { light, dark: { ...light, ...darkOverrides }, darkOverrides, forcedDark }
 }

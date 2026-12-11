@@ -30,7 +30,7 @@ Use these for `margin`, `padding` and `gap`. Pick the closest step rather than a
 | `--space-7` | 2rem    | between page sections                    |
 | `--space-8` | 2.5rem  | before a page's closing section          |
 
-Tiny nudges (a 1–2px border offset, `0.125rem` inside a tag) don't need a token.
+Tiny nudges (a 1–2px border offset or corner, `0.125rem` inside a tag) don't need a token.
 
 ## Corners
 

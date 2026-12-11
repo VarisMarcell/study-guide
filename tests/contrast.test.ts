@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest'
 import { MIN_RATIO, PAIRINGS, contrastRatio, parseThemes } from '../src/styles/contrast'
 
 const css = readFileSync(new URL('../src/styles/tokens.css', import.meta.url), 'utf8')
-const { light, dark, darkOverrides } = parseThemes(css)
+const { light, dark, darkOverrides, forcedDark } = parseThemes(css)
 const colorTokens = Object.keys(light).filter((k) => k.startsWith('--color-'))
 
 describe('contrastRatio', () => {
@@ -24,6 +24,12 @@ describe('tokens.css', () => {
   it('overrides every color token in the dark theme', () => {
     const missing = colorTokens.filter((k) => !(k in darkOverrides))
     expect(missing).toEqual([])
+  })
+
+  // Story #184: choosing Dark in the theme switch must look exactly like a dark device.
+  it('gives the chosen dark theme the same values as the device dark theme', () => {
+    expect(Object.keys(forcedDark).length).toBeGreaterThan(0)
+    expect(forcedDark).toEqual(darkOverrides)
   })
 
   it('only pairs tokens that exist', () => {

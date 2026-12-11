@@ -1,5 +1,26 @@
 /* Home page (#47). Colors use the shared tokens (#23). */
 
+/* "Continue studying" (#181): the main action on the page, so 44 px tall. */
+.home-continue {
+  margin: var(--space-5) 0 0;
+}
+
+.home-continue a {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 var(--space-2);
+  min-height: 44px;
+  padding: var(--space-2) var(--space-4);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+}
+
+.home-continue-action {
+  font-weight: 700;
+}
+
 /* The chapter grid may use the full content width, not the reading width. */
 .layout-main > .home-chapters {
   max-width: none;
@@ -54,29 +75,8 @@
   font-size: var(--font-size-sm);
 }
 
-.home-counts {
-  display: grid;
-  /* Two columns when there's room, one on the narrowest phones. */
-  grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr));
-  gap: var(--space-1) var(--space-4);
+.home-progress {
   margin: 0;
-  font-size: var(--font-size-sm);
-}
-
-.home-counts div {
-  display: flex;
-  justify-content: space-between;
-  gap: var(--space-2);
-}
-
-.home-counts dt,
-.home-counts dd {
-  white-space: nowrap;
-}
-
-.home-counts dd {
-  margin: 0;
-  font-variant-numeric: tabular-nums;
   font-weight: 600;
 }
 

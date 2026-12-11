@@ -4,6 +4,19 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>CPTR-495 Study Guide</title>
+    <!--
+      Theme (story #184): put the saved theme on <html> before the first paint,
+      so a dark-theme choice never flashes light. Same key and values as
+      src/theme/theme.ts; tests/theme.test.tsx checks they match.
+    -->
+    <script>
+      try {
+        var theme = localStorage.getItem('study-guide:theme')
+        if (theme === 'light' || theme === 'dark') {
+          document.documentElement.setAttribute('data-theme', theme)
+        }
+      } catch (e) {}
+    </script>
   </head>
   <body>
     <div id="root"></div>

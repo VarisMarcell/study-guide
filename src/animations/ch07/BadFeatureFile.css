@@ -1,0 +1,310 @@
+/* Chapter 7, animation 1 (story #89). Play/pause comes from AnimationFrame.css.
+   One 14 s cycle. Every keyframe starts on the finished picture, so the paused first
+   frame is the static fallback for reduced motion. */
+
+.ch07-bad__file {
+  fill: var(--color-incorrect-bg, transparent);
+  stroke: var(--color-incorrect, currentColor);
+  stroke-width: 2;
+}
+
+.ch07-bad__box {
+  fill: var(--color-surface, transparent);
+  stroke: var(--color-text, currentColor);
+  stroke-width: 1.5;
+}
+
+.ch07-bad__label {
+  font-size: 12px;
+  font-weight: 700;
+  text-anchor: middle;
+  fill: var(--color-text, currentColor);
+}
+
+.ch07-bad__sub {
+  font-size: 11px;
+  text-anchor: middle;
+  fill: var(--color-text-muted, currentColor);
+}
+
+.ch07-bad__sub--bad {
+  font-weight: 700;
+  fill: var(--color-incorrect, currentColor);
+}
+
+.ch07-bad__head {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-anchor: middle;
+  fill: var(--color-text-muted, currentColor);
+}
+
+.ch07-bad__wire {
+  fill: none;
+  stroke: var(--color-text-muted, currentColor);
+  stroke-width: 1.5;
+}
+
+.ch07-bad__arrow {
+  fill: var(--color-text-muted, currentColor);
+}
+
+.ch07-bad__out {
+  stroke-width: 2;
+}
+
+.ch07-bad__out--bad {
+  fill: var(--color-incorrect-bg, transparent);
+  stroke: var(--color-incorrect, currentColor);
+}
+
+.ch07-bad__out--ok {
+  fill: var(--color-correct-bg, transparent);
+  stroke: var(--color-correct, currentColor);
+}
+
+.ch07-bad__no {
+  fill: var(--color-incorrect, currentColor);
+}
+
+.ch07-bad__ok {
+  fill: var(--color-correct, currentColor);
+}
+
+.ch07-bad__icon {
+  fill: none;
+  stroke: var(--color-bg, Canvas);
+  stroke-width: 2;
+  stroke-linecap: round;
+}
+
+.ch07-bad__out-main {
+  font-size: 11px;
+  font-weight: 700;
+  fill: var(--color-text, currentColor);
+}
+
+.ch07-bad__out-sub {
+  font-size: 11px;
+  fill: var(--color-text-muted, currentColor);
+}
+
+.ch07-bad__caption {
+  font-size: 13px;
+  font-weight: 700;
+  text-anchor: middle;
+  fill: var(--color-text, currentColor);
+}
+
+.ch07-bad__note {
+  font-size: 11px;
+  text-anchor: middle;
+  fill: var(--color-text-muted, currentColor);
+}
+
+/* Newer proxy 18-30 %, older proxy 38-50 %, the safe answer 60-72 %. */
+.ch07-bad__s-a0 {
+  animation: ch07-bad-at-18 14s linear infinite;
+}
+.ch07-bad__s-a1 {
+  animation: ch07-bad-at-24 14s linear infinite;
+}
+.ch07-bad__s-a2 {
+  animation: ch07-bad-at-30 14s linear infinite;
+}
+.ch07-bad__s-b0 {
+  animation: ch07-bad-at-38 14s linear infinite;
+}
+.ch07-bad__s-b1 {
+  animation: ch07-bad-at-44 14s linear infinite;
+}
+.ch07-bad__s-b2 {
+  animation: ch07-bad-at-50 14s linear infinite;
+}
+.ch07-bad__s-c0 {
+  animation: ch07-bad-at-60 14s linear infinite;
+}
+.ch07-bad__s-c1 {
+  animation: ch07-bad-at-66 14s linear infinite;
+}
+.ch07-bad__s-c2 {
+  animation: ch07-bad-at-72 14s linear infinite;
+}
+.ch07-bad__caption--1 {
+  animation: ch07-bad-cap-1 14s linear infinite;
+}
+.ch07-bad__caption--2 {
+  animation: ch07-bad-cap-2 14s linear infinite;
+}
+.ch07-bad__caption--3 {
+  animation: ch07-bad-cap-3 14s linear infinite;
+}
+@keyframes ch07-bad-cap-1 {
+  0%,
+  9% {
+    opacity: 0;
+  }
+  11%,
+  35% {
+    opacity: 1;
+  }
+  37%,
+  100% {
+    opacity: 0;
+  }
+}
+@keyframes ch07-bad-cap-2 {
+  0%,
+  36% {
+    opacity: 0;
+  }
+  38%,
+  56% {
+    opacity: 1;
+  }
+  58%,
+  100% {
+    opacity: 0;
+  }
+}
+@keyframes ch07-bad-cap-3 {
+  0%,
+  9% {
+    opacity: 1;
+  }
+  11%,
+  57% {
+    opacity: 0;
+  }
+  59%,
+  100% {
+    opacity: 1;
+  }
+}
+@keyframes ch07-bad-at-18 {
+  0%,
+  9% {
+    opacity: 1;
+  }
+  11%,
+  18% {
+    opacity: 0;
+  }
+  20%,
+  100% {
+    opacity: 1;
+  }
+}
+@keyframes ch07-bad-at-24 {
+  0%,
+  9% {
+    opacity: 1;
+  }
+  11%,
+  24% {
+    opacity: 0;
+  }
+  26%,
+  100% {
+    opacity: 1;
+  }
+}
+@keyframes ch07-bad-at-30 {
+  0%,
+  9% {
+    opacity: 1;
+  }
+  11%,
+  30% {
+    opacity: 0;
+  }
+  32%,
+  100% {
+    opacity: 1;
+  }
+}
+@keyframes ch07-bad-at-38 {
+  0%,
+  9% {
+    opacity: 1;
+  }
+  11%,
+  38% {
+    opacity: 0;
+  }
+  40%,
+  100% {
+    opacity: 1;
+  }
+}
+@keyframes ch07-bad-at-44 {
+  0%,
+  9% {
+    opacity: 1;
+  }
+  11%,
+  44% {
+    opacity: 0;
+  }
+  46%,
+  100% {
+    opacity: 1;
+  }
+}
+@keyframes ch07-bad-at-50 {
+  0%,
+  9% {
+    opacity: 1;
+  }
+  11%,
+  50% {
+    opacity: 0;
+  }
+  52%,
+  100% {
+    opacity: 1;
+  }
+}
+@keyframes ch07-bad-at-60 {
+  0%,
+  9% {
+    opacity: 1;
+  }
+  11%,
+  60% {
+    opacity: 0;
+  }
+  62%,
+  100% {
+    opacity: 1;
+  }
+}
+@keyframes ch07-bad-at-66 {
+  0%,
+  9% {
+    opacity: 1;
+  }
+  11%,
+  66% {
+    opacity: 0;
+  }
+  68%,
+  100% {
+    opacity: 1;
+  }
+}
+@keyframes ch07-bad-at-72 {
+  0%,
+  9% {
+    opacity: 1;
+  }
+  11%,
+  72% {
+    opacity: 0;
+  }
+  74%,
+  100% {
+    opacity: 1;
+  }
+}

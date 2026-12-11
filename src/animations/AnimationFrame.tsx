@@ -24,7 +24,9 @@ type AnimationFrameProps = {
  * The shared wrapper for every animation in the guide (story #18, ADR-001).
  *
  * It gives each animation:
- * - a Play/Pause button that pauses every CSS animation inside it
+ * - a Play/Pause button that pauses every CSS animation inside it. Its accessible
+ *   name ends with the title ("Pause animation: Why slower isn't safer"), so with two
+ *   animations on a page a screen reader user can tell the buttons apart (#30).
  * - reduced motion: if the OS asks for less motion, it starts paused. The user can
  *   still press Play.
  * - a visible text alternative, linked to the figure
@@ -52,6 +54,7 @@ export default function AnimationFrame({ title, description, children }: Animati
           onClick={() => setUserWantsPlaying(!playing)}
         >
           {playing ? 'Pause animation' : 'Play animation'}
+          <span className="animation-frame__sr">: {title}</span>
         </button>
       </div>
       <figcaption className="animation-frame__caption">
