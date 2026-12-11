@@ -203,11 +203,20 @@ interface ChapterFilterProps {
  * Pick one or more chapters (#53). Real checkboxes in a fieldset; "All
  * chapters" is checked when none are picked, and checking it clears them.
  * On phones the checkboxes sit behind a "Chapters" button (#55), so the
- * results aren't pushed off screen.
+ * results aren't pushed off screen. Escape closes them again and returns
+ * focus to the button, like the header search box (#212).
  */
 function ChapterFilter({ selected, counts, total, onChange }: ChapterFilterProps) {
   const [open, setOpen] = useState(false)
   const fieldsetId = useId()
+  const toggleId = useId()
+
+  function onKeyDown(event: KeyboardEvent<HTMLDivElement>) {
+    if (event.key !== 'Escape' || !open) return
+    event.preventDefault()
+    setOpen(false)
+    document.getElementById(toggleId)?.focus()
+  }
 
   function toggle(id: ChapterId) {
     const next = new Set(selected)
@@ -221,8 +230,11 @@ function ChapterFilter({ selected, counts, total, onChange }: ChapterFilterProps
   }
 
   return (
-    <div className="search-filter" data-open={open}>
+    // Escape bubbles up from the checkboxes and the button inside.
+    // eslint-disable-next-line jsx-a11y/no-static-element-interactions
+    <div className="search-filter" data-open={open} onKeyDown={onKeyDown}>
       <Button
+        id={toggleId}
         className="search-filter__toggle"
         aria-expanded={open}
         aria-controls={fieldsetId}
