@@ -1,0 +1,107 @@
+/* Home page (#47). Colors use the shared tokens (#23). */
+
+/* The chapter grid may use the full content width, not the reading width. */
+.layout-main > .home-chapters {
+  max-width: none;
+}
+
+.home-chapters {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 1rem;
+  margin: 1.5rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+@media (min-width: 40rem) {
+  .home-chapters {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (min-width: 64rem) {
+  .home-chapters {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+
+.home-chapter {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  padding: 1rem;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: 0.5rem;
+}
+
+.home-chapter h2 {
+  margin: 0;
+  font-size: 1.125rem;
+}
+
+.home-chapter h2 a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+}
+
+.home-topics {
+  margin: 0;
+  color: var(--color-text-muted);
+  font-size: 0.9375rem;
+}
+
+.home-counts {
+  display: grid;
+  /* Two columns when there's room, one on the narrowest phones. */
+  grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr));
+  gap: 0.25rem 1rem;
+  margin: 0;
+  font-size: 0.9375rem;
+}
+
+.home-counts div {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.home-counts dt,
+.home-counts dd {
+  white-space: nowrap;
+}
+
+.home-counts dd {
+  margin: 0;
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+}
+
+.home-study {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 1.25rem;
+  margin: auto 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.home-study a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}

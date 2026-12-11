@@ -27,6 +27,22 @@ npm run build       # type-check + build static site into dist/
 CI (`.github/workflows/ci.yml`) runs install, test and build on every PR, and deploys
 `main` to Pages. Run `npm test`, `npm run lint` and `npm run build` before opening a PR.
 
+## Testing
+
+- Tests live in `tests/`. `*.test.ts` runs in Node; `*.test.tsx` runs in jsdom with
+  React Testing Library, so name component tests `.tsx`.
+- **Every component test checks accessibility** with the shared axe helper:
+
+  ```tsx
+  import { expectNoA11yViolations } from './a11y'
+
+  const { container } = render(<MyComponent />)
+  await expectNoA11yViolations(container)
+  ```
+
+  It runs axe's WCAG 2.2 A/AA rules. Don't silence a failure; fix the markup. Color
+  contrast isn't checked there (jsdom has no colors); `tests/contrast.test.ts` covers it.
+
 ## Folder layout
 
 ```
@@ -34,17 +50,20 @@ src/
   main.tsx, App.tsx        app entry
   router.tsx, routes.tsx   the one route config; add new routes here
   pages/                   one component per route
-  components/              shared UI; use Button.tsx for every button
+  components/              shared UI; use Button.tsx for every button and
+                           ScrollArea.tsx around wide tables
   animations/chNN/         animation components, lazily loaded
   content/                 all study content (see below)
 tests/                     Vitest tests
 docs/adr/                  architecture decision records
+docs/book/                 the book, one PDF per chapter (check content here)
 .github/                   CI workflow and issue templates
 ```
 
 ## Content
 
-Stored as described in `docs/adr/002-content-format.md`:
+Stored as described in `docs/adr/002-content-format.md`. **Before adding content, read
+`docs/CONTENT.md`**: an example of each type, which file to edit, and how to check it.
 
 - One TypeScript file per chapter per type, in `src/content/chapters/<intro|ch01..ch11>/`
   (`meta.ts`, `explanations.ts`, `animations.ts`, `problems.ts`, `flashcards.ts`).
@@ -52,8 +71,9 @@ Stored as described in `docs/adr/002-content-format.md`:
   `meta.ts`) and `bookRef` where you checked it.
 - Every practice-problem choice needs `feedback`. Exactly one choice is correct.
 - Features read content only through `src/content/api.ts`, never from chapter files.
-- **Check content against the book.** Don't invent facts, numbers or quotes. If you can't
-  verify something, leave it out and say so in the PR.
+- **Check content against the book.** The chapter PDFs are in `docs/book/` (`intro.pdf`,
+  `ch01.pdf` … `ch11.pdf`). Don't invent facts, numbers or quotes. If you can't verify
+  something, leave it out and say so in the PR.
 
 ## Ground rules
 
