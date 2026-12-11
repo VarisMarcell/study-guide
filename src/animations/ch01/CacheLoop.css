@@ -1,0 +1,158 @@
+/* Chapter 1, animation 2 (story #83). Play/pause comes from AnimationFrame.css.
+   One 14 s cycle. Every keyframe starts on the finished picture, so the paused first
+   frame is the static fallback for reduced motion. */
+
+.ch01-cache__step-label,
+.ch01-cache__legend {
+  font-size: 14px;
+  fill: var(--color-text, currentColor);
+}
+
+.ch01-cache__heading {
+  font-size: 15px;
+  font-weight: 700;
+  fill: var(--color-text, currentColor);
+}
+
+.ch01-cache__cached {
+  fill: var(--color-surface, transparent);
+  stroke: var(--color-accent, currentColor);
+  stroke-width: 2;
+}
+
+.ch01-cache__new {
+  fill: var(--color-accent, currentColor);
+}
+
+.ch01-cache__in-bar {
+  font-size: 13px;
+  text-anchor: middle;
+  fill: var(--color-text, currentColor);
+}
+
+.ch01-cache__in-bar--new {
+  font-weight: 700;
+  fill: var(--color-on-accent, currentColor);
+}
+
+.ch01-cache__amount {
+  font-size: 15px;
+  font-weight: 700;
+  fill: var(--color-text, currentColor);
+}
+
+.ch01-cache__cost {
+  transform-box: fill-box;
+  transform-origin: left center;
+}
+
+.ch01-cache__cost--full {
+  fill: var(--color-text-muted, currentColor);
+  animation: ch01-cache-cost-full 14s ease-out infinite;
+}
+
+.ch01-cache__cost--cached {
+  fill: var(--color-accent, currentColor);
+  animation: ch01-cache-cost-cached 14s ease-out infinite;
+}
+
+.ch01-cache__step--1 {
+  animation: ch01-cache-step-1 14s ease-out infinite;
+}
+.ch01-cache__step--2 {
+  animation: ch01-cache-step-2 14s ease-out infinite;
+}
+.ch01-cache__step--3 {
+  animation: ch01-cache-step-3 14s ease-out infinite;
+}
+.ch01-cache__step--4 {
+  animation: ch01-cache-step-4 14s ease-out infinite;
+}
+
+/* Each step appears in turn: 16%, 28%, 40%, 52%. */
+@keyframes ch01-cache-step-1 {
+  0%,
+  9% {
+    opacity: 1;
+  }
+  11%,
+  15% {
+    opacity: 0;
+  }
+  18%,
+  100% {
+    opacity: 1;
+  }
+}
+@keyframes ch01-cache-step-2 {
+  0%,
+  9% {
+    opacity: 1;
+  }
+  11%,
+  27% {
+    opacity: 0;
+  }
+  30%,
+  100% {
+    opacity: 1;
+  }
+}
+@keyframes ch01-cache-step-3 {
+  0%,
+  9% {
+    opacity: 1;
+  }
+  11%,
+  39% {
+    opacity: 0;
+  }
+  42%,
+  100% {
+    opacity: 1;
+  }
+}
+@keyframes ch01-cache-step-4 {
+  0%,
+  9% {
+    opacity: 1;
+  }
+  11%,
+  51% {
+    opacity: 0;
+  }
+  54%,
+  100% {
+    opacity: 1;
+  }
+}
+
+/* Then the priced afternoon: no cache first, then 90% cached. */
+@keyframes ch01-cache-cost-full {
+  0%,
+  9% {
+    transform: scaleX(1);
+  }
+  11%,
+  62% {
+    transform: scaleX(0);
+  }
+  72%,
+  100% {
+    transform: scaleX(1);
+  }
+}
+@keyframes ch01-cache-cost-cached {
+  0%,
+  9% {
+    transform: scaleX(1);
+  }
+  11%,
+  74% {
+    transform: scaleX(0);
+  }
+  80%,
+  100% {
+    transform: scaleX(1);
+  }
+}
