@@ -1,6 +1,17 @@
-import { useEffect, useId, useMemo, useState, type FormEvent } from 'react'
+import {
+  useEffect,
+  useId,
+  useMemo,
+  useRef,
+  useState,
+  type FormEvent,
+  type KeyboardEvent,
+} from 'react'
 import { Link, useNavigate, useSearchParams } from 'react-router'
+import Button from '../components/Button'
 import { chapterLabel } from '../components/chapterLabel'
+import Highlight from '../components/Highlight'
+import { useAnnounce } from '../components/useAnnounce'
 import { usePageTitle } from '../components/usePageTitle'
 import { getChapter, getChapters } from '../content/api'
 import type { ChapterId } from '../content/types'
@@ -112,6 +123,28 @@ export default function SearchPage() {
   let results: SearchResult[] = []
   if (selected.size > 0) results = matches.filter((m) => selected.has(m.chapterId))
   else if (query) results = matches
+  const status = statusMessage(query, chapters, results.length)
+
+  // Screen reader users hear the result count after the results change
+  // (#55), through the shared live region (#28). Not on first load: the
+  // Layout moves focus to the <h1> then, and the count is right below it.
+  const announce = useAnnounce()
+  const firstStatus = useRef(true)
+  useEffect(() => {
+    if (firstStatus.current) {
+      firstStatus.current = false
+      return
+    }
+    announce(status)
+  }, [status, announce])
+
+  // Escape clears the box and the results right away.
+  function onInputKeyDown(event: KeyboardEvent<HTMLInputElement>) {
+    if (event.key !== 'Escape' || text === '') return
+    event.preventDefault()
+    setText('')
+    go({ query: '', chapters })
+  }
 
   return (
     <div className="search-page">
@@ -124,6 +157,7 @@ export default function SearchPage() {
           type="search"
           value={text}
           onChange={(event) => setText(event.target.value)}
+          onKeyDown={onInputKeyDown}
           autoComplete="off"
           spellCheck={false}
         />
@@ -136,7 +170,7 @@ export default function SearchPage() {
         onChange={(next) => go({ query, chapters: next })}
       />
 
-      <p className="search-status">{statusMessage(query, chapters, results.length)}</p>
+      <p className="search-status">{status}</p>
 
       {results.length > 0 && (
         <ol className="search-results" aria-label="Results">
@@ -168,8 +202,13 @@ interface ChapterFilterProps {
 /**
  * Pick one or more chapters (#53). Real checkboxes in a fieldset; "All
  * chapters" is checked when none are picked, and checking it clears them.
+ * On phones the checkboxes sit behind a "Chapters" button (#55), so the
+ * results aren't pushed off screen.
  */
 function ChapterFilter({ selected, counts, total, onChange }: ChapterFilterProps) {
+  const [open, setOpen] = useState(false)
+  const fieldsetId = useId()
+
   function toggle(id: ChapterId) {
     const next = new Set(selected)
     if (next.has(id)) next.delete(id)
@@ -182,26 +221,38 @@ function ChapterFilter({ selected, counts, total, onChange }: ChapterFilterProps
   }
 
   return (
-    <fieldset className="search-filter">
-      <legend>Chapters</legend>
-      <ul className="search-filter__list">
-        <li>
-          <label>
-            <input type="checkbox" checked={selected.size === 0} onChange={() => onChange([])} />
-            All chapters <span className="search-filter__count">({total})</span>
-          </label>
-        </li>
-        {getChapters().map((c) => (
-          <li key={c.id}>
+    <div className="search-filter" data-open={open}>
+      <Button
+        className="search-filter__toggle"
+        aria-expanded={open}
+        aria-controls={fieldsetId}
+        onClick={() => setOpen((o) => !o)}
+      >
+        Chapters: {selected.size === 0 ? 'all' : `${selected.size} selected`}
+        <span aria-hidden="true" className="search-filter__caret" />
+      </Button>
+
+      <fieldset id={fieldsetId} className="search-filter__fields">
+        <legend>Chapters</legend>
+        <ul className="search-filter__list">
+          <li>
             <label>
-              <input type="checkbox" checked={selected.has(c.id)} onChange={() => toggle(c.id)} />
-              {chapterLabel(c.number, c.title)}{' '}
-              <span className="search-filter__count">({counts.get(c.id) ?? 0})</span>
+              <input type="checkbox" checked={selected.size === 0} onChange={() => onChange([])} />
+              All chapters <span className="search-filter__count">({total})</span>
             </label>
           </li>
-        ))}
-      </ul>
-    </fieldset>
+          {getChapters().map((c) => (
+            <li key={c.id}>
+              <label>
+                <input type="checkbox" checked={selected.has(c.id)} onChange={() => toggle(c.id)} />
+                {chapterLabel(c.number, c.title)}{' '}
+                <span className="search-filter__count">({counts.get(c.id) ?? 0})</span>
+              </label>
+            </li>
+          ))}
+        </ul>
+      </fieldset>
+    </div>
   )
 }
 
@@ -210,14 +261,18 @@ function ResultItem({ result }: { result: SearchResult }) {
   return (
     <li className="search-result">
       <h2 className="search-result__title">
-        <Link to={result.href}>{result.title}</Link>
+        <Link to={result.href}>
+          <Highlight text={result.title} terms={result.terms} />
+        </Link>
       </h2>
       <p className="search-result__meta">
         <span className="search-badge">{TYPE_LABELS[result.type]}</span>
         {chapter && <span>{chapterLabel(chapter.number, chapter.title)}</span>}
       </p>
       {result.text && (
-        <p className="search-result__snippet">{snippet(result.text, result.terms)}</p>
+        <p className="search-result__snippet">
+          <Highlight text={snippet(result.text, result.terms)} terms={result.terms} />
+        </p>
       )}
     </li>
   )
