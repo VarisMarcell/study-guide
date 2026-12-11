@@ -1,0 +1,147 @@
+/* Chapter 8, animation 2 (story #90). Play/pause comes from AnimationFrame.css.
+   One 12 s cycle. Every keyframe starts on the finished picture, so the paused first
+   frame is the static fallback for reduced motion. */
+
+.ch08-n1__head {
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  fill: var(--color-text-muted, currentColor);
+}
+
+.ch08-n1__head--bad {
+  fill: var(--color-incorrect, currentColor);
+}
+
+.ch08-n1__divider {
+  stroke: var(--color-border, currentColor);
+  stroke-width: 1;
+}
+
+.ch08-n1__bar--bad {
+  fill: var(--color-incorrect, currentColor);
+}
+
+.ch08-n1__bar--good {
+  fill: var(--color-correct, currentColor);
+}
+
+.ch08-n1__code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 9.5px;
+  fill: var(--color-text, currentColor);
+}
+
+.ch08-n1__small {
+  font-size: 11px;
+  fill: var(--color-text-muted, currentColor);
+}
+
+.ch08-n1__small--mid {
+  text-anchor: middle;
+}
+
+.ch08-n1__cover {
+  fill: var(--color-surface, Canvas);
+  transform: scaleY(0);
+  transform-box: fill-box;
+  transform-origin: bottom;
+}
+
+.ch08-n1__total {
+  font-size: 20px;
+  font-weight: 700;
+  text-anchor: middle;
+}
+
+.ch08-n1__total--bad {
+  fill: var(--color-incorrect, currentColor);
+}
+
+.ch08-n1__total--good {
+  fill: var(--color-correct, currentColor);
+}
+
+.ch08-n1__caption {
+  font-size: 13px;
+  font-weight: 700;
+  text-anchor: middle;
+  fill: var(--color-text, currentColor);
+}
+
+/* Timeline: 0-6 % finished picture. 8 % the instructor bars and totals hide.
+   Right: its second query lands at 14 %, total at 18 %. Left: one instructor query
+   every 2 % from 12 to 72 %, total at 74 %. */
+.ch08-n1__cover {
+  animation: ch08-n1-cover 12s linear infinite;
+}
+.ch08-n1__second {
+  animation: ch08-n1-at-14 12s linear infinite;
+}
+.ch08-n1__total-right {
+  animation: ch08-n1-at-18 12s linear infinite;
+}
+.ch08-n1__total-left {
+  animation: ch08-n1-at-74 12s linear infinite;
+}
+
+/* Shrinks from the top in 30 even steps, so one bar appears per step. */
+@keyframes ch08-n1-cover {
+  0%,
+  7.9% {
+    transform: scaleY(0);
+  }
+  8% {
+    transform: scaleY(1);
+  }
+  12% {
+    transform: scaleY(1);
+    animation-timing-function: steps(30, end);
+  }
+  72%,
+  100% {
+    transform: scaleY(0);
+  }
+}
+@keyframes ch08-n1-at-14 {
+  0%,
+  6% {
+    opacity: 1;
+  }
+  8%,
+  13.9% {
+    opacity: 0;
+  }
+  14%,
+  100% {
+    opacity: 1;
+  }
+}
+@keyframes ch08-n1-at-18 {
+  0%,
+  6% {
+    opacity: 1;
+  }
+  8%,
+  17.9% {
+    opacity: 0;
+  }
+  18%,
+  100% {
+    opacity: 1;
+  }
+}
+@keyframes ch08-n1-at-74 {
+  0%,
+  6% {
+    opacity: 1;
+  }
+  8%,
+  73.9% {
+    opacity: 0;
+  }
+  74%,
+  100% {
+    opacity: 1;
+  }
+}
