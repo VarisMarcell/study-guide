@@ -1,6 +1,6 @@
 // Story #100: the flash-card study page, with the content API mocked so real
 // chapter content can't change these tests.
-import { render, screen } from '@testing-library/react'
+import { render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { createMemoryRouter, RouterProvider } from 'react-router'
 import { describe, expect, it, vi } from 'vitest'
@@ -63,7 +63,10 @@ describe('FlashcardsPage', () => {
 
   it('offers All chapters plus every chapter, in book order', () => {
     renderPage()
-    const options = screen.getAllByRole('option').map((o) => o.textContent)
+    // Only the chapter select's options: the footer has a theme select too (#184).
+    const options = within(chapterSelect())
+      .getAllByRole('option')
+      .map((o) => o.textContent)
     expect(options).toEqual([
       'All chapters',
       '5. Exactly Once',
@@ -117,6 +120,8 @@ describe('FlashcardsPage', () => {
   it('can be used with only a keyboard', async () => {
     const { user } = renderPage('/flashcards?chapter=ch05')
     chapterSelect().focus()
+    await user.tab()
+    expect(screen.getByRole('checkbox', { name: "Only cards I'm still learning" })).toHaveFocus()
     await user.tab()
     expect(screen.getByRole('button', { name: 'Previous' })).toHaveFocus()
     await user.tab()

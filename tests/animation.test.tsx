@@ -96,7 +96,8 @@ describe('AnimationFrame', () => {
 
   it('uses a real button for the control', () => {
     stubReducedMotion(false)
-    expect(renderFrame()).toMatch(/<button type="button"[^>]*>Pause animation<\/button>/)
+    // The animation's title follows as hidden text, so each button's name is unique (#30).
+    expect(renderFrame()).toMatch(/<button type="button"[^>]*>Pause animation<span[^>]*>/)
   })
 
   it('hides the visuals from screen readers and shows the text alternative', () => {

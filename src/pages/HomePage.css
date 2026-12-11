@@ -1,5 +1,26 @@
 /* Home page (#47). Colors use the shared tokens (#23). */
 
+/* "Continue studying" (#181): the main action on the page, so 44 px tall. */
+.home-continue {
+  margin: 1.25rem 0 0;
+}
+
+.home-continue a {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 0.5rem;
+  min-height: 44px;
+  padding: 0.5rem 1rem;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: 0.5rem;
+}
+
+.home-continue-action {
+  font-weight: 700;
+}
+
 /* The chapter grid may use the full content width, not the reading width. */
 .layout-main > .home-chapters {
   max-width: none;
@@ -8,8 +29,8 @@
 .home-chapters {
   display: grid;
   grid-template-columns: 1fr;
-  gap: var(--space-4);
-  margin: var(--space-6) 0 0;
+  gap: 1rem;
+  margin: 1.5rem 0 0;
   padding: 0;
   list-style: none;
 }
@@ -29,17 +50,16 @@
 .home-chapter {
   display: flex;
   flex-direction: column;
-  gap: var(--space-2);
-  /* The shared card look (#183). */
-  padding: var(--card-padding);
+  gap: 0.5rem;
+  padding: 1rem;
   background: var(--color-surface);
   border: 1px solid var(--color-border);
-  border-radius: var(--card-radius);
+  border-radius: 0.5rem;
 }
 
 .home-chapter h2 {
   margin: 0;
-  font-size: var(--font-size-lg);
+  font-size: 1.125rem;
 }
 
 .home-chapter h2 a {
@@ -51,39 +71,18 @@
 .home-topics {
   margin: 0;
   color: var(--color-text-muted);
-  font-size: var(--font-size-sm);
+  font-size: 0.9375rem;
 }
 
-.home-counts {
-  display: grid;
-  /* Two columns when there's room, one on the narrowest phones. */
-  grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr));
-  gap: var(--space-1) var(--space-4);
+.home-progress {
   margin: 0;
-  font-size: var(--font-size-sm);
-}
-
-.home-counts div {
-  display: flex;
-  justify-content: space-between;
-  gap: var(--space-2);
-}
-
-.home-counts dt,
-.home-counts dd {
-  white-space: nowrap;
-}
-
-.home-counts dd {
-  margin: 0;
-  font-variant-numeric: tabular-nums;
   font-weight: 600;
 }
 
 .home-study {
   display: flex;
   flex-wrap: wrap;
-  gap: 0 var(--space-5);
+  gap: 0 1.25rem;
   margin: auto 0 0;
   padding: 0;
   list-style: none;

@@ -2,7 +2,6 @@ import { renderToString } from 'react-dom/server'
 import { MemoryRouter, useRoutes } from 'react-router'
 import { describe, expect, it } from 'vitest'
 import { getChapters } from '../src/content/api'
-import { TARGETS } from '../src/content/validate'
 import { routes } from '../src/routes'
 
 function App() {
@@ -36,12 +35,13 @@ describe('HomePage', () => {
     ])
   })
 
-  it.each(getChapters().map((c) => [c.id] as const))(
-    'links %s to its page, practice and flash cards',
-    (id) => {
+  it.each(getChapters().map((c) => [c.id, c] as const))(
+    'links %s to its page, and to practice and flash cards when it has them',
+    (id, chapter) => {
       expect(main).toContain(`href="/chapter/${id}"`)
-      expect(main).toContain(`href="/practice?chapter=${id}"`)
-      expect(main).toContain(`href="/flashcards?chapter=${id}"`)
+      // An empty practice or flash-card page isn't worth a link (#181).
+      expect(main.includes(`href="/practice?chapter=${id}"`)).toBe(chapter.problems.length > 0)
+      expect(main.includes(`href="/flashcards?chapter=${id}"`)).toBe(chapter.flashcards.length > 0)
     },
   )
 
@@ -50,18 +50,14 @@ describe('HomePage', () => {
     expect(main).toContain('Hash pinning')
   })
 
-  it('shows counts against the targets so gaps are visible', () => {
-    // Read the rendered counts in order and compare them with what the content
-    // API says, so the test holds however much content each chapter has.
-    const counts = [
-      ...main.matchAll(/<dt>(\w[\w ]*)<\/dt><dd>([^<]+(?:<!-- -->[^<]+)*)<\/dd>/g),
-    ].map((m) => [m[1], m[2].replaceAll('<!-- -->', '')])
-    const expected = getChapters().flatMap((c) => [
-      ['Explanations', `${c.explanations.length}`],
-      ['Animations', `${c.animations.length}/${TARGETS.animations}`],
-      ['Problems', `${c.problems.length}/${TARGETS.problems}`],
-      ['Flash cards', `${c.flashcards.length}/${TARGETS.flashcards}`],
-    ])
-    expect(counts).toEqual(expected)
+  it('shows student progress, not coverage counts against the targets (#181)', () => {
+    // A first visit: nothing answered yet. The CI coverage report (#44) keeps
+    // the targets; Home no longer shows "x/15".
+    expect(main).not.toMatch(/\d+\/\d+/)
+    for (const c of getChapters()) {
+      if (c.problems.length > 0)
+        expect(main).toContain(`0 of ${c.problems.length} problems answered`)
+      if (c.flashcards.length > 0) expect(main).toContain(`0 of ${c.flashcards.length} cards known`)
+    }
   })
 })

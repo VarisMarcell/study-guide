@@ -1,0 +1,276 @@
+/* Chapter 5, animation 1 (story #87). Play/pause comes from AnimationFrame.css.
+   One 14 s cycle. Every keyframe starts on the finished picture, so the paused first
+   frame is the static fallback for reduced motion. */
+
+.ch05-dup__head {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  fill: var(--color-text-muted, currentColor);
+}
+
+.ch05-dup__box {
+  fill: var(--color-surface, transparent);
+  stroke: var(--color-border, currentColor);
+  stroke-width: 2;
+}
+
+.ch05-dup__box--dup {
+  stroke: var(--color-incorrect, currentColor);
+  stroke-width: 3;
+  stroke-dasharray: 6 3;
+}
+
+.ch05-dup__label {
+  font-size: 13px;
+  font-weight: 700;
+  text-anchor: middle;
+  fill: var(--color-text, currentColor);
+}
+
+.ch05-dup__label--sub {
+  font-size: 11px;
+  font-weight: 400;
+  fill: var(--color-text-muted, currentColor);
+}
+
+.ch05-dup__arrows line {
+  stroke: var(--color-text-muted, currentColor);
+  stroke-width: 2;
+}
+
+.ch05-dup__total-box {
+  fill: var(--color-incorrect-bg, transparent);
+  stroke: var(--color-incorrect, currentColor);
+  stroke-width: 1.5;
+}
+
+.ch05-dup__total-num {
+  font-size: 22px;
+  font-weight: 800;
+  fill: var(--color-incorrect, currentColor);
+}
+
+.ch05-dup__total-text {
+  font-size: 13px;
+  fill: var(--color-text, currentColor);
+}
+
+.ch05-dup__caption {
+  font-size: 13px;
+  font-weight: 700;
+  text-anchor: middle;
+  fill: var(--color-text, currentColor);
+}
+
+.ch05-dup__note {
+  font-size: 11px;
+  text-anchor: middle;
+  fill: var(--color-text-muted, currentColor);
+}
+
+/* Top row 12-24 %, bottom row 34-58 %, the total at 68 %. */
+.ch05-dup__step--a0 {
+  animation: ch05-dup-at-12 14s linear infinite;
+}
+.ch05-dup__step--a1 {
+  animation: ch05-dup-at-18 14s linear infinite;
+}
+.ch05-dup__step--a2 {
+  animation: ch05-dup-at-24 14s linear infinite;
+}
+.ch05-dup__step--b0 {
+  animation: ch05-dup-at-34 14s linear infinite;
+}
+.ch05-dup__step--b1 {
+  animation: ch05-dup-at-40 14s linear infinite;
+}
+.ch05-dup__step--b2 {
+  animation: ch05-dup-at-46 14s linear infinite;
+}
+.ch05-dup__step--b3 {
+  animation: ch05-dup-at-52 14s linear infinite;
+}
+.ch05-dup__step--b4 {
+  animation: ch05-dup-at-58 14s linear infinite;
+}
+.ch05-dup__total {
+  animation: ch05-dup-at-68 14s linear infinite;
+}
+.ch05-dup__caption--1 {
+  animation: ch05-dup-cap-1 14s linear infinite;
+}
+.ch05-dup__caption--2 {
+  animation: ch05-dup-cap-2 14s linear infinite;
+}
+.ch05-dup__caption--3 {
+  animation: ch05-dup-cap-3 14s linear infinite;
+}
+@keyframes ch05-dup-cap-1 {
+  0%,
+  9% {
+    opacity: 0;
+  }
+  11%,
+  31% {
+    opacity: 1;
+  }
+  33%,
+  100% {
+    opacity: 0;
+  }
+}
+@keyframes ch05-dup-cap-2 {
+  0%,
+  32% {
+    opacity: 0;
+  }
+  34%,
+  55% {
+    opacity: 1;
+  }
+  57%,
+  100% {
+    opacity: 0;
+  }
+}
+@keyframes ch05-dup-cap-3 {
+  0%,
+  9% {
+    opacity: 1;
+  }
+  11%,
+  56% {
+    opacity: 0;
+  }
+  58%,
+  100% {
+    opacity: 1;
+  }
+}
+@keyframes ch05-dup-at-12 {
+  0%,
+  9% {
+    opacity: 1;
+  }
+  11%,
+  12% {
+    opacity: 0;
+  }
+  14%,
+  100% {
+    opacity: 1;
+  }
+}
+@keyframes ch05-dup-at-18 {
+  0%,
+  9% {
+    opacity: 1;
+  }
+  11%,
+  18% {
+    opacity: 0;
+  }
+  20%,
+  100% {
+    opacity: 1;
+  }
+}
+@keyframes ch05-dup-at-24 {
+  0%,
+  9% {
+    opacity: 1;
+  }
+  11%,
+  24% {
+    opacity: 0;
+  }
+  26%,
+  100% {
+    opacity: 1;
+  }
+}
+@keyframes ch05-dup-at-34 {
+  0%,
+  9% {
+    opacity: 1;
+  }
+  11%,
+  34% {
+    opacity: 0;
+  }
+  36%,
+  100% {
+    opacity: 1;
+  }
+}
+@keyframes ch05-dup-at-40 {
+  0%,
+  9% {
+    opacity: 1;
+  }
+  11%,
+  40% {
+    opacity: 0;
+  }
+  42%,
+  100% {
+    opacity: 1;
+  }
+}
+@keyframes ch05-dup-at-46 {
+  0%,
+  9% {
+    opacity: 1;
+  }
+  11%,
+  46% {
+    opacity: 0;
+  }
+  48%,
+  100% {
+    opacity: 1;
+  }
+}
+@keyframes ch05-dup-at-52 {
+  0%,
+  9% {
+    opacity: 1;
+  }
+  11%,
+  52% {
+    opacity: 0;
+  }
+  54%,
+  100% {
+    opacity: 1;
+  }
+}
+@keyframes ch05-dup-at-58 {
+  0%,
+  9% {
+    opacity: 1;
+  }
+  11%,
+  58% {
+    opacity: 0;
+  }
+  60%,
+  100% {
+    opacity: 1;
+  }
+}
+@keyframes ch05-dup-at-68 {
+  0%,
+  9% {
+    opacity: 1;
+  }
+  11%,
+  68% {
+    opacity: 0;
+  }
+  70%,
+  100% {
+    opacity: 1;
+  }
+}

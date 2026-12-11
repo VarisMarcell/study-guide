@@ -46,6 +46,28 @@
   color: var(--color-text-muted);
 }
 
+/* How the card is marked (#178). The words carry the meaning; the colors are
+   the shared correct/incorrect pairs already checked by tests/contrast.test.ts. */
+.fc-status {
+  align-self: flex-start;
+  margin: 0;
+  padding: 0.125rem 0.5rem;
+  border: 1px solid currentColor;
+  border-radius: 999px;
+  font-size: 0.875rem;
+  font-weight: 700;
+}
+
+.fc-status--got-it {
+  background: var(--color-correct-bg);
+  color: var(--color-correct);
+}
+
+.fc-status--still-learning {
+  background: var(--color-incorrect-bg);
+  color: var(--color-incorrect);
+}
+
 .fc-side {
   margin: 0;
   font-weight: 700;

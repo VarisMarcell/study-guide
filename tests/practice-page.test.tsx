@@ -132,11 +132,12 @@ describe('PracticePage', () => {
 
     await user.click(next)
     expect(screen.getByText('Problem 3 of 3')).toBeInTheDocument()
-    expect(next).toBeDisabled()
-    // The disabled button can't keep focus; the question has it instead.
+    // On the last problem, Next becomes Finish; the question has focus.
+    expect(screen.queryByRole('button', { name: 'Next' })).not.toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Finish' })).toBeInTheDocument()
     expect(screen.getByText('ch01 fixture question 3?')).toHaveFocus()
 
-    await user.click(previous)
+    await user.click(screen.getByRole('button', { name: 'Previous' }))
     expect(screen.getByText('Problem 2 of 3')).toBeInTheDocument()
     expect(screen.getByText('ch01 fixture question 2?')).toHaveFocus()
   })
@@ -175,5 +176,119 @@ describe('PracticePage', () => {
     expect(screen.queryByRole('button', { name: 'Next' })).not.toBeInTheDocument()
     expect(document.title).toBe('Fixture Intro Practice – CPTR-495 Study Guide')
     await expectNoA11yViolations(container)
+  })
+
+  describe('score summary (#179)', () => {
+    /** Answers the current problem, then goes on with Next or Finish. */
+    async function answer(user: ReturnType<typeof userEvent.setup>, choice: 'Right' | 'Wrong') {
+      await user.click(screen.getByRole('radio', { name: choice }))
+      await user.click(screen.getByRole('button', { name: 'Check answer' }))
+      const finish = screen.queryByRole('button', { name: 'Finish' })
+      await user.click(finish ?? screen.getByRole('button', { name: 'Next' }))
+    }
+
+    const summary = () => screen.getByRole('heading', { level: 2, name: /^You got/ })
+    const results = () =>
+      within(screen.getAllByRole('list')[0])
+        .getAllByRole('listitem')
+        .map((li) => li.textContent)
+
+    it('shows the score in a focused heading and marks each problem in words', async () => {
+      const { user, container } = renderPage('/practice?chapter=ch01')
+      await answer(user, 'Right')
+      await answer(user, 'Wrong')
+      await answer(user, 'Right')
+
+      expect(summary()).toHaveTextContent('You got 2 of 3 right')
+      expect(summary()).toHaveFocus()
+      expect(results()).toEqual([
+        '✓ Right: ch01 fixture question 1? Go to problem 1',
+        '✗ Missed: ch01 fixture question 2? Go to problem 2',
+        '✓ Right: ch01 fixture question 3? Go to problem 3',
+      ])
+      await expectNoA11yViolations(container)
+    })
+
+    it('counts only the first answer, and unanswered problems as not answered', async () => {
+      const { user } = renderPage('/practice?chapter=ch01')
+      // Wrong, then Try again and Right: still missed.
+      await user.click(screen.getByRole('radio', { name: 'Wrong' }))
+      await user.click(screen.getByRole('button', { name: 'Check answer' }))
+      await user.click(screen.getByRole('button', { name: 'Try again' }))
+      await user.click(screen.getByRole('radio', { name: 'Right' }))
+      await user.click(screen.getByRole('button', { name: 'Check answer' }))
+      await user.click(screen.getByRole('button', { name: 'Next' }))
+      // Skip problem 2.
+      await user.click(screen.getByRole('button', { name: 'Next' }))
+      await answer(user, 'Right')
+
+      expect(summary()).toHaveTextContent('You got 1 of 3 right')
+      expect(results()[0]).toMatch(/^✗ Missed/)
+      expect(results()[1]).toMatch(/^– Not answered/)
+    })
+
+    it('goes back to a problem from the list', async () => {
+      const { user } = renderPage('/practice?chapter=ch01')
+      await answer(user, 'Right')
+      await answer(user, 'Wrong')
+      await answer(user, 'Right')
+
+      await user.click(screen.getByRole('button', { name: 'Go to problem 2' }))
+      expect(screen.getByText('Problem 2 of 3')).toBeInTheDocument()
+      expect(screen.getByText('ch01 fixture question 2?')).toHaveFocus()
+
+      // Finishing again keeps the earlier results.
+      await user.click(screen.getByRole('button', { name: 'Next' }))
+      await user.click(screen.getByRole('button', { name: 'Finish' }))
+      expect(summary()).toHaveTextContent('You got 2 of 3 right')
+    })
+
+    it('retries only the missed problems', async () => {
+      const { user, container } = renderPage('/practice?chapter=ch01')
+      await answer(user, 'Wrong')
+      await answer(user, 'Right')
+      await answer(user, 'Wrong')
+
+      await user.click(screen.getByRole('button', { name: 'Retry missed problems' }))
+      expect(screen.getByText('Missed problems: Problem 1 of 2')).toBeInTheDocument()
+      expect(screen.getByText('ch01 fixture question 1?')).toHaveFocus()
+      await answer(user, 'Right')
+      expect(screen.getByText('ch01 fixture question 3?')).toBeInTheDocument()
+      await answer(user, 'Right')
+
+      expect(summary()).toHaveTextContent('You got 2 of 2 right')
+      expect(summary()).toHaveFocus()
+      // Nothing left to retry.
+      expect(screen.queryByRole('button', { name: 'Retry missed problems' })).toBeNull()
+      await expectNoA11yViolations(container)
+    })
+
+    it('starts over with the full set', async () => {
+      const { user } = renderPage('/practice?chapter=ch01')
+      await answer(user, 'Wrong')
+      await answer(user, 'Right')
+      await answer(user, 'Right')
+      await user.click(screen.getByRole('button', { name: 'Retry missed problems' }))
+      await answer(user, 'Right')
+
+      await user.click(screen.getByRole('button', { name: 'Start over' }))
+      expect(screen.getByText('Problem 1 of 3')).toBeInTheDocument()
+      expect(screen.getByText('ch01 fixture question 1?')).toHaveFocus()
+      expect(screen.getByRole('radio', { name: 'Right' })).not.toBeChecked()
+    })
+
+    it('works for all chapters', async () => {
+      const { user } = renderPage()
+      await answer(user, 'Right')
+      await answer(user, 'Right')
+      await answer(user, 'Right')
+      await answer(user, 'Wrong')
+
+      expect(summary()).toHaveTextContent('You got 3 of 4 right')
+      expect(results()[3]).toBe('✗ Missed: ch02 fixture question 1? Go to problem 4')
+      await user.click(screen.getByRole('button', { name: 'Retry missed problems' }))
+      expect(screen.getByText('Missed problems: Problem 1 of 1')).toBeInTheDocument()
+      expect(screen.getByText('ch02 fixture question 1?')).toHaveFocus()
+    })
   })
 })
