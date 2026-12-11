@@ -5,6 +5,7 @@ import userEvent from '@testing-library/user-event'
 import { describe, expect, it } from 'vitest'
 import ProblemCard from '../src/components/practice/ProblemCard'
 import type { PracticeProblem } from '../src/content/types'
+import { expectNoA11yViolations } from './a11y'
 
 const problem: PracticeProblem = {
   id: 'ch05-pp-99',
@@ -138,6 +139,20 @@ describe('ProblemCard', () => {
     await user.click(screen.getByRole('button', { name: 'Check answer' }))
     expect(screen.getByRole('status')).toBe(status)
     expect(status).toHaveTextContent('✗ Not quite: Charlie is also wrong.')
+  })
+
+  it('has no axe violations before checking, after a wrong answer, or after a right one', async () => {
+    const { user } = renderCard()
+    await expectNoA11yViolations()
+
+    await user.click(screen.getByRole('radio', { name: 'Alpha' }))
+    await user.click(screen.getByRole('button', { name: 'Check answer' }))
+    await expectNoA11yViolations()
+
+    await user.click(screen.getByRole('button', { name: 'Try again' }))
+    await user.click(screen.getByRole('radio', { name: 'Bravo' }))
+    await user.click(screen.getByRole('button', { name: 'Check answer' }))
+    await expectNoA11yViolations()
   })
 
   it('uses the shared Button for its action', () => {
