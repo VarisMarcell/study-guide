@@ -72,10 +72,14 @@
   margin: 0;
 }
 
-/* Chapter filter (#53). */
+/* Chapter filter (#53). On phones it collapses behind a button (#55). */
 
 .search-filter {
   margin: 0 0 1rem;
+}
+
+.search-filter__fields {
+  margin: 0;
   padding: 0.5rem 1rem 0.75rem;
   border: 1px solid var(--color-border);
   border-radius: 6px;
@@ -105,6 +109,7 @@
   cursor: pointer;
 }
 
+/* Checkboxes are at least 24×24 px (WCAG 2.5.8). */
 .search-filter input {
   flex: none;
   width: 1.5rem;
@@ -116,4 +121,47 @@
 .search-filter__count {
   color: var(--color-text-muted);
   font-variant-numeric: tabular-nums;
+}
+
+.search-filter__caret {
+  width: 0.5rem;
+  height: 0.5rem;
+  border-right: 2px solid currentColor;
+  border-bottom: 2px solid currentColor;
+  transform: translateY(-25%) rotate(45deg);
+}
+
+.search-filter[data-open='true'] .search-filter__caret {
+  transform: translateY(25%) rotate(-135deg);
+}
+
+@media (max-width: 47.99rem) {
+  .search-filter__toggle {
+    width: 100%;
+    justify-content: space-between;
+  }
+
+  .search-filter__fields {
+    display: none;
+    margin-top: 0.5rem;
+  }
+
+  .search-filter[data-open='true'] .search-filter__fields {
+    display: block;
+  }
+}
+
+@media (min-width: 48rem) {
+  .search-filter__toggle {
+    display: none;
+  }
+}
+
+/* Matched words (#55): bold on a tinted background, never color alone. */
+.search-result mark {
+  padding: 0 0.125rem;
+  border-radius: 2px;
+  background: var(--color-surface);
+  color: inherit;
+  font-weight: 700;
 }
