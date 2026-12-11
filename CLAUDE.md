@@ -27,6 +27,22 @@ npm run build       # type-check + build static site into dist/
 CI (`.github/workflows/ci.yml`) runs install, test and build on every PR, and deploys
 `main` to Pages. Run `npm test`, `npm run lint` and `npm run build` before opening a PR.
 
+## Testing
+
+- Tests live in `tests/`. `*.test.ts` runs in Node; `*.test.tsx` runs in jsdom with
+  React Testing Library, so name component tests `.tsx`.
+- **Every component test checks accessibility** with the shared axe helper:
+
+  ```tsx
+  import { expectNoA11yViolations } from './a11y'
+
+  const { container } = render(<MyComponent />)
+  await expectNoA11yViolations(container)
+  ```
+
+  It runs axe's WCAG 2.2 A/AA rules. Don't silence a failure; fix the markup. Color
+  contrast isn't checked there (jsdom has no colors); `tests/contrast.test.ts` covers it.
+
 ## Folder layout
 
 ```
