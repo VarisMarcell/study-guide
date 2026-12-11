@@ -7,3 +7,8 @@ export function chapterLabel(number: number, title: string) {
 export function chapterHeading(chapter: { number: number; title: string }) {
   return chapter.number === 0 ? chapter.title : `Chapter ${chapter.number}: ${chapter.title}`
 }
+
+/** The id of a section's <h2> on its chapter page, e.g. `ch05-outbox`. */
+export function sectionHeadingId(chapterId: string, sectionId: string) {
+  return `${chapterId}-${sectionId}`
+}
