@@ -1,10 +1,12 @@
 import { Link } from 'react-router'
 import { siteTitle } from '../site'
+import { usePageTitle } from '../components/usePageTitle'
 
 // Placeholder: the real home page comes from the site shell epic (#2).
 export default function HomePage() {
+  usePageTitle()
   return (
-    <main>
+    <>
       <h1>{siteTitle()}</h1>
       <ul>
         <li>
@@ -20,6 +22,6 @@ export default function HomePage() {
           <Link to="/search">Search</Link>
         </li>
       </ul>
-    </main>
+    </>
   )
 }
