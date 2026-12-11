@@ -208,6 +208,17 @@ interface ChapterFilterProps {
 function ChapterFilter({ selected, counts, total, onChange }: ChapterFilterProps) {
   const [open, setOpen] = useState(false)
   const fieldsetId = useId()
+  const toggleId = useId()
+
+  // Escape closes the phone "Chapters" panel and returns focus to its button
+  // (#212), like the header search. On wide screens the button is hidden and
+  // the checkboxes always show, so focus stays where it is.
+  function onKeyDown(event: KeyboardEvent<HTMLDivElement>) {
+    if (event.key !== 'Escape' || !open) return
+    setOpen(false)
+    const toggle = document.getElementById(toggleId)
+    if (toggle && getComputedStyle(toggle).display !== 'none') toggle.focus()
+  }
 
   function toggle(id: ChapterId) {
     const next = new Set(selected)
@@ -221,8 +232,11 @@ function ChapterFilter({ selected, counts, total, onChange }: ChapterFilterProps
   }
 
   return (
-    <div className="search-filter" data-open={open}>
+    // Escape bubbles up from the checkboxes and the button inside.
+    // eslint-disable-next-line jsx-a11y/no-static-element-interactions
+    <div className="search-filter" data-open={open} onKeyDown={onKeyDown}>
       <Button
+        id={toggleId}
         className="search-filter__toggle"
         aria-expanded={open}
         aria-controls={fieldsetId}

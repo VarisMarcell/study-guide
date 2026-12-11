@@ -21,6 +21,8 @@ const ONLY_LEARNING = 'learning'
  * Story #178 adds marking cards "Got it" or "Still learning" (saved with
  * `useStudyProgress()`) and a toggle to study only the cards not marked
  * "Got it", kept in the URL as `&only=learning`.
+ *
+ * `&card=<id>` opens the deck at that card, as search results do (#212).
  */
 export default function FlashcardsPage() {
   const [params, setParams] = useSearchParams()
@@ -107,6 +109,7 @@ export default function FlashcardsPage() {
           key={`${chapterId ?? 'all'}-${onlyLearning ? ONLY_LEARNING : 'all'}`}
           cards={cards}
           onlyLearning={onlyLearning}
+          startId={params.get('card') ?? undefined}
           onShowAll={showAll}
         />
       )}
@@ -127,10 +130,13 @@ function stillLearning<T extends { id: string }>(cards: readonly T[], progress: 
 function StudyDeck({
   cards,
   onlyLearning,
+  startId,
   onShowAll,
 }: {
   cards: readonly DeckCard[]
   onlyLearning: boolean
+  /** Open at this card; if it isn't in the deck, start at card 1. */
+  startId?: string
   onShowAll: () => void
 }) {
   const { progress, markCard } = useStudyProgress()
@@ -151,6 +157,7 @@ function StudyDeck({
       describeCard={describeCard}
       statusOf={(id) => progress.flashcards[id]?.status}
       onMark={markCard}
+      startIndex={deck.findIndex((card) => card.id === startId)}
     />
   )
 }

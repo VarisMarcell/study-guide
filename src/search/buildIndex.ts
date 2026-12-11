@@ -58,7 +58,8 @@ export function buildSearchDocuments(
             type: 'problem',
             title: entry.item.prompt,
             text: entry.item.choices.flatMap((c) => [c.text, c.feedback]).join('\n'),
-            href: `/practice?chapter=${chapter}`,
+            // Opens this problem, not problem 1 of the chapter (#212).
+            href: `/practice?chapter=${chapter}&problem=${id}`,
           },
         ]
       case 'flashcard':
@@ -68,7 +69,8 @@ export function buildSearchDocuments(
             type: 'flashcard',
             title: entry.item.front,
             text: entry.item.back,
-            href: `/flashcards?chapter=${chapter}`,
+            // Opens this card, not card 1 of the chapter (#212).
+            href: `/flashcards?chapter=${chapter}&card=${id}`,
           },
         ]
       case 'animation':

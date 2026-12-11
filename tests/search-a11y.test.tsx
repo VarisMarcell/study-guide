@@ -126,6 +126,26 @@ describe('search accessibility (#55)', () => {
     await expectNoA11yViolations(container)
   })
 
+  it('Escape closes the Chapters panel and returns focus to its button (#212)', async () => {
+    const { user } = renderApp('/search?q=quorum')
+    await user.click(filterToggle())
+    await user.click(box(/^3\. Fixture Three/))
+    expect(box(/^3\. Fixture Three/)).toHaveFocus()
+
+    await user.keyboard('{Escape}')
+    expect(filterToggle()).toHaveAttribute('aria-expanded', 'false')
+    expect(filterToggle()).toHaveFocus()
+    // Escape here doesn't touch the query or the chapters.
+    expect(location()).toHaveTextContent('/search?q=quorum&ch=ch03')
+  })
+
+  it('opens a flash-card result at that card with the keyboard (#212)', async () => {
+    const { user } = renderApp('/search?q=quorum&ch=ch05')
+    main().getByRole('link', { name: 'Define quorum' }).focus()
+    await user.keyboard('{Enter}')
+    expect(location()).toHaveTextContent('/flashcards?chapter=ch05&card=ch05-fc-01')
+  })
+
   it('highlights matched words with <mark>', () => {
     renderApp('/search?q=quor')
     const link = main().getAllByRole('link', { name: 'quorum explained' })[0]

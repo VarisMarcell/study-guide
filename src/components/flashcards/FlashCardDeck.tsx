@@ -32,6 +32,8 @@ export interface FlashCardDeckProps {
    * Without it, the deck has no marking buttons.
    */
   onMark?: (id: string, status: CardStatus) => void
+  /** Open at this card (0-based) instead of the first, e.g. from a search result (#212). */
+  startIndex?: number
 }
 
 /** The words for each mark, used on the card, the buttons and announcements. */
@@ -69,8 +71,12 @@ export default function FlashCardDeck({
   describeCard = defaultDescribeCard,
   statusOf,
   onMark,
+  startIndex = 0,
 }: FlashCardDeckProps) {
-  const [state, dispatch] = useReducer(deckReducer, initialDeckState)
+  const [state, dispatch] = useReducer(deckReducer, startIndex, (i) => ({
+    ...initialDeckState,
+    index: Math.max(i, 0),
+  }))
   const setAnnouncement = useAnnounce()
   const deckRef = useRef<HTMLDivElement>(null)
 

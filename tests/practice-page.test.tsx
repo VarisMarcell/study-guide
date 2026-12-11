@@ -91,6 +91,18 @@ describe('PracticePage', () => {
     expect(document.title).toBe('Ch 2 Practice – CPTR-495 Study Guide')
   })
 
+  it('starts at the problem named in the URL, as search results link (#212)', () => {
+    renderPage('/practice?chapter=ch01&problem=ch01-pp-02')
+    expect(screen.getByText('Problem 2 of 3')).toBeInTheDocument()
+    expect(question('ch01 fixture question 2?')).toBeInTheDocument()
+  })
+
+  it('starts at problem 1 for a problem id that isn’t in the set', () => {
+    renderPage('/practice?chapter=ch02&problem=ch01-pp-02')
+    expect(screen.getByText('Problem 1 of 1')).toBeInTheDocument()
+    expect(question('ch02 fixture question 1?')).toBeInTheDocument()
+  })
+
   it('tags each problem with its chapter and section names', () => {
     renderPage('/practice?chapter=ch01')
     const card = within(screen.getByRole('article'))

@@ -19,7 +19,8 @@ function practiceTitle(chapter: Chapter | undefined) {
 }
 
 /**
- * `/practice`, optionally `/practice?chapter=ch05` (story #106).
+ * `/practice`, optionally `/practice?chapter=ch05` (story #106), and
+ * `&problem=<id>` to start at one problem, as search results do (#212).
  *
  * Pick a chapter (or all chapters) and step through its problems one at a
  * time with ProblemCard. The chapter lives in the URL so links from the
@@ -55,7 +56,11 @@ export default function PracticePage() {
       </div>
 
       {/* A new key per chapter starts the list again at problem 1. */}
-      <ProblemStepper key={chapter?.id ?? ALL} chapter={chapter} />
+      <ProblemStepper
+        key={chapter?.id ?? ALL}
+        chapter={chapter}
+        startId={searchParams.get('problem') ?? undefined}
+      />
 
       <ResetProgress />
     </div>
@@ -69,13 +74,25 @@ type Focus = 'question' | 'summary' | null
  * On the last problem, Finish shows a score summary (story #179) from which
  * you can go back to any problem, retry only the missed ones, or start over.
  */
-function ProblemStepper({ chapter }: { chapter: Chapter | undefined }) {
+function ProblemStepper({
+  chapter,
+  startId,
+}: {
+  chapter: Chapter | undefined
+  /** Start at this problem instead of the first; unknown ids start at 1. */
+  startId?: string
+}) {
   const allProblems = getProblems(chapter?.id)
   const { recordProblem } = useStudyProgress()
   // The problems in this round: the whole set, or only the ones missed last time.
   const [round, setRound] = useState(allProblems)
   const [retrying, setRetrying] = useState(false)
-  const [index, setIndex] = useState(0)
+  const [index, setIndex] = useState(() =>
+    Math.max(
+      allProblems.findIndex((p) => p.id === startId),
+      0,
+    ),
+  )
   const [finished, setFinished] = useState(false)
   // The first answer to each problem in this round decides the score, so
   // "Try again" until it's right still counts as missed.

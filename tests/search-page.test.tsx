@@ -125,7 +125,7 @@ describe('SearchPage', () => {
     expect(list.getByText('Flash card')).toBeInTheDocument()
     expect(list.getByRole('link', { name: 'Define idempotency' })).toHaveAttribute(
       'href',
-      '/flashcards?chapter=ch01',
+      '/flashcards?chapter=ch01&card=ch01-fc-01',
     )
   })
 
