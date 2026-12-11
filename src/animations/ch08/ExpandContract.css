@@ -1,0 +1,326 @@
+/* Chapter 8, animation 1 (story #90). Play/pause comes from AnimationFrame.css.
+   One 16 s cycle. Every keyframe starts on the finished picture, so the paused first
+   frame is the static fallback for reduced motion. */
+
+.ch08-ec__head,
+.ch08-ec__phase-text {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  fill: var(--color-text-muted, currentColor);
+}
+
+.ch08-ec__phase-text {
+  font-size: 10px;
+  text-anchor: middle;
+}
+
+.ch08-ec__bracket {
+  fill: none;
+  stroke: var(--color-text-muted, currentColor);
+  stroke-width: 1;
+}
+
+.ch08-ec__cell {
+  fill: var(--color-surface, transparent);
+  stroke: var(--color-border, currentColor);
+  stroke-width: 1.5;
+}
+
+.ch08-ec__cell--final {
+  stroke: var(--color-incorrect, currentColor);
+  stroke-dasharray: 5 3;
+}
+
+.ch08-ec__badge {
+  fill: var(--color-accent, currentColor);
+}
+
+.ch08-ec__badge-text {
+  font-size: 11px;
+  font-weight: 700;
+  text-anchor: middle;
+  fill: var(--color-on-accent, Canvas);
+}
+
+.ch08-ec__title {
+  font-size: 11px;
+  font-weight: 700;
+  fill: var(--color-text, currentColor);
+}
+
+.ch08-ec__col {
+  font-size: 9px;
+  fill: var(--color-text-muted, currentColor);
+}
+
+.ch08-ec__value {
+  fill: var(--color-surface, transparent);
+  stroke: var(--color-border, currentColor);
+  stroke-width: 1;
+}
+
+.ch08-ec__text {
+  font-size: 12px;
+  font-weight: 700;
+  fill: var(--color-text, currentColor);
+}
+
+.ch08-ec__text--muted {
+  font-weight: 400;
+  fill: var(--color-text-muted, currentColor);
+}
+
+.ch08-ec__code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 9.5px;
+  fill: var(--color-text, currentColor);
+}
+
+.ch08-ec__status text {
+  font-size: 9.5px;
+  fill: var(--color-correct, currentColor);
+}
+
+.ch08-ec__status path {
+  fill: none;
+  stroke: var(--color-correct, currentColor);
+  stroke-width: 1.5;
+}
+
+.ch08-ec__status--final text {
+  font-weight: 700;
+  fill: var(--color-incorrect, currentColor);
+}
+
+.ch08-ec__status--final line {
+  stroke: var(--color-incorrect, currentColor);
+  stroke-width: 2;
+}
+
+.ch08-ec__highlight {
+  fill: none;
+  stroke: var(--color-accent, currentColor);
+  stroke-width: 3;
+  opacity: 0;
+}
+
+.ch08-ec__caption {
+  font-size: 12px;
+  font-weight: 700;
+  text-anchor: middle;
+  fill: var(--color-text, currentColor);
+}
+
+/* Timeline: 0-6 % finished picture. 8 % every step dims. Steps light up at
+   10, 24, 38, 54, 68 and 82 %, with the highlight on the newest one. In step 3 the
+   A- travels into final_grade (42-48 %). 94-96 % the highlight leaves. */
+.ch08-ec__step--1 {
+  animation: ch08-ec-at-10 16s linear infinite;
+}
+.ch08-ec__step--2 {
+  animation: ch08-ec-at-24 16s linear infinite;
+}
+.ch08-ec__step--3 {
+  animation: ch08-ec-at-38 16s linear infinite;
+}
+.ch08-ec__step--4 {
+  animation: ch08-ec-at-54 16s linear infinite;
+}
+.ch08-ec__step--5 {
+  animation: ch08-ec-at-68 16s linear infinite;
+}
+.ch08-ec__step--6 {
+  animation: ch08-ec-at-82 16s linear infinite;
+}
+.ch08-ec__highlight {
+  animation: ch08-ec-highlight 16s linear infinite;
+}
+.ch08-ec__copy {
+  opacity: 0;
+  animation: ch08-ec-copy 16s linear infinite;
+}
+.ch08-ec__empty {
+  opacity: 0;
+  animation: ch08-ec-empty 16s linear infinite;
+}
+.ch08-ec__filled {
+  animation: ch08-ec-filled 16s linear infinite;
+}
+
+@keyframes ch08-ec-highlight {
+  0%,
+  8% {
+    opacity: 0;
+    transform: translate(8px, 44px);
+  }
+  10%,
+  23.9% {
+    opacity: 1;
+    transform: translate(8px, 44px);
+  }
+  24%,
+  37.9% {
+    opacity: 1;
+    transform: translate(138px, 44px);
+  }
+  38%,
+  53.9% {
+    opacity: 1;
+    transform: translate(268px, 44px);
+  }
+  54%,
+  67.9% {
+    opacity: 1;
+    transform: translate(8px, 204px);
+  }
+  68%,
+  81.9% {
+    opacity: 1;
+    transform: translate(138px, 204px);
+  }
+  82%,
+  94% {
+    opacity: 1;
+    transform: translate(268px, 204px);
+  }
+  96%,
+  100% {
+    opacity: 0;
+    transform: translate(268px, 204px);
+  }
+}
+
+/* The copied A- starts over grade (x + 12) and ends over final_grade (x + 56). */
+@keyframes ch08-ec-copy {
+  0%,
+  41% {
+    opacity: 0;
+    transform: translateX(0);
+  }
+  42% {
+    opacity: 1;
+    transform: translateX(0);
+  }
+  48% {
+    opacity: 1;
+    transform: translateX(44px);
+  }
+  48.1%,
+  100% {
+    opacity: 0;
+    transform: translateX(44px);
+  }
+}
+@keyframes ch08-ec-empty {
+  0%,
+  37.9% {
+    opacity: 0;
+  }
+  38%,
+  47.9% {
+    opacity: 1;
+  }
+  48%,
+  100% {
+    opacity: 0;
+  }
+}
+@keyframes ch08-ec-filled {
+  0%,
+  9% {
+    opacity: 1;
+  }
+  10%,
+  47.9% {
+    opacity: 0;
+  }
+  48%,
+  100% {
+    opacity: 1;
+  }
+}
+
+@keyframes ch08-ec-at-10 {
+  0%,
+  6% {
+    opacity: 1;
+  }
+  8% {
+    opacity: 0.15;
+  }
+  10%,
+  100% {
+    opacity: 1;
+  }
+}
+@keyframes ch08-ec-at-24 {
+  0%,
+  6% {
+    opacity: 1;
+  }
+  8%,
+  22% {
+    opacity: 0.15;
+  }
+  24%,
+  100% {
+    opacity: 1;
+  }
+}
+@keyframes ch08-ec-at-38 {
+  0%,
+  6% {
+    opacity: 1;
+  }
+  8%,
+  36% {
+    opacity: 0.15;
+  }
+  38%,
+  100% {
+    opacity: 1;
+  }
+}
+@keyframes ch08-ec-at-54 {
+  0%,
+  6% {
+    opacity: 1;
+  }
+  8%,
+  52% {
+    opacity: 0.15;
+  }
+  54%,
+  100% {
+    opacity: 1;
+  }
+}
+@keyframes ch08-ec-at-68 {
+  0%,
+  6% {
+    opacity: 1;
+  }
+  8%,
+  66% {
+    opacity: 0.15;
+  }
+  68%,
+  100% {
+    opacity: 1;
+  }
+}
+@keyframes ch08-ec-at-82 {
+  0%,
+  6% {
+    opacity: 1;
+  }
+  8%,
+  80% {
+    opacity: 0.15;
+  }
+  82%,
+  100% {
+    opacity: 1;
+  }
+}

@@ -1,0 +1,283 @@
+/* Chapter 10, animation 1 (story #92). Play/pause comes from AnimationFrame.css.
+   One 14 s cycle. Every keyframe starts on the finished picture, so the paused first
+   frame is the static fallback for reduced motion. */
+
+.ch10-obj__head {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  fill: var(--color-text-muted, currentColor);
+}
+
+.ch10-obj__text {
+  font-size: 13px;
+  fill: var(--color-text, currentColor);
+}
+
+.ch10-obj__text--good {
+  font-weight: 700;
+  fill: var(--color-correct, currentColor);
+}
+
+.ch10-obj__text--bad {
+  font-weight: 700;
+  fill: var(--color-incorrect, currentColor);
+}
+
+.ch10-obj__small {
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  fill: var(--color-text-muted, currentColor);
+}
+
+.ch10-obj__code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 11px;
+  fill: var(--color-text, currentColor);
+}
+
+.ch10-obj__strong {
+  font-weight: 700;
+}
+
+.ch10-obj__end {
+  text-anchor: end;
+}
+
+.ch10-obj__caption {
+  font-size: 13px;
+  font-weight: 700;
+  text-anchor: middle;
+  fill: var(--color-text, currentColor);
+}
+
+.ch10-obj__track {
+  stroke: var(--color-text-muted, currentColor);
+  stroke-width: 2;
+  stroke-dasharray: 4 4;
+}
+
+.ch10-obj__divider {
+  stroke: var(--color-border, currentColor);
+  stroke-width: 1;
+}
+
+.ch10-obj__box {
+  fill: var(--color-surface, transparent);
+  stroke: var(--color-border, currentColor);
+  stroke-width: 1.5;
+}
+
+.ch10-obj__box--skipped {
+  stroke: var(--color-incorrect, currentColor);
+  stroke-dasharray: 5 4;
+}
+
+.ch10-obj__box--bad {
+  fill: var(--color-incorrect-bg, transparent);
+  stroke: var(--color-incorrect, currentColor);
+}
+
+.ch10-obj__box--good {
+  fill: var(--color-correct-bg, transparent);
+  stroke: var(--color-correct, currentColor);
+}
+
+.ch10-obj__tick {
+  fill: none;
+  stroke: var(--color-correct, currentColor);
+  stroke-width: 2.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.ch10-obj__token {
+  fill: var(--color-accent, currentColor);
+}
+
+/* The URL changes (18-20 %), the request passes the route check (28-34 %), slips past
+   the record check (40 %), runs the query (46-50 %) and the row comes back (56 %).
+   Then the fixed query (66 %) answers 404 (74 %). */
+.ch10-obj__token {
+  animation: ch10-obj-token 14s linear infinite;
+}
+.ch10-obj__url-old {
+  animation: ch10-obj-url-old 14s linear infinite;
+}
+.ch10-obj__url-new {
+  animation: ch10-obj-url-new 14s linear infinite;
+}
+.ch10-obj__route-ok {
+  animation: ch10-obj-at-30 14s linear infinite;
+}
+.ch10-obj__never {
+  animation: ch10-obj-at-40 14s linear infinite;
+}
+.ch10-obj__leak {
+  animation: ch10-obj-at-56 14s linear infinite;
+}
+.ch10-obj__fix {
+  animation: ch10-obj-at-66 14s linear infinite;
+}
+.ch10-obj__fix-result {
+  animation: ch10-obj-at-74 14s linear infinite;
+}
+.ch10-obj__caption--1 {
+  animation: ch10-obj-cap-1 14s linear infinite;
+}
+.ch10-obj__caption--2 {
+  animation: ch10-obj-cap-2 14s linear infinite;
+}
+
+@keyframes ch10-obj-token {
+  0%,
+  9% {
+    transform: translate(16px, 216px);
+  }
+  11%,
+  22% {
+    transform: translate(16px, 40px);
+  }
+  28%,
+  34% {
+    transform: translate(16px, 87px);
+  }
+  40% {
+    transform: translate(16px, 133px);
+  }
+  46%,
+  50% {
+    transform: translate(16px, 173px);
+  }
+  55%,
+  100% {
+    transform: translate(16px, 216px);
+  }
+}
+@keyframes ch10-obj-url-old {
+  0%,
+  9% {
+    opacity: 0;
+  }
+  11%,
+  18% {
+    opacity: 1;
+  }
+  20%,
+  100% {
+    opacity: 0;
+  }
+}
+@keyframes ch10-obj-url-new {
+  0%,
+  9% {
+    opacity: 1;
+  }
+  11%,
+  18% {
+    opacity: 0;
+  }
+  20%,
+  100% {
+    opacity: 1;
+  }
+}
+@keyframes ch10-obj-cap-1 {
+  0%,
+  9% {
+    opacity: 0;
+  }
+  11%,
+  62% {
+    opacity: 1;
+  }
+  64%,
+  100% {
+    opacity: 0;
+  }
+}
+@keyframes ch10-obj-cap-2 {
+  0%,
+  9% {
+    opacity: 1;
+  }
+  11%,
+  63% {
+    opacity: 0;
+  }
+  65%,
+  100% {
+    opacity: 1;
+  }
+}
+@keyframes ch10-obj-at-30 {
+  0%,
+  9% {
+    opacity: 1;
+  }
+  11%,
+  30% {
+    opacity: 0;
+  }
+  32%,
+  100% {
+    opacity: 1;
+  }
+}
+@keyframes ch10-obj-at-40 {
+  0%,
+  9% {
+    opacity: 1;
+  }
+  11%,
+  40% {
+    opacity: 0;
+  }
+  42%,
+  100% {
+    opacity: 1;
+  }
+}
+@keyframes ch10-obj-at-56 {
+  0%,
+  9% {
+    opacity: 1;
+  }
+  11%,
+  56% {
+    opacity: 0;
+  }
+  58%,
+  100% {
+    opacity: 1;
+  }
+}
+@keyframes ch10-obj-at-66 {
+  0%,
+  9% {
+    opacity: 1;
+  }
+  11%,
+  66% {
+    opacity: 0;
+  }
+  68%,
+  100% {
+    opacity: 1;
+  }
+}
+@keyframes ch10-obj-at-74 {
+  0%,
+  9% {
+    opacity: 1;
+  }
+  11%,
+  74% {
+    opacity: 0;
+  }
+  76%,
+  100% {
+    opacity: 1;
+  }
+}
