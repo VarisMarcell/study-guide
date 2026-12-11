@@ -1,0 +1,274 @@
+/* Chapter 10, animation 2 (story #92). Play/pause comes from AnimationFrame.css.
+   One 14 s cycle. Every keyframe starts on the finished picture, so the paused first
+   frame is the static fallback for reduced motion. */
+
+.ch10-rls__head {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  fill: var(--color-text-muted, currentColor);
+}
+
+.ch10-rls__small {
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  fill: var(--color-text-muted, currentColor);
+}
+
+.ch10-rls__text {
+  font-size: 11px;
+  fill: var(--color-text, currentColor);
+}
+
+.ch10-rls__text--good {
+  font-size: 12px;
+  font-weight: 700;
+  fill: var(--color-correct, currentColor);
+}
+
+.ch10-rls__text--bad {
+  font-weight: 700;
+  fill: var(--color-incorrect, currentColor);
+}
+
+.ch10-rls__note {
+  font-size: 11px;
+  fill: var(--color-text-muted, currentColor);
+}
+
+.ch10-rls__code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 10px;
+  fill: var(--color-text, currentColor);
+}
+
+.ch10-rls__strong {
+  font-weight: 700;
+}
+
+.ch10-rls__mid {
+  text-anchor: middle;
+}
+
+.ch10-rls__caption {
+  font-size: 13px;
+  font-weight: 700;
+  text-anchor: middle;
+  fill: var(--color-text, currentColor);
+}
+
+.ch10-rls__track {
+  stroke: var(--color-text-muted, currentColor);
+  stroke-width: 2;
+  stroke-dasharray: 4 4;
+}
+
+.ch10-rls__divider {
+  stroke: var(--color-border, currentColor);
+  stroke-width: 1;
+}
+
+.ch10-rls__box,
+.ch10-rls__chip {
+  fill: var(--color-surface, transparent);
+  stroke: var(--color-border, currentColor);
+  stroke-width: 1.5;
+}
+
+.ch10-rls__policy {
+  stroke: var(--color-accent, currentColor);
+  stroke-width: 2;
+}
+
+.ch10-rls__refused {
+  fill: none;
+  stroke: var(--color-incorrect, currentColor);
+  stroke-width: 2.5;
+}
+
+.ch10-rls__token {
+  fill: var(--color-accent, currentColor);
+}
+
+/* Top: the query reaches the policy (24-30 %), passes under it (30-38 %) and clinic
+   12's rows come out (44-50 %). Bottom: the query reaches the policy (54-62 %) and
+   stops there with an error (68 %) and no rows (71 %). */
+.ch10-rls__token--top {
+  animation: ch10-rls-top 14s linear infinite;
+}
+.ch10-rls__token--bottom {
+  animation: ch10-rls-bottom 14s linear infinite;
+}
+.ch10-rls__row-1 {
+  animation: ch10-rls-at-44 14s linear infinite;
+}
+.ch10-rls__row-2 {
+  animation: ch10-rls-at-47 14s linear infinite;
+}
+.ch10-rls__top-note {
+  animation: ch10-rls-at-50 14s linear infinite;
+}
+.ch10-rls__error {
+  animation: ch10-rls-at-68 14s linear infinite;
+}
+.ch10-rls__no-rows {
+  animation: ch10-rls-at-71 14s linear infinite;
+}
+.ch10-rls__closed {
+  animation: ch10-rls-at-75 14s linear infinite;
+}
+.ch10-rls__caption--1 {
+  animation: ch10-rls-cap-1 14s linear infinite;
+}
+.ch10-rls__caption--2 {
+  animation: ch10-rls-cap-2 14s linear infinite;
+}
+
+@keyframes ch10-rls-top {
+  0%,
+  9% {
+    transform: translate(272px, 154px);
+  }
+  11%,
+  16% {
+    transform: translate(126px, 154px);
+  }
+  24%,
+  30% {
+    transform: translate(144px, 154px);
+  }
+  38% {
+    transform: translate(256px, 154px);
+  }
+  42%,
+  100% {
+    transform: translate(272px, 154px);
+  }
+}
+@keyframes ch10-rls-bottom {
+  0%,
+  9% {
+    transform: translate(144px, 268px);
+  }
+  11%,
+  54% {
+    transform: translate(126px, 268px);
+  }
+  62%,
+  100% {
+    transform: translate(144px, 268px);
+  }
+}
+@keyframes ch10-rls-cap-1 {
+  0%,
+  9% {
+    opacity: 0;
+  }
+  11%,
+  54% {
+    opacity: 1;
+  }
+  56%,
+  100% {
+    opacity: 0;
+  }
+}
+@keyframes ch10-rls-cap-2 {
+  0%,
+  9% {
+    opacity: 1;
+  }
+  11%,
+  55% {
+    opacity: 0;
+  }
+  57%,
+  100% {
+    opacity: 1;
+  }
+}
+@keyframes ch10-rls-at-44 {
+  0%,
+  9% {
+    opacity: 1;
+  }
+  11%,
+  44% {
+    opacity: 0;
+  }
+  46%,
+  100% {
+    opacity: 1;
+  }
+}
+@keyframes ch10-rls-at-47 {
+  0%,
+  9% {
+    opacity: 1;
+  }
+  11%,
+  47% {
+    opacity: 0;
+  }
+  49%,
+  100% {
+    opacity: 1;
+  }
+}
+@keyframes ch10-rls-at-50 {
+  0%,
+  9% {
+    opacity: 1;
+  }
+  11%,
+  50% {
+    opacity: 0;
+  }
+  52%,
+  100% {
+    opacity: 1;
+  }
+}
+@keyframes ch10-rls-at-68 {
+  0%,
+  9% {
+    opacity: 1;
+  }
+  11%,
+  68% {
+    opacity: 0;
+  }
+  70%,
+  100% {
+    opacity: 1;
+  }
+}
+@keyframes ch10-rls-at-71 {
+  0%,
+  9% {
+    opacity: 1;
+  }
+  11%,
+  71% {
+    opacity: 0;
+  }
+  73%,
+  100% {
+    opacity: 1;
+  }
+}
+@keyframes ch10-rls-at-75 {
+  0%,
+  9% {
+    opacity: 1;
+  }
+  11%,
+  75% {
+    opacity: 0;
+  }
+  77%,
+  100% {
+    opacity: 1;
+  }
+}
