@@ -1,0 +1,22 @@
+/*
+ * Shared keyboard focus style (story #24, epic #8). Checked by
+ * tests/focus.test.tsx.
+ *
+ * - Every focusable element gets the same visible ring when focused from the
+ *   keyboard. Don't override it in components; if you must, keep a ring at
+ *   least 2px wide in --color-focus.
+ * - Never write `outline: none` on something you can Tab to. The test only
+ *   allows it on elements we focus from code (tabindex="-1"), listed there.
+ * - --color-focus meets 3:1 against --color-bg and --color-surface
+ *   (tests/contrast.test.ts). The offset keeps the ring on the page
+ *   background, not on the control itself.
+ * - If you add a sticky or fixed header, set `scroll-padding-top` on html to
+ *   its height so focused elements never hide under it (WCAG 2.2 SC 2.4.11).
+ */
+
+@import './tokens.css';
+
+:focus-visible {
+  outline: 3px solid var(--color-focus);
+  outline-offset: 2px;
+}
