@@ -1,0 +1,103 @@
+/*
+ * Flash-card deck (story #99). Colors come only from the shared tokens, and every
+ * pairing used here is checked by tests/contrast.test.ts. Focus rings come from
+ * the shared focus style (#24), so nothing here removes an outline.
+ */
+
+@import '../../styles/tokens.css';
+
+.fc-deck {
+  display: grid;
+  gap: 1rem;
+  max-width: 40rem;
+}
+
+.fc-progress,
+.fc-empty {
+  margin: 0;
+  color: var(--color-text-muted);
+}
+
+.fc-card {
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  min-height: 12rem;
+  padding: 1.25rem;
+  border: 1px solid var(--color-border);
+  border-radius: 8px;
+  background: var(--color-surface);
+  color: var(--color-text);
+  /* Long terms wrap instead of causing sideways scrolling on a phone. */
+  overflow-wrap: anywhere;
+}
+
+.fc-card--back {
+  border-width: 3px;
+  /* Keep the inner size the same as the front so the controls don't jump. */
+  padding: calc(1.25rem - 2px);
+}
+
+.fc-tag {
+  margin: 0;
+  font-size: 0.875rem;
+  color: var(--color-text-muted);
+}
+
+.fc-side {
+  margin: 0;
+  font-weight: 700;
+}
+
+.fc-text {
+  margin: 0;
+  font-size: 1.25rem;
+  /* Keep line breaks from the card text. */
+  white-space: pre-line;
+}
+
+.fc-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+/* Buttons are the shared Button (#26), which is at least 44×44 px. It only styles
+   `disabled`, and the deck uses aria-disabled so focus isn't lost at the ends. */
+.fc-controls .btn[aria-disabled='true'] {
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+
+/* Read by screen readers, not shown on screen. */
+.fc-visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* The turn animation only runs for people who haven't asked for less motion.
+   With reduced motion, the new side simply appears. */
+@media (prefers-reduced-motion: no-preference) {
+  .fc-card {
+    animation: fc-turn 180ms ease-out;
+  }
+}
+
+@keyframes fc-turn {
+  from {
+    opacity: 0;
+    transform: perspective(600px) rotateY(-60deg);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}

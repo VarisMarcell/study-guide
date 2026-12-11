@@ -1,0 +1,26 @@
+/* Flash-card study page (story #100). Colors come only from tokens.css. */
+
+.fc-page-filter {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 0.75rem;
+  margin: 0 0 1.25rem;
+}
+
+.fc-page-filter label {
+  font-weight: 700;
+}
+
+/* At least 44px tall so it's easy to tap, and never wider than the screen. */
+.fc-page-filter select {
+  box-sizing: border-box;
+  min-height: 44px;
+  max-width: 100%;
+  padding: 0.25rem 0.5rem;
+  border: 1px solid var(--color-border);
+  border-radius: 6px;
+  background: var(--color-bg);
+  color: var(--color-text);
+  font: inherit;
+}

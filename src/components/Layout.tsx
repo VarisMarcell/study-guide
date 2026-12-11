@@ -1,6 +1,7 @@
 import { useEffect, useRef, type MouseEvent } from 'react'
 import { Link, Outlet, useLocation } from 'react-router'
 import { siteTitle } from '../site'
+import { AnnouncerProvider } from './Announcer'
 import './Layout.css'
 import SiteNav from './SiteNav'
 
@@ -36,26 +37,28 @@ export default function Layout() {
   }
 
   return (
-    <div className="layout">
-      <a className="skip-link" href="#main" onClick={skipToMain}>
-        Skip to main content
-      </a>
+    <AnnouncerProvider>
+      <div className="layout">
+        <a className="skip-link" href="#main" onClick={skipToMain}>
+          Skip to main content
+        </a>
 
-      <header className="layout-header">
-        <Link to="/" className="layout-title">
-          {siteTitle()}
-        </Link>
-        <SiteNav />
-      </header>
+        <header className="layout-header">
+          <Link to="/" className="layout-title">
+            {siteTitle()}
+          </Link>
+          <SiteNav />
+        </header>
 
-      <main id="main" ref={mainRef} tabIndex={-1} className="layout-main">
-        <Outlet />
-      </main>
+        <main id="main" ref={mainRef} tabIndex={-1} className="layout-main">
+          <Outlet />
+        </main>
 
-      <footer className="layout-footer">
-        <p>CPTR-495 Software Architecture · Fall 2026</p>
-      </footer>
-    </div>
+        <footer className="layout-footer">
+          <p>CPTR-495 Software Architecture · Fall 2026</p>
+        </footer>
+      </div>
+    </AnnouncerProvider>
   )
 }
 
