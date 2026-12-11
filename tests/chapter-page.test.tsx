@@ -70,9 +70,11 @@ describe('chapter page route', () => {
     expect(renderRoute('/chapter/5')).toContain('<h1>Page not found</h1>')
   })
 
+  // Chapter 5 has no explanations or animations yet. (The Introduction was the
+  // example here until its animations were registered in #27.)
   it('works with an empty chapter stub', () => {
-    const html = renderRoute('/chapter/intro')
-    expect(html).toContain('<h1>Introduction</h1>')
+    const html = renderRoute('/chapter/ch05')
+    expect(html).toMatch(/<h1>[^<]*Exactly Once<\/h1>/)
     expect(html).toContain('Coming soon')
   })
 })

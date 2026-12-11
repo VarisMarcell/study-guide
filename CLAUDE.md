@@ -127,8 +127,10 @@ Follow ADR-001 and copy `src/animations/example/RequestResponse.tsx`:
   things). DOM order matches visual order. No positive `tabindex`, and never remove the
   focus outline without a visible replacement.
 - **Screen readers.** Every control has an accessible name. Pages render one `<h1>`, and
-  headings don't skip levels. Results of actions (answer feedback, card flips, search
-  counts) are announced through a polite live region.
+  headings don't skip levels. Announce results of actions (card flips, search counts)
+  with `useAnnounce()` from `src/components/useAnnounce.ts`; the Layout renders the live
+  region. A result shown in place, like `ProblemCard`'s feedback, may be its own
+  `role="status"` instead. Never announce the same message both ways.
 - **Text alternatives.** Informative images get alt text, decorative ones `alt=""`. Every
   animation has a written description of what it shows.
 - **Color.** Use only the tokens in `src/styles/tokens.css`, never hex values in
