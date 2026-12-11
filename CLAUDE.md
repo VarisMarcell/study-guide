@@ -40,7 +40,8 @@ src/
   router.tsx               createHashRouter (don't change the router type)
   routes.tsx               the one route config; add new routes here
   pages/                   one component per route
-  components/              shared UI; use Button.tsx for every button
+  components/              shared UI; use Button.tsx for every button and
+                           ScrollArea.tsx around wide tables
   animations/              AnimationFrame, usePrefersReducedMotion, example/
   animations/chNN/         chapter animation components, lazily loaded
   content/                 all study content (see below)
