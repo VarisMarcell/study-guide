@@ -75,19 +75,19 @@ export const meta: ChapterMeta = {
     { id: 'optimistic-concurrency', title: 'Optimistic concurrency' },
     { id: 'outbox', title: 'The outbox' },
   ],
-};
+}
 ```
 
 ### 3. Every item has an ID, a chapter, a section and an optional book reference
 
 Every content item shares these fields:
 
-| Field | Type | Rule |
-|---|---|---|
-| `id` | `string` | `<chapter>-<type>-<nn>`, e.g. `ch05-fc-07`. Unique and never reused. |
-| `chapter` | `ChapterId` | Must match the folder it lives in |
-| `section` | `string` | Must be a section `id` in that chapter's `meta.ts` |
-| `bookRef` | `string?` | Where in the book this was checked, e.g. `§5.3` or `p. 112` |
+| Field     | Type        | Rule                                                                 |
+| --------- | ----------- | -------------------------------------------------------------------- |
+| `id`      | `string`    | `<chapter>-<type>-<nn>`, e.g. `ch05-fc-07`. Unique and never reused. |
+| `chapter` | `ChapterId` | Must match the folder it lives in                                    |
+| `section` | `string`    | Must be a section `id` in that chapter's `meta.ts`                   |
+| `bookRef` | `string?`   | Where in the book this was checked, e.g. `§5.3` or `p. 112`          |
 
 The type codes are `ex` (explanation), `an` (animation), `pp` (practice problem) and
 `fc` (flash card).
@@ -96,29 +96,29 @@ The type codes are `ex` (explanation), `an` (animation), `pp` (practice problem)
 
 ```ts
 interface Explanation extends ContentItem {
-  title: string;
-  body: string;            // Markdown: paragraphs, lists, **bold**, `code`, links
+  title: string
+  body: string // Markdown: paragraphs, lists, **bold**, `code`, links
 }
 
 interface PracticeProblem extends ContentItem {
-  kind: 'multiple-choice'; // the only kind for now; new kinds can be added later
-  prompt: string;          // Markdown
+  kind: 'multiple-choice' // the only kind for now; new kinds can be added later
+  prompt: string // Markdown
   choices: {
-    text: string;
-    correct: boolean;
-    feedback: string;      // required: why this choice is right or wrong
-  }[];                     // 2–5 choices, exactly one correct
+    text: string
+    correct: boolean
+    feedback: string // required: why this choice is right or wrong
+  }[] // 2–5 choices, exactly one correct
 }
 
 interface FlashCard extends ContentItem {
-  front: string;           // a term or question
-  back: string;            // Markdown answer, kept short
+  front: string // a term or question
+  back: string // Markdown answer, kept short
 }
 
 interface AnimationEntry extends ContentItem {
-  title: string;
-  description: string;     // text alternative: what the animation shows (#27)
-  load: () => Promise<{ default: React.ComponentType }>; // lazy import
+  title: string
+  description: string // text alternative: what the animation shows (#27)
+  load: () => Promise<{ default: React.ComponentType }> // lazy import
 }
 ```
 
@@ -145,7 +145,7 @@ export const flashcards: FlashCard[] = [
     front: 'What is an idempotency key?',
     back: 'A client-chosen ID sent with a request so the server can recognize a retry and return the first result instead of doing the work twice.',
   },
-];
+]
 
 // src/content/chapters/ch05/problems.ts
 export const problems: PracticeProblem[] = [
@@ -156,13 +156,21 @@ export const problems: PracticeProblem[] = [
     kind: 'multiple-choice',
     prompt: 'A queue guarantees at-least-once delivery. What must the consumer assume?',
     choices: [
-      { text: 'Each message arrives exactly once', correct: false,
-        feedback: 'At-least-once allows duplicates. Only the consumer can make processing exactly-once.' },
-      { text: 'A message may arrive more than once', correct: true,
-        feedback: 'Right. Retries after a lost ack cause duplicates, so handlers must be idempotent.' },
+      {
+        text: 'Each message arrives exactly once',
+        correct: false,
+        feedback:
+          'At-least-once allows duplicates. Only the consumer can make processing exactly-once.',
+      },
+      {
+        text: 'A message may arrive more than once',
+        correct: true,
+        feedback:
+          'Right. Retries after a lost ack cause duplicates, so handlers must be idempotent.',
+      },
     ],
   },
-];
+]
 ```
 
 ### 6. Features read content only through `api.ts`
@@ -201,10 +209,10 @@ can merge during the build rounds.
 
 ## Alternatives considered
 
-| Option | Why not |
-|---|---|
-| **One file per chapter** holding all content types | Up to four epic owners would edit the same file at once, causing constant merge conflicts. |
-| **One big JSON file** | Every PR touches it, so conflicts are guaranteed. |
-| **JSON per chapter per type** | No types at build time and no comments. Animations would need a separate registry keyed by string. A TS file gives the same layout with compile-time checks. |
-| **Markdown + front matter** | Good for explanations, but problems and cards are structured data. It also needs an extra loader plugin and still needs schema validation. |
-| **Headless CMS / database** | Pages can't run a backend, and it adds accounts and secrets for a three-hour build. |
+| Option                                             | Why not                                                                                                                                                      |
+| -------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| **One file per chapter** holding all content types | Up to four epic owners would edit the same file at once, causing constant merge conflicts.                                                                   |
+| **One big JSON file**                              | Every PR touches it, so conflicts are guaranteed.                                                                                                            |
+| **JSON per chapter per type**                      | No types at build time and no comments. Animations would need a separate registry keyed by string. A TS file gives the same layout with compile-time checks. |
+| **Markdown + front matter**                        | Good for explanations, but problems and cards are structured data. It also needs an extra loader plugin and still needs schema validation.                   |
+| **Headless CMS / database**                        | Pages can't run a backend, and it adds accounts and secrets for a three-hour build.                                                                          |

@@ -1,0 +1,61 @@
+/* Shared animation wrapper (story #18). Colors come from src/styles/tokens.css. */
+
+.animation-frame {
+  margin: 1.5rem 0;
+  padding: 1rem;
+  border: 1px solid var(--color-border, currentColor);
+  border-radius: 0.5rem;
+  background: var(--color-surface, transparent);
+  color: var(--color-text, inherit);
+  max-width: 40rem;
+}
+
+.animation-frame__stage {
+  width: 100%;
+}
+
+.animation-frame__stage svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+/* Pause: freeze every CSS animation inside the stage where it is. */
+.animation-frame__stage[data-playing='false'] *,
+.animation-frame__stage[data-playing='false'] *::before,
+.animation-frame__stage[data-playing='false'] *::after {
+  animation-play-state: paused !important;
+}
+
+.animation-frame__controls {
+  margin-top: 0.75rem;
+}
+
+.animation-frame__button {
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0.5rem 1rem;
+  font: inherit;
+  color: var(--color-on-accent, Canvas);
+  background: var(--color-accent, CanvasText);
+  border: 2px solid transparent;
+  border-radius: 0.375rem;
+  cursor: pointer;
+}
+
+.animation-frame__button:hover {
+  background: var(--color-accent-hover, CanvasText);
+}
+
+.animation-frame__button:focus-visible {
+  outline: 3px solid var(--color-focus, Highlight);
+  outline-offset: 2px;
+}
+
+.animation-frame__caption {
+  margin-top: 0.75rem;
+}
+
+.animation-frame__caption p {
+  margin: 0.25rem 0 0;
+}
