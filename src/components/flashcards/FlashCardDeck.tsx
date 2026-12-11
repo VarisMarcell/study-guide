@@ -1,5 +1,6 @@
-import { useReducer, useState } from 'react'
+import { useReducer } from 'react'
 import Button from '../Button'
+import { useAnnounce } from '../useAnnounce'
 import { canGoNext, canGoPrevious, deckReducer, initialDeckState, progressText } from './deck'
 import './FlashCardDeck.css'
 
@@ -35,8 +36,9 @@ function defaultDescribeCard(card: DeckCard): string {
  *
  * - Every control is a real <button>, so Tab, Enter and Space just work.
  * - Only the side you can see is rendered, so a screen reader never reads both.
- * - Focus stays on the button you pressed. A polite live region reads out what
- *   changed: the answer after a flip, or the new card's question.
+ * - Focus stays on the button you pressed. The shared announcer (`useAnnounce()`,
+ *   #28) reads out what changed: the answer after a flip, or the new card's
+ *   question. It also re-reads a repeated message, like "This is the last card."
  * - Previous and Next use aria-disabled at the ends instead of `disabled`, because
  *   a focused button that becomes disabled drops keyboard focus to <body>.
  * - The turn animation only runs when the user hasn't asked for reduced motion.
@@ -49,13 +51,7 @@ export default function FlashCardDeck({
   describeCard = defaultDescribeCard,
 }: FlashCardDeckProps) {
   const [state, dispatch] = useReducer(deckReducer, initialDeckState)
-  const [announcement, setAnnouncementText] = useState('')
-
-  // Screen readers skip a live region whose text didn't change, so a repeated
-  // message (pressing Next twice on the last card) gets an invisible trailing space.
-  function setAnnouncement(message: string) {
-    setAnnouncementText((current) => (current === message ? `${message}\u00a0` : message))
-  }
+  const setAnnouncement = useAnnounce()
 
   if (cards.length === 0) {
     return <p className="fc-empty">There are no flash cards here yet.</p>
@@ -123,10 +119,6 @@ export default function FlashCardDeck({
           Next
         </Button>
       </div>
-
-      <p className="fc-visually-hidden" aria-live="polite" aria-atomic="true">
-        {announcement}
-      </p>
     </div>
   )
 }

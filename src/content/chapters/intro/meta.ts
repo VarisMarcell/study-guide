@@ -9,5 +9,6 @@ export const meta: ChapterMeta = {
   sections: [
     { id: 'speed-vs-care', title: 'The gap between how fast we build and how carefully' },
     { id: 'slower-isnt-safer', title: "Why slower isn't safer" },
+    { id: 'how-the-book-works', title: 'How the book is organized' },
   ],
 }

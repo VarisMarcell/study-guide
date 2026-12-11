@@ -1,0 +1,243 @@
+/* Chapter 2, animation 2 (story #84). Play/pause comes from AnimationFrame.css.
+   One 12 s cycle. Every keyframe starts on the finished picture, so the paused first
+   frame is the static fallback for reduced motion. The three subagents share the same
+   timing because they run at the same time. */
+
+.ch02-sub__window,
+.ch02-sub__main {
+  fill: var(--color-surface, transparent);
+  stroke: var(--color-border, currentColor);
+  stroke-width: 2;
+}
+
+.ch02-sub__history {
+  fill: none;
+  stroke: var(--color-text-muted, currentColor);
+  stroke-width: 1.5;
+}
+
+.ch02-sub__label {
+  font-size: 14px;
+  font-weight: 700;
+  text-anchor: middle;
+  fill: var(--color-text, currentColor);
+}
+
+.ch02-sub__label--left {
+  text-anchor: start;
+}
+
+.ch02-sub__small {
+  font-size: 12px;
+  fill: var(--color-text, currentColor);
+}
+
+.ch02-sub__small--center {
+  text-anchor: middle;
+}
+
+.ch02-sub__note {
+  font-size: 14px;
+  fill: var(--color-text-muted, currentColor);
+}
+
+.ch02-sub__work {
+  fill: var(--color-text-muted, currentColor);
+}
+
+.ch02-sub__report {
+  fill: var(--color-accent, currentColor);
+}
+
+.ch02-sub__arrow {
+  stroke: var(--color-text-muted, currentColor);
+  stroke-width: 2;
+}
+
+.ch02-sub__arrow--report {
+  stroke: var(--color-accent, currentColor);
+  stroke-width: 3;
+}
+
+.ch02-sub__arrowhead {
+  fill: var(--color-text-muted, currentColor);
+}
+
+.ch02-sub__arrowhead--report {
+  fill: var(--color-accent, currentColor);
+}
+
+/* Work lines fill each window one after another: 18%, 24%, ... 48%. */
+.ch02-sub__work--0 {
+  animation: ch02-sub-work-0 12s linear infinite;
+}
+.ch02-sub__work--1 {
+  animation: ch02-sub-work-1 12s linear infinite;
+}
+.ch02-sub__work--2 {
+  animation: ch02-sub-work-2 12s linear infinite;
+}
+.ch02-sub__work--3 {
+  animation: ch02-sub-work-3 12s linear infinite;
+}
+.ch02-sub__work--4 {
+  animation: ch02-sub-work-4 12s linear infinite;
+}
+.ch02-sub__work--5 {
+  animation: ch02-sub-work-5 12s linear infinite;
+}
+
+/* Then each window writes its report (56%), and the reports land in turn (62-72%). */
+.ch02-sub__report--box {
+  animation: ch02-sub-report-box 12s linear infinite;
+}
+.ch02-sub__report--main-0 {
+  animation: ch02-sub-main-0 12s linear infinite;
+}
+.ch02-sub__report--main-1 {
+  animation: ch02-sub-main-1 12s linear infinite;
+}
+.ch02-sub__report--main-2 {
+  animation: ch02-sub-main-2 12s linear infinite;
+}
+
+@keyframes ch02-sub-work-0 {
+  0%,
+  9% {
+    opacity: 1;
+  }
+  11%,
+  17% {
+    opacity: 0;
+  }
+  19%,
+  100% {
+    opacity: 1;
+  }
+}
+@keyframes ch02-sub-work-1 {
+  0%,
+  9% {
+    opacity: 1;
+  }
+  11%,
+  23% {
+    opacity: 0;
+  }
+  25%,
+  100% {
+    opacity: 1;
+  }
+}
+@keyframes ch02-sub-work-2 {
+  0%,
+  9% {
+    opacity: 1;
+  }
+  11%,
+  29% {
+    opacity: 0;
+  }
+  31%,
+  100% {
+    opacity: 1;
+  }
+}
+@keyframes ch02-sub-work-3 {
+  0%,
+  9% {
+    opacity: 1;
+  }
+  11%,
+  35% {
+    opacity: 0;
+  }
+  37%,
+  100% {
+    opacity: 1;
+  }
+}
+@keyframes ch02-sub-work-4 {
+  0%,
+  9% {
+    opacity: 1;
+  }
+  11%,
+  41% {
+    opacity: 0;
+  }
+  43%,
+  100% {
+    opacity: 1;
+  }
+}
+@keyframes ch02-sub-work-5 {
+  0%,
+  9% {
+    opacity: 1;
+  }
+  11%,
+  47% {
+    opacity: 0;
+  }
+  49%,
+  100% {
+    opacity: 1;
+  }
+}
+@keyframes ch02-sub-report-box {
+  0%,
+  9% {
+    opacity: 1;
+  }
+  11%,
+  54% {
+    opacity: 0;
+  }
+  57%,
+  100% {
+    opacity: 1;
+  }
+}
+@keyframes ch02-sub-main-0 {
+  0%,
+  9% {
+    opacity: 1;
+  }
+  11%,
+  60% {
+    opacity: 0;
+  }
+  63%,
+  100% {
+    opacity: 1;
+  }
+}
+@keyframes ch02-sub-main-1 {
+  0%,
+  9% {
+    opacity: 1;
+  }
+  11%,
+  65% {
+    opacity: 0;
+  }
+  68%,
+  100% {
+    opacity: 1;
+  }
+}
+@keyframes ch02-sub-main-2 {
+  0%,
+  9% {
+    opacity: 1;
+  }
+  11%,
+  70% {
+    opacity: 0;
+  }
+  73%,
+  100% {
+    opacity: 1;
+  }
+}
