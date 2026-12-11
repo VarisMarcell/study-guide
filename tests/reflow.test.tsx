@@ -24,10 +24,19 @@ const rules = readdirSync(srcDir, { recursive: true })
     ].map((m) => ({ file, selector: m[1].trim(), body: m[2] })),
   )
 
-function offenders(pattern: RegExp): string[] {
-  return rules.flatMap((r) =>
-    [...r.body.matchAll(pattern)].map((m) => `${r.file}: ${r.selector} { ${m[0].trim()} }`),
-  )
+function offenders(pattern: RegExp, skipFile: (file: string) => boolean = () => false): string[] {
+  return rules
+    .filter((r) => !skipFile(r.file))
+    .flatMap((r) =>
+      [...r.body.matchAll(pattern)].map((m) => `${r.file}: ${r.selector} { ${m[0].trim()} }`),
+    )
+}
+
+// Animations are inline SVG with a viewBox (see CLAUDE.md). There, px are
+// drawing units that scale with the picture, not page text sizes, so the
+// rem/em rule doesn't apply to them.
+function isSvgAnimation(file: string): boolean {
+  return file.startsWith('animations/')
 }
 
 describe('viewport', () => {
@@ -58,7 +67,7 @@ describe('CSS reflows at 320px', () => {
   })
 
   it('sets font sizes in rem or em, so text zoom works', () => {
-    expect(offenders(/font-size\s*:[^;]*\dpx/g)).toEqual([])
+    expect(offenders(/font-size\s*:[^;]*\dpx/g, isSvgAnimation)).toEqual([])
   })
 
   it('is loaded by the app', () => {
