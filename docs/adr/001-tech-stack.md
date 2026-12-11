@@ -14,17 +14,17 @@ in parallel without stepping on each other.
 
 ## Decision
 
-| Concern               | Choice                                                                 |
-| --------------------- | ---------------------------------------------------------------------- |
-| Build tool            | **Vite**                                                               |
-| UI framework          | **React**                                                              |
-| Language              | **TypeScript** (strict mode)                                           |
-| Routing               | **React Router** with **hash routing** (`createHashRouter`)            |
-| Package manager       | **npm**, with `package-lock.json` committed                            |
-| Tests                 | **Vitest** + React Testing Library                                     |
-| Lint / format         | **ESLint** (with `eslint-plugin-react-hooks`, `eslint-plugin-jsx-a11y`) + **Prettier** |
-| Animations            | **CSS keyframes and SVG**, driven by React state; a library only if needed |
-| Hosting               | GitHub Pages, served from `/study-guide/` (Vite `base: '/study-guide/'`) |
+| Concern         | Choice                                                                                 |
+| --------------- | -------------------------------------------------------------------------------------- |
+| Build tool      | **Vite**                                                                               |
+| UI framework    | **React**                                                                              |
+| Language        | **TypeScript** (strict mode)                                                           |
+| Routing         | **React Router** with **hash routing** (`createHashRouter`)                            |
+| Package manager | **npm**, with `package-lock.json` committed                                            |
+| Tests           | **Vitest** + React Testing Library                                                     |
+| Lint / format   | **ESLint** (with `eslint-plugin-react-hooks`, `eslint-plugin-jsx-a11y`) + **Prettier** |
+| Animations      | **CSS keyframes and SVG**, driven by React state; a library only if needed             |
+| Hosting         | GitHub Pages, served from `/study-guide/` (Vite `base: '/study-guide/'`)               |
 
 ### Why hash routing
 

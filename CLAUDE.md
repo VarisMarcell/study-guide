@@ -58,11 +58,13 @@ Stored as described in `docs/adr/002-content-format.md`:
 ## Ground rules
 
 **Static files only.** Pages has no server, so:
+
 - no backend, database, server-side rendering or runtime API keys
 - link with `<Link>` / `useNavigate`, never raw `href="/..."`
 - keep `base: '/study-guide/'` in `vite.config.ts`
 
 **Workflow**
+
 - Every change starts from a **story** issue with acceptance criteria.
 - Branch name: `story/<issue#>-short-slug`. Never push to `main`, which is protected:
   a PR, 1 approval from someone else, and a green `Build and test` check.
@@ -72,12 +74,14 @@ Stored as described in `docs/adr/002-content-format.md`:
 - Never commit secrets, `.env` files, `node_modules/` or `dist/`.
 
 **Accessibility (WCAG 2.2 AA)**
+
 - Everything works with only a keyboard, with visible focus, and with a screen reader.
 - Images and animations have text alternatives. Text meets AA contrast.
 - Animations have play/pause and respect `prefers-reduced-motion`.
 - Phones: no sideways scrolling, and tap targets at least 24×24 px (aim for 44).
 
 **Dependencies (Chapter 11)**
+
 - Don't add a package unless the story needs it. Check it really exists on npm and is
   maintained, because agents hallucinate package names.
 - Install with `npm install <pkg>` and commit the lockfile. Use `npm ci` everywhere else.
