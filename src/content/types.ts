@@ -96,6 +96,13 @@ export interface AnimationEntry extends ContentItem {
   title: string
   /** Text alternative: what the animation shows (#27). */
   description: string
+  /**
+   * Optional width / height of the animation's drawing, as a CSS aspect-ratio,
+   * e.g. '400 / 300' for an SVG with viewBox="0 0 400 300". The loading
+   * placeholder uses it to hold exactly that much space (#186). Defaults to
+   * '4 / 3'.
+   */
+  aspectRatio?: string
   load: () => Promise<{ default: ComponentType }>
 }
 

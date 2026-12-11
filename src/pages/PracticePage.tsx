@@ -2,6 +2,7 @@ import { useEffect, useId, useRef, useState, type ChangeEvent } from 'react'
 import { Link, useSearchParams } from 'react-router'
 import Button from '../components/Button'
 import { chapterLabel } from '../components/chapterLabel'
+import EmptyState from '../components/EmptyState'
 import ProblemCard from '../components/practice/ProblemCard'
 import { usePageTitle } from '../components/usePageTitle'
 import { getChapter, getChapters, getProblems } from '../content/api'
@@ -136,12 +137,12 @@ function ProblemStepper({
 
   if (allProblems.length === 0) {
     return (
-      <p className="practice__empty">
+      <EmptyState suggest="practice" chapterId={chapter?.id}>
         {chapter
-          ? `${chapterLabel(chapter.number, chapter.title)} has no practice problems yet. `
-          : 'There are no practice problems yet. '}
+          ? `Coming soon: ${chapterLabel(chapter.number, chapter.title)} has no practice problems yet. `
+          : 'Coming soon: there are no practice problems yet. '}
         {chapter && <Link to="/practice">Practice all chapters</Link>}
-      </p>
+      </EmptyState>
     )
   }
 

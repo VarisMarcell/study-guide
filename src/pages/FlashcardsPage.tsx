@@ -4,6 +4,7 @@ import Button from '../components/Button'
 import FlashCardDeck, { type DeckCard } from '../components/flashcards/FlashCardDeck'
 import PrintableCards from '../components/flashcards/PrintableCards'
 import { chapterLabel } from '../components/chapterLabel'
+import EmptyState from '../components/EmptyState'
 import { useAnnounce } from '../components/useAnnounce'
 import { usePageTitle } from '../components/usePageTitle'
 import { getChapter, getChapters, getFlashcards, isChapterId } from '../content/api'
@@ -147,9 +148,11 @@ export default function FlashcardsPage() {
       )}
 
       {cards.length === 0 ? (
-        <p>
-          {label ? `There are no flash cards for ${label} yet.` : 'There are no flash cards yet.'}
-        </p>
+        <EmptyState suggest="flashcards" chapterId={chapterId}>
+          {label
+            ? `Coming soon: there are no flash cards for ${label} yet.`
+            : 'Coming soon: there are no flash cards yet.'}
+        </EmptyState>
       ) : (
         // A new key per chapter or filter starts the deck over at card 1, front up.
         <StudyDeck

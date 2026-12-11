@@ -15,11 +15,6 @@
   min-height: 44px;
 }
 
-.chapter-coming-soon,
-.chapter-section-empty {
-  color: var(--color-text-muted);
-}
-
 .chapter-section {
   margin-top: var(--space-7);
   padding-top: var(--space-4);
@@ -34,16 +29,44 @@
   overflow-wrap: anywhere;
 }
 
+/* Stand-in while an animation loads (#186). Same box as .animation-frame
+   (AnimationFrame.css), so swapping one for the other doesn't move the page. */
 .animation-placeholder {
   margin: var(--space-6) 0;
   /* The shared card look (#183), matching the AnimationFrame it stands in for. */
   padding: var(--card-padding);
-  background: var(--color-surface);
   border: 1px solid var(--color-border);
   border-radius: var(--card-radius);
+  background: var(--color-surface);
+  color: var(--color-text);
+  max-width: 40rem;
 }
 
-.animation-placeholder p {
+.animation-placeholder__stage {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  color: var(--color-text-muted);
+  text-align: center;
+}
+
+.animation-placeholder__stage p {
+  margin: 0;
+  padding: 0 var(--space-4);
+}
+
+/* As tall as the Play/Pause button (44px), with the same gap above it. */
+.animation-placeholder__controls {
+  height: 44px;
+  margin-top: var(--space-3);
+}
+
+.animation-placeholder__caption {
+  margin-top: var(--space-3);
+}
+
+.animation-placeholder__caption p {
   margin: var(--space-1) 0 0;
 }
 
