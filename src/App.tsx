@@ -1,8 +1,10 @@
+import { siteTitle } from './site'
+
 function App() {
   return (
     <main>
-      <h1>Study Guide</h1>
-      <p>Coming soon.</p>
+      <h1>{siteTitle()}</h1>
+      <p>Introduction through Chapter 11. Content coming soon.</p>
     </main>
   )
 }
