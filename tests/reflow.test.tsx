@@ -1,15 +1,19 @@
 // Story #25: every page works on a phone at 320 CSS px with no sideways
 // scrolling (WCAG 2.2 SC 1.4.10), and text can zoom to 200% (SC 1.4.4).
 import { readFileSync, readdirSync } from 'node:fs'
+import { dirname, join } from 'node:path'
+import { fileURLToPath } from 'node:url'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, it } from 'vitest'
 import ScrollArea from '../src/components/ScrollArea'
 
-const root = new URL('../', import.meta.url)
-const srcDir = new URL('src/', root)
+// Build paths from this file's location. Under jsdom, Vite rewrites
+// `new URL('…', import.meta.url)` to an http:// URL, which node:fs rejects.
+const root = join(dirname(fileURLToPath(import.meta.url)), '..')
+const srcDir = join(root, 'src')
 
-function read(path: string, base: URL = srcDir): string {
-  return readFileSync(new URL(path, base), 'utf8')
+function read(path: string, base: string = srcDir): string {
+  return readFileSync(join(base, path), 'utf8')
 }
 
 /** Every rule in every CSS file under src/, as { file, selector, body }. */
