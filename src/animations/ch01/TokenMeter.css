@@ -1,0 +1,202 @@
+/* Chapter 1, animation 1 (story #83). Play/pause comes from AnimationFrame.css.
+   One 12 s cycle. Every keyframe starts on the finished picture, so the paused first
+   frame is the static fallback for reduced motion. */
+
+.ch01-meter__box {
+  fill: var(--color-surface, transparent);
+  stroke: var(--color-border, currentColor);
+  stroke-width: 2;
+}
+
+.ch01-meter__model {
+  fill: var(--color-accent, currentColor);
+}
+
+.ch01-meter__arrow {
+  stroke: var(--color-text-muted, currentColor);
+  stroke-width: 2;
+}
+
+.ch01-meter__arrowhead {
+  fill: var(--color-text-muted, currentColor);
+}
+
+.ch01-meter__label {
+  font-size: 14px;
+  text-anchor: middle;
+  fill: var(--color-text, currentColor);
+}
+
+.ch01-meter__label--strong {
+  font-weight: 700;
+}
+
+.ch01-meter__label--on-model {
+  font-weight: 700;
+  fill: var(--color-on-accent, currentColor);
+}
+
+.ch01-meter__meter-label {
+  font-size: 15px;
+  font-weight: 700;
+  fill: var(--color-text, currentColor);
+}
+
+.ch01-meter__track {
+  fill: var(--color-surface, transparent);
+  stroke: var(--color-border, currentColor);
+  stroke-width: 1;
+}
+
+.ch01-meter__fill {
+  fill: var(--color-accent, currentColor);
+  transform-box: fill-box;
+  transform-origin: left center;
+}
+
+.ch01-meter__fill--in {
+  animation: ch01-meter-fill-in 12s ease-in-out infinite;
+}
+
+.ch01-meter__fill--out {
+  animation: ch01-meter-fill-out 12s ease-in-out infinite;
+}
+
+.ch01-meter__token {
+  fill: var(--color-accent, currentColor);
+}
+
+.ch01-meter__token--in-0 {
+  animation: ch01-meter-in-0 12s linear infinite;
+}
+.ch01-meter__token--in-1 {
+  animation: ch01-meter-in-1 12s linear infinite;
+}
+.ch01-meter__token--in-2 {
+  animation: ch01-meter-in-2 12s linear infinite;
+}
+.ch01-meter__token--out-0 {
+  animation: ch01-meter-out-0 12s linear infinite;
+}
+.ch01-meter__token--out-1 {
+  animation: ch01-meter-out-1 12s linear infinite;
+}
+.ch01-meter__token--out-2 {
+  animation: ch01-meter-out-2 12s linear infinite;
+}
+
+/* Input side: tokens appear at 18%, 22%, 26%; the input meter fills alongside. */
+@keyframes ch01-meter-in-0 {
+  0%,
+  10% {
+    opacity: 1;
+  }
+  12%,
+  17% {
+    opacity: 0;
+  }
+  19%,
+  100% {
+    opacity: 1;
+  }
+}
+@keyframes ch01-meter-in-1 {
+  0%,
+  10% {
+    opacity: 1;
+  }
+  12%,
+  21% {
+    opacity: 0;
+  }
+  23%,
+  100% {
+    opacity: 1;
+  }
+}
+@keyframes ch01-meter-in-2 {
+  0%,
+  10% {
+    opacity: 1;
+  }
+  12%,
+  25% {
+    opacity: 0;
+  }
+  27%,
+  100% {
+    opacity: 1;
+  }
+}
+@keyframes ch01-meter-fill-in {
+  0%,
+  10% {
+    transform: scaleX(1);
+  }
+  12%,
+  17% {
+    transform: scaleX(0);
+  }
+  30%,
+  100% {
+    transform: scaleX(1);
+  }
+}
+
+/* Output side: tokens appear at 46%, 50%, 54%; the output meter fills five times as far. */
+@keyframes ch01-meter-out-0 {
+  0%,
+  10% {
+    opacity: 1;
+  }
+  12%,
+  45% {
+    opacity: 0;
+  }
+  47%,
+  100% {
+    opacity: 1;
+  }
+}
+@keyframes ch01-meter-out-1 {
+  0%,
+  10% {
+    opacity: 1;
+  }
+  12%,
+  49% {
+    opacity: 0;
+  }
+  51%,
+  100% {
+    opacity: 1;
+  }
+}
+@keyframes ch01-meter-out-2 {
+  0%,
+  10% {
+    opacity: 1;
+  }
+  12%,
+  53% {
+    opacity: 0;
+  }
+  55%,
+  100% {
+    opacity: 1;
+  }
+}
+@keyframes ch01-meter-fill-out {
+  0%,
+  10% {
+    transform: scaleX(1);
+  }
+  12%,
+  45% {
+    transform: scaleX(0);
+  }
+  62%,
+  100% {
+    transform: scaleX(1);
+  }
+}
