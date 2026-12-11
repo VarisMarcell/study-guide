@@ -1,0 +1,39 @@
+/*
+ * Phone reflow (story #25, epic #8). Checked by tests/reflow.test.tsx.
+ *
+ * Every page must work at 320 CSS px wide with no sideways scrolling
+ * (WCAG 2.2 SC 1.4.10) and at 200% text zoom (SC 1.4.4). Rules for components:
+ * - No fixed `width` or `min-width` over 320px. Use `max-width` instead.
+ * - Never set a width to the full `100vw`: it includes the scrollbar and
+ *   overflows. `min(20rem, calc(100vw - 2rem))` is fine.
+ * - Set font sizes in rem or em, not px, so text zoom works (SVG animations
+ *   under src/animations/ may use px: they scale with the drawing).
+ * - Wide tables go inside <ScrollArea> (src/components/ScrollArea.tsx), which
+ *   scrolls on its own and can be reached with the keyboard.
+ */
+
+/* Code wraps instead of scrolling, so it never needs a scrollbar. */
+pre {
+  max-width: 100%;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+/* Form controls and media never grow past their container. */
+img,
+svg,
+video,
+canvas,
+iframe,
+input,
+select,
+textarea {
+  max-width: 100%;
+}
+
+/* Shared scroll box for wide content such as tables. */
+.scroll-area {
+  max-width: 100%;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+}
