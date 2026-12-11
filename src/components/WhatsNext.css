@@ -1,0 +1,26 @@
+/* "What's next" links (#238). Colors and sizes come from tokens.css. */
+
+.whats-next {
+  margin-top: var(--space-6);
+  padding-top: var(--space-4);
+  border-top: 1px solid var(--color-border);
+  overflow-wrap: anywhere;
+}
+
+.whats-next h2 {
+  margin: 0;
+  font-size: var(--font-size-xl);
+}
+
+.whats-next ul {
+  margin: var(--space-2) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* At least 44px tall, so it's easy to tap. */
+.whats-next a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+}

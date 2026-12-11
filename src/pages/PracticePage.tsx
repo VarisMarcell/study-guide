@@ -5,6 +5,7 @@ import { chapterLabel } from '../components/chapterLabel'
 import EmptyState from '../components/EmptyState'
 import ProblemCard from '../components/practice/ProblemCard'
 import { usePageTitle } from '../components/usePageTitle'
+import WhatsNext from '../components/WhatsNext'
 import { getChapter, getChapters, getProblems } from '../content/api'
 import type { Chapter, PracticeProblem } from '../content/types'
 import ResetProgress from '../progress/ResetProgress'
@@ -201,6 +202,8 @@ function ProblemStepper({ chapter, startAt }: { chapter: Chapter | undefined; st
           )}
           <Button onClick={() => restart(allProblems, false)}>Start over</Button>
         </div>
+
+        {chapter && <WhatsNext chapter={chapter} after="practice" />}
       </section>
     )
   }
