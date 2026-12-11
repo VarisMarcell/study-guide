@@ -1,4 +1,173 @@
 import type { FlashCard } from '../../types'
 
 // Code to Production: flashcards (epic #6). Format: docs/adr/002-content-format.md
-export const flashcards: FlashCard[] = []
+// Story #35. Every card was checked against the book; bookRef is the
+// printed page where its answer can be found.
+export const flashcards: FlashCard[] = [
+  {
+    id: 'ch04-fc-01',
+    chapter: 'ch04',
+    section: 'mutation-property-testing',
+    bookRef: 'p. 52',
+    front: 'What does test coverage measure, and what can it not tell you?',
+    back: 'Only which lines or branches ran during the tests. It cannot show whether those tests would catch an actual bug, and a large study found only a low to moderate correlation with fault detection once suite size was held fixed.',
+  },
+  {
+    id: 'ch04-fc-02',
+    chapter: 'ch04',
+    section: 'mutation-property-testing',
+    bookRef: 'p. 53',
+    front: 'What is an Unknown Test, and why is it harmful rather than harmless?',
+    back: 'A test with no assertions. It still runs the code, passes, and adds to coverage, so a branch looks tested though nothing checks its output. Such tests showed up in 8 to 77 percent of LLM-generated suites studied.',
+  },
+  {
+    id: 'ch04-fc-03',
+    chapter: 'ch04',
+    section: 'mutation-property-testing',
+    bookRef: 'p. 55',
+    front:
+      'In mutation testing, what are a mutant, a killed mutant, a surviving mutant, and the mutation score?',
+    back: 'A mutant is a copy of the code with one small bug added. It is killed if any test fails while it is active and survives if all tests pass; the mutation score is the share killed.',
+  },
+  {
+    id: 'ch04-fc-04',
+    chapter: 'ch04',
+    section: 'mutation-property-testing',
+    bookRef: 'p. 56',
+    front: 'How did Google make mutation testing affordable at its scale?',
+    back: 'It mutates only lines a change touches, at most one mutant per line, and drops mutants on uninteresting code, cutting the median per change from 820 to 7. Surviving mutants then appear in code review.',
+  },
+  {
+    id: 'ch04-fc-05',
+    chapter: 'ch04',
+    section: 'mutation-property-testing',
+    bookRef: 'p. 58',
+    front: 'Property-based testing',
+    back: 'You state a rule linking inputs to outputs that must hold for every input; a library generates inputs, checks the rule, and shrinks any failure to a small case, reaching inputs you would not have picked.',
+  },
+  {
+    id: 'ch04-fc-06',
+    chapter: 'ch04',
+    section: 'static-analysis',
+    bookRef: 'p. 62',
+    front: 'Roughly what share of already-committed bugs would a type checker have flagged?',
+    back: 'About 15 percent, roughly one in seven: Flow and TypeScript caught that share of public JavaScript bugs, and mypy that share of corrective Python defects. Real value, but modest.',
+  },
+  {
+    id: 'ch04-fc-07',
+    chapter: 'ch04',
+    section: 'static-analysis',
+    bookRef: 'p. 62',
+    front: "Why is a clean type check not proof that an agent's types are sound?",
+    back: 'Strict checking is opt-in (Pyright defaults to standard), and even in strict mode a cast or an ignore comment silences the checker, an easy escape for an agent that cannot satisfy it.',
+  },
+  {
+    id: 'ch04-fc-08',
+    chapter: 'ch04',
+    section: 'static-analysis',
+    bookRef: 'p. 63',
+    front: 'What does a diff-aware security scan miss, and what should a team do about it?',
+    back: 'It examines only the changes in modified files and does no cross-file analysis, so a source-to-sink path spanning two files can pass. A team relying on it should also schedule full scans.',
+  },
+  {
+    id: 'ch04-fc-09',
+    chapter: 'ch04',
+    section: 'secrets',
+    bookRef: 'p. 65',
+    front:
+      'Where should the blocking check for committed secrets run, and why not only in a pre-commit hook?',
+    back: 'On the server at push time, as with GitHub push protection. A local pre-commit hook is quick but can be skipped with --no-verify, a flag an agent finds as easily as a person.',
+  },
+  {
+    id: 'ch04-fc-10',
+    chapter: 'ch04',
+    section: 'secrets',
+    bookRef: 'p. 65',
+    front:
+      'A credential has reached the remote. What is the first step, and why is rewriting history not enough?',
+    back: 'Treat it as compromised and revoke or rotate it. Scrubbing history only cleans your repository, while forks, clones, and caches made earlier still hold a working key.',
+  },
+  {
+    id: 'ch04-fc-11',
+    chapter: 'ch04',
+    section: 'secrets',
+    bookRef: 'p. 69',
+    front:
+      'How does OpenID Connect remove stored cloud keys from a pipeline, and what becomes the security boundary?',
+    back: "The workflow proves its repository and job to the cloud provider and gets a token that expires after one job. The role's trust policy becomes the boundary; a loose subject condition lets outside repos assume the role.",
+  },
+  {
+    id: 'ch04-fc-12',
+    chapter: 'ch04',
+    section: 'hallucinated-dependencies',
+    bookRef: 'p. 66',
+    front: 'How often do code-generating models recommend packages that do not exist?',
+    back: 'In a study of 576,000 samples from sixteen models, at least 5.2 percent for commercial models and 21.7 percent for open-source ones. A 2026 replication on frontier models still found 4.62 to 6.10 percent.',
+  },
+  {
+    id: 'ch04-fc-13',
+    chapter: 'ch04',
+    section: 'hallucinated-dependencies',
+    bookRef: 'p. 67',
+    front: 'Slopsquatting',
+    back: "Claiming a package name that models hallucinate, so that installing the invented dependency succeeds and brings in the attacker's code. It pays off because models often repeat the same invented names.",
+  },
+  {
+    id: 'ch04-fc-14',
+    chapter: 'ch04',
+    section: 'hallucinated-dependencies',
+    bookRef: 'p. 67',
+    front:
+      'Why is checking a suggested package name against the registry not enough, and what should the pipeline enforce?',
+    back: "An attacker can register the invented name at any time, after which it passes. Instead, freeze installs to the lockfile (npm ci) and have a person take each new name from the project's own docs.",
+  },
+  {
+    id: 'ch04-fc-15',
+    chapter: 'ch04',
+    section: 'agent-review',
+    bookRef: 'p. 70',
+    front: 'Self-correction blind spot',
+    back: "A model's habit of fixing an error credited to the user while leaving the very same error alone when it is credited to the model itself, so the ability exists but goes unused.",
+  },
+  {
+    id: 'ch04-fc-16',
+    chapter: 'ch04',
+    section: 'agent-review',
+    bookRef: 'p. 70',
+    front: 'How should a reviewing agent be set up?',
+    back: 'With fresh context: a review subagent given only the plan and the diff, read-only access, and none of the conversation that produced the code. In a controlled study, a fresh session reviewed best.',
+  },
+  {
+    id: 'ch04-fc-17',
+    chapter: 'ch04',
+    section: 'agent-review',
+    bookRef: 'p. 71',
+    front: "Can Anthropic's Code Review block a merge as shipped?",
+    back: 'No. It is advisory: findings carry severity tags but never approve or block, and its check always completes neutral. A team wanting a merge gate must read the severity breakdown in its own CI.',
+  },
+  {
+    id: 'ch04-fc-18',
+    chapter: 'ch04',
+    section: 'risk-tiers',
+    bookRef: 'p. 75',
+    front: 'Risk tiers',
+    back: 'Sorting changes by what a mistake would cost and attaching different gates to each tier, so limited human review goes where errors are expensive. GitLab, for example, grades production changes C1 to C4.',
+  },
+  {
+    id: 'ch04-fc-19',
+    chapter: 'ch04',
+    section: 'risk-tiers',
+    bookRef: 'p. 74',
+    front: 'What did the Cisco case study of 2,500 reviews find about review speed?',
+    back: 'Reviewers going slower than 400 lines an hour found more defects than average, while above 450 lines an hour defect density came in below average in 87 percent of cases.',
+  },
+  {
+    id: 'ch04-fc-20',
+    chapter: 'ch04',
+    section: 'risk-tiers',
+    bookRef: 'p. 77',
+    front:
+      "Which GitHub branch protection settings stop an agent's later pushes from riding on an old approval?",
+    back: 'Dismissing stale approvals when new commits arrive, and requiring approval of the most recent push from someone other than whoever pushed it last.',
+  },
+]
