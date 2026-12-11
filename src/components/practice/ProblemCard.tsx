@@ -10,6 +10,11 @@ export interface ProblemCardProps {
   chapterLabel?: string
   /** Shown as the section tag, e.g. "Token pricing". Defaults to the section id. */
   sectionLabel?: string
+  /**
+   * Called each time an answer is checked, with whether it was right. The
+   * practice page uses it to save progress (#177); the card stores nothing.
+   */
+  onAnswer?: (correct: boolean) => void
 }
 
 /**
@@ -28,7 +33,12 @@ export interface ProblemCardProps {
  * When showing a different problem, render with `key={problem.id}` so the
  * card starts fresh.
  */
-export default function ProblemCard({ problem, chapterLabel, sectionLabel }: ProblemCardProps) {
+export default function ProblemCard({
+  problem,
+  chapterLabel,
+  sectionLabel,
+  onAnswer,
+}: ProblemCardProps) {
   const id = useId()
   const formRef = useRef<HTMLFormElement>(null)
   const [selected, setSelected] = useState<number | null>(null)
@@ -59,6 +69,7 @@ export default function ProblemCard({ problem, chapterLabel, sectionLabel }: Pro
     }
     setHint('')
     setChecked(true)
+    onAnswer?.(chosen.correct)
   }
 
   function tryAgain(event: MouseEvent<HTMLButtonElement>) {
