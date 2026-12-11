@@ -1,11 +1,7 @@
 import type { CSSProperties } from 'react'
 import AnimationFrame from '../AnimationFrame'
+import { slowerIsntSafer } from './text'
 import './SlowerIsntSafer.css'
-
-export const title = "Why slower isn't safer"
-
-export const description =
-  'Two lanes of code changes move toward production over the same stretch of time. Squares are sound changes; the diamond is a flawed one. The top lane goes slower and has no gates: it ships only two changes, and its flawed change still reaches production, just later. The bottom lane moves fast and sends every change through gates, like the delivery pipeline in Part I of the book: it ships many more changes, and the gates pull the flawed change aside before it reaches production. Going slower only puts the top lane behind. What keeps production safe is the pipeline, not the pace.'
 
 /** Negative delays spread the changes out, so the paused first frame shows a full lane. */
 const delay = (seconds: number): CSSProperties => ({ animationDelay: `${seconds}s` })
@@ -31,7 +27,7 @@ function Change({ y, flawed = false }: { y: number; flawed?: boolean }) {
  */
 export default function SlowerIsntSafer() {
   return (
-    <AnimationFrame title={title} description={description}>
+    <AnimationFrame title={slowerIsntSafer.title} description={slowerIsntSafer.description}>
       <svg className="intro-slower" viewBox="0 0 400 240">
         {/* Slower lane: no gates */}
         <text x="20" y="40" className="intro-slower__lane-label">
