@@ -9,35 +9,43 @@ https://varismarcell.github.io/study-guide/. The lab brief is `Lab5.pdf`.
 Decided in `docs/adr/001-tech-stack.md`. Don't change it without a new ADR.
 
 - **Vite + React + TypeScript** (strict), **npm** with `package-lock.json` committed
+- **Node 24** (what CI uses)
+- **TypeScript 6.0**, pinned with `~6.0.x` because `typescript-eslint` doesn't support
+  TypeScript 7 yet. Don't upgrade it.
 - **React Router** with **hash routing** (`createHashRouter`)
 - **Vitest** + React Testing Library, **ESLint** (`jsx-a11y`, `react-hooks`) + **Prettier**
-- Animations: **CSS keyframes + inline SVG**, driven by React state
+- Animations: **CSS keyframes + inline SVG**, driven by React state (see Animations below)
 
 ## Commands
 
 ```sh
 npm ci              # install exactly what the lockfile says
-npm run dev         # local dev server
+npm run dev         # local dev server at http://localhost:5173/study-guide/
 npm test            # Vitest, run once
-npm run lint        # ESLint
-npm run format      # Prettier
+npm run lint        # ESLint (npm run lint:fix fixes what it can)
+npm run format      # Prettier: rewrite files
+npm run format:check  # Prettier: check only, as CI does
 npm run build       # type-check + build static site into dist/
+npm run preview     # serve dist/ locally, to check the production build
 ```
 
-CI (`.github/workflows/ci.yml`) runs install, test and build on every PR, and deploys
-`main` to Pages. Run `npm test`, `npm run lint` and `npm run build` before opening a PR.
+CI (`.github/workflows/ci.yml`) runs `npm ci`, `lint`, `format:check`, `test` and `build`
+on every PR, and deploys `main` to Pages. Run the same checks locally before opening a PR.
 
 ## Folder layout
 
 ```
 src/
-  main.tsx, App.tsx        app entry
-  router.tsx, routes.tsx   the one route config; add new routes here
+  main.tsx                 app entry: renders the router
+  router.tsx               createHashRouter (don't change the router type)
+  routes.tsx               the one route config; add new routes here
   pages/                   one component per route
   components/              shared UI; use Button.tsx for every button
-  animations/chNN/         animation components, lazily loaded
+  animations/              AnimationFrame, usePrefersReducedMotion, example/
+  animations/chNN/         chapter animation components, lazily loaded
   content/                 all study content (see below)
-tests/                     Vitest tests
+  styles/                  tokens.css (colors), base.css, contrast.ts
+tests/                     Vitest tests (*.test.ts and *.test.tsx)
 docs/adr/                  architecture decision records
 .github/                   CI workflow and issue templates
 ```
@@ -55,11 +63,27 @@ Stored as described in `docs/adr/002-content-format.md`:
 - **Check content against the book.** Don't invent facts, numbers or quotes. If you can't
   verify something, leave it out and say so in the PR.
 
+## Animations
+
+Follow ADR-001 and copy `src/animations/example/RequestResponse.tsx`:
+
+- Wrap every animation in `AnimationFrame` (`src/animations/AnimationFrame.tsx`). It
+  provides the Play/Pause button, starts paused when the user prefers reduced motion,
+  and shows the `description` text alternative. Don't write your own versions of these.
+- Animate with CSS keyframes on inline SVG or HTML. Pausing works by setting
+  `animation-play-state`, so use CSS animations, not JS timers.
+- Design the paused first frame so it shows the whole idea on its own: that frame is the
+  reduced-motion fallback.
+- Need reduced motion elsewhere? Use `usePrefersReducedMotion()`; don't read
+  `matchMedia` yourself.
+
 ## Ground rules
 
 **Static files only.** Pages has no server, so:
 
 - no backend, database, server-side rendering or runtime API keys
+- **hash routes only**: keep `createHashRouter`. Pages has no fallback for other paths,
+  so `BrowserRouter` would break refreshes and deep links.
 - link with `<Link>` / `useNavigate`, never raw `href="/..."`
 - keep `base: '/study-guide/'` in `vite.config.ts`
 
@@ -70,6 +94,8 @@ Stored as described in `docs/adr/002-content-format.md`:
   a PR, 1 approval from someone else, and a green `Build and test` check.
 - Plan before writing code. Keep PRs small, one story each, and put `Closes #<n>` in the
   description.
+- Before opening a PR, run `npm test` and `npm run lint`, plus `npm run format:check` and
+  `npm run build`. CI blocks the merge if any of them fail.
 - Only touch the files your story owns. Don't reformat or refactor other people's files.
 - Never commit secrets, `.env` files, `node_modules/` or `dist/`.
 
